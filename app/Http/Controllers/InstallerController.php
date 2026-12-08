@@ -88,6 +88,7 @@ class InstallerController
                 'name' => $data['admin_name'],
                 'email' => $data['admin_email'],
                 'password' => Hash::make($data['admin_password']),
+                'role' => 'admin',
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

@@ -1,0 +1,3 @@
+@extends('admin.layout')
+@section('title','Produtos')
+@section('content')<p class="muted">CATÁLOGO</p><h1>Produtos</h1><p class="muted">Temas, plugins e outros produtos licenciáveis.</p><article class="card"><table><thead><tr><th>Produto</th><th>Tipo</th><th>Status</th><th>Releases</th><th>Licenças</th></tr></thead><tbody>@forelse($products as $product)<tr><td><strong>{{ $product->name }}</strong><br><small class="muted">{{ $product->slug }}</small></td><td>{{ $product->type }}</td><td>{{ $product->status }}</td><td>{{ $product->releases_count }}</td><td>{{ $product->licenses_count }}</td></tr>@empty<tr><td colspan="5" class="muted">Nenhum produto cadastrado.</td></tr>@endforelse</tbody></table><p>{{ $products->links() }}</p></article>@endsection
