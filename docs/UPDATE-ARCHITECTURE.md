@@ -1,0 +1,31 @@
+# Arquitetura de atualização via GitHub
+
+## Atualizador do servidor
+
+- Consultar apenas `RZKCore/rzkstore` (repositório oficial a confirmar) e Releases marcadas como estáveis; permitir beta somente por opção explícita do administrador.
+- Token fine-grained somente leitura armazenado em variável de ambiente/secret do servidor; nunca em banco, browser, log ou pacote.
+- Exigir manifesto de release versionado com versão, canal, SHA-256, compatibilidade, migrações e lista/manifesto de arquivos.
+- Baixar para diretório privado temporário, impor limite de tamanho, rejeitar traversal/symlink e validar hash antes de extrair.
+- Fazer backup de arquivos substituídos e banco; preservar `.env`, uploads, storage privado e dados persistentes.
+- Aplicar migrações com lock para impedir atualização concorrente; registrar usuário, versão de origem/destino e resultado.
+- Executar health check. Se falhar, restaurar arquivos e snapshot de banco quando possível, mantendo o diagnóstico privado.
+- Fornecer atualização manual por ZIP assinado/verificado como recuperação quando GitHub estiver indisponível.
+
+## Atualizador de temas e plugins
+
+- Produtos, releases e canais são independentes do release do servidor.
+- Cada release relaciona artefato privado, SHA-256, versão, requisitos e notas.
+- API autentica licença/entitlement e política de domínio antes de responder metadados ou entregar ZIP.
+- Compatibilidade WordPress segue o mecanismo nativo de updates; Companion recebe endpoint de versão e download compatível sem token GitHub no cliente.
+- Registrar auditoria de consulta/download sem armazenar chave em claro.
+
+## Segurança e operação
+
+- HTTPS obrigatório; rate limit; autenticação administrativa reforçada; CSRF nos formulários.
+- Nunca executar scripts arbitrários encontrados no ZIP. Aceitar apenas arquivos do manifesto e migrações controladas pelo código.
+- Releases devem ser produzidas por CI a partir de tag protegida, com dependências fixadas pelo lockfile, checksum e artefato reproduzível.
+- Testar hash inválido, arquivo malformado, traversal, espaço insuficiente, timeout, falha de migração, falha do health check e rollback.
+
+## Dependências externas antes de ativar
+
+Confirmar nome/visibilidade do repositório oficial, política de Releases privadas, tamanho máximo da hospedagem e permissões disponíveis no DirectAdmin.

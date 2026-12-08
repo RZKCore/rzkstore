@@ -1,0 +1,36 @@
+# Contrato de compatibilidade — versão 1
+
+Este documento define o alvo de compatibilidade a verificar contra o Key Server legado antes de implementar endpoints. Payloads e códigos são tratados como contrato; alterações incompatíveis exigem nova versão de API.
+
+## Integrações em escopo
+
+- Tema Dooplay e plugin RZK Dooplay Companion.
+- Tema ZetaFlix e integrações licenciadas existentes.
+- Outros produtos WordPress adicionados pelo catálogo.
+
+## Ações EDD-like observadas no servidor legado
+
+`activate_license`, `check_license`, `deactivate_license`, `get_version`, `download_package`, `get_companion_version`, `download_companion_package`.
+
+Campos candidatos observados: `license`, `url`, `product`, `edd_action`. A implementação deve importar fixtures anonimizadas reais antes de declarar o contrato como fechado.
+
+## Regras de compatibilidade
+
+1. Preservar nomes de ações, campos, respostas JSON e semântica conhecida para clientes já publicados.
+2. Manter o slug `dooplay` como comportamento legado quando a integração antiga não enviar `product`.
+3. Isolar licenças e versões por slug de produto.
+4. Ativações devem ser idempotentes por par licença/domínio e respeitar limite sob concorrência.
+5. Download deve verificar entitlement, produto, estado da licença e política de domínio documentada; nunca expor o caminho físico do ZIP.
+6. Respostas de licença/download não podem ser armazenadas em cache público.
+7. Requisições inválidas recebem resposta previsível e são auditadas sem registrar chaves em texto claro.
+
+## Pendências para fechar contrato
+
+- Guardar exemplos de requisição/resposta para sucesso, chave inválida, expirada, suspensa, limite excedido e produto incompatível.
+- Confirmar normalização de URL/domínio e política de `www`, subdomínios e staging.
+- Decidir se uma licença precisa estar ativada naquele domínio para consultar versão e baixar atualização.
+- Validar assinaturas/checksum e versões mínimas suportadas de PHP/WordPress nas integrações.
+
+## Plano de testes
+
+Fixtures sanitizadas, testes de contrato HTTP, testes concorrentes MySQL para limite de ativações, teste de incompatibilidade produto/licença, e regressão em cópias de homologação de cada integração.

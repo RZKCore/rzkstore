@@ -1,0 +1,66 @@
+# RZKStore — nova plataforma
+
+Nova aplicação da RZKCore, construída do zero em Laravel 13. O Key Server atual permanece como referência e serviço ativo até a homologação e migração planejada.
+
+## Objetivo
+
+Uma loja e plataforma de distribuição de produtos digitais (temas, plugins e outros produtos), com licenças, ativações por domínio, downloads autenticados e atualizações independentes do servidor e dos produtos via GitHub Releases.
+
+## Estado
+
+Fase inicial: base Laravel criada. Ainda não é instalável em hospedagem nem está pronta para produção. Nenhuma migração ou troca do serviço atual foi feita.
+
+## Requisitos alvo
+
+- PHP 8.3+ e extensões exigidas pelo Laravel 13.
+- MySQL/MariaDB compatível, HTTPS e armazenamento gravável fora da área pública.
+- Pacote de hospedagem preparado com dependências Composer (`vendor/`) incluídas.
+- DirectAdmin apontando o domínio para `public/`; validar alternativa document-root caso o plano não permita isso.
+
+## Princípios de arquitetura
+
+1. Separar catálogo, pedidos, concessões de produto (entitlements), licenças, distribuição e administração.
+2. Migrações incrementais, backups e rollback; não sobrescrever configuração de produção em atualização.
+3. Compatibilidade versionada com a API atualmente usada pelo Dooplay, ZetaFlix e Companion.
+4. Segredos GitHub apenas no servidor; token de leitura mínimo, validação de origem/versão/SHA-256 dos pacotes.
+5. Atualizador transacional: verificar pré-condições, baixar para área temporária, validar, backup, aplicar, migrar, health check e reverter se falhar.
+6. Instalador web com etapas, validação, proteção CSRF, criação do primeiro administrador e bloqueio persistente após concluir.
+7. Pacotes de produção contendo `vendor/`, sem exigir Composer nem SSH na hospedagem.
+
+## Atualizações integradas
+
+- **Script RZKStore:** consulta releases oficiais, exibe versão atual/disponível e notas, valida assinatura/checksum e compatibilidade, gera backup, aplica arquivos e migrações, registra auditoria e tenta rollback automático se health check falhar.
+- **Temas/plugins:** catálogo de versões e canais (estável/pré-lançamento), metadados de compatibilidade, checksum, entrega privada autorizada pela licença, histórico e endpoint de atualização WordPress compatível.
+- Os dois fluxos são independentes: produto pode atualizar sem atualizar o servidor e vice-versa. Nenhum pacote é executado apenas por ser baixado do GitHub.
+
+## Fases até a versão estável
+
+0. Especificação e inventário dos contratos atuais.
+1. Base Laravel, ambientes, CI e regras de segurança.
+2. Instalador web e verificador de requisitos.
+3. Autenticação, autorização e painel profissional multilíngue.
+4. Catálogo multiproduto, versões e canais.
+5. Licenças, entitlements, ativações e auditoria.
+6. API compatível com integrações atuais e testes de contrato.
+7. Distribuição segura de ZIPs para temas/plugins.
+8. Atualizador do servidor via GitHub, com backup, health check e rollback.
+9. Atualizador integrado de temas/plugins e endpoints WordPress.
+10. Loja, pedidos, pagamentos e concessão pós-confirmação — gateway e regras comerciais serão decididos antes desta fase.
+11. Auditoria de segurança, testes funcionais e carga compatível com hospedagem.
+12. Empacotamento DirectAdmin, documentação, homologação e Release estável.
+
+## Aceite de produção
+
+- Instalação limpa pelo navegador com pacote autossuficiente, sem Composer/SSH na hospedagem.
+- Atualização do servidor e dos produtos testada com pacote válido, pacote adulterado, falha durante aplicação e restauração de backup.
+- API antiga passa testes de contrato e regressão em cópias de homologação de Dooplay/ZetaFlix/Companion.
+- Fluxos de licenças, limites, revogação, pagamentos e downloads auditados.
+- Backup efetivamente restaurado; nenhum achado crítico/alto aberto.
+- Release estável inclui ZIP instalável, checksum, notas, requisitos e guia de atualização.
+
+## Decisões ainda necessárias
+
+- Gateway(s), moeda(s), pagamento único/assinatura, reembolso e regras fiscais.
+- Compra com conta ou entrega por link seguro de e-mail.
+- A política de domínio/licença aplicada aos downloads e atualizações.
+- Requisitos reais do plano DirectAdmin: versão PHP por domínio, extensões, limite de upload/tempo e possibilidade de apontar para `public/`.
