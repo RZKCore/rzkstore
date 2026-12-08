@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Support\GitHubReleaseClient;
+use App\Support\ReleaseManifest;
+use Illuminate\Support\Facades\Http;
 
 class AdminController
 {
@@ -135,8 +138,31 @@ class AdminController
         return redirect()->route('admin.licenses')->with('status', 'Status da licença atualizado.');
     }
 
-    public function updates()
+    public function updates(GitHubReleaseClient $github, ReleaseManifest $verifier)
     {
-        return view('admin.updates', ['updates' => UpdateRun::with('product')->latest()->paginate(25)]);
+        $preview = null;
+        $error = null;
+        try {
+            $candidate = $github->latest();
+            $manifest = $candidate['manifest'];
+            $asset = collect($candidate['release']['assets'])->firstWhere('name', $manifest['asset'] ?? null);
+            abort_unless(is_array($asset) && (int) ($asset['size'] ?? 0) > 0 && (int) ($asset['size'] ?? 0) <= 104857600, 502);
+            $headers = ['User-Agent' => 'RZKStore-Updater'];
+            if ($token = config('services.rzkstore.token')) $headers['Authorization'] = 'Bearer ' . $token;
+            $response = Http::withHeaders($headers)->timeout(30)->get($asset['browser_download_url']);
+            if (! $response->successful() || strlen($response->body()) !== (int) $asset['size']) throw new \RuntimeException('Pacote GitHub incompleto ou indisponível.');
+            $temp = tempnam(storage_path('app'), 'rzk-verify-');
+            file_put_contents($temp, $response->body(), LOCK_EX);
+            try {
+                $valid = $verifier->verify($manifest, $candidate['signature'], $temp, (string) config('services.rzkstore.public_key'));
+                $preview = ['version' => $manifest['version'], 'channel' => $manifest['channel'] ?? 'unknown', 'sha256' => $manifest['sha256'] ?? '', 'size' => $asset['size'], 'verified' => $valid, 'notes' => $candidate['release']['body'] ?? ''];
+                if (! $valid) $error = 'A assinatura ou o checksum da Release não confere. Atualização bloqueada.';
+            } finally {
+                @unlink($temp);
+            }
+        } catch (\Throwable $exception) {
+            $error = 'Pré-verificação indisponível: ' . $exception->getMessage();
+        }
+        return view('admin.updates', ['updates' => UpdateRun::with('product')->latest()->paginate(25), 'preview' => $preview, 'previewError' => $error]);
     }
 }

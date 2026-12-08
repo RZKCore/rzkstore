@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -116,6 +117,47 @@ class ExampleTest extends TestCase
         $this->actingAs($admin)->post("/admin/licenses/{$license->id}/status", ['status' => 'revoked'])
             ->assertRedirect('/admin/licenses');
         $this->assertDatabaseHas('licenses', ['id' => $license->id, 'status' => 'revoked']);
+    }
+
+    public function test_updates_page_checks_signed_github_release_but_does_not_install(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $keypair = sodium_crypto_sign_keypair();
+        $secret = sodium_crypto_sign_secretkey($keypair);
+        $public = sodium_crypto_sign_publickey($keypair);
+        $temp = tempnam(sys_get_temp_dir(), 'rzk-release-test');
+        $zip = new \ZipArchive();
+        $zip->open($temp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        $zip->addFromString('app/file.php', '<?php');
+        $zip->close();
+        $manifest = ['schema'=>1,'version'=>'1.0.0-rc.1','channel'=>'rc','php'=>'>=8.3','asset'=>'rzkstore-rc.zip','size'=>filesize($temp),'sha256'=>hash_file('sha256',$temp),'files'=>['app/file.php']];
+        $canonical = json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $signature = base64_encode(sodium_crypto_sign_detached($canonical, $secret));
+        @unlink($temp);
+        config(['services.rzkstore.repository'=>'RZKCore/rzkstore','services.rzkstore.token'=>'test-token','services.rzkstore.public_key'=>base64_encode($public)]);
+        Http::fake([
+            'api.github.com/repos/RZKCore/rzkstore/releases/latest' => Http::response(['tag_name'=>'v1.0.0-rc.1','body'=>'RC notes','assets'=>[
+                ['name'=>'rzkstore.manifest.json','browser_download_url'=>'https://github.com/RZKCore/rzkstore/releases/download/rc/rzkstore.manifest.json'],
+                ['name'=>'rzkstore.manifest.json.sig','browser_download_url'=>'https://github.com/RZKCore/rzkstore/releases/download/rc/rzkstore.manifest.json.sig'],
+                ['name'=>'rzkstore-rc.zip','size'=>$manifest['size'],'browser_download_url'=>'https://github.com/RZKCore/rzkstore/releases/download/rc/rzkstore-rc.zip'],
+            ]]),
+            '*/rzkstore.manifest.json' => Http::response($manifest),
+            '*/rzkstore.manifest.json.sig' => Http::response($signature),
+            '*/rzkstore-rc.zip' => Http::response(file_get_contents($this->makeSignedTestZip($manifest, $secret))),
+        ]);
+
+        $this->actingAs($admin)->get('/admin/updates')->assertOk()->assertSee('Assinatura:')->assertSee('Instalar atualização (bloqueado até validar rollback)');
+    }
+
+    private function makeSignedTestZip(array $manifest, string $secret): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'rzk-package');
+        $zip = new \ZipArchive();
+        $zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        $zip->addFromString('app/file.php', '<?php');
+        $zip->close();
+        return $path;
     }
 }
 
