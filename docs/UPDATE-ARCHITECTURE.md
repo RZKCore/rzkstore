@@ -28,6 +28,8 @@
 
 O manifesto deve ser publicado junto do asset e seu hash autenticado por assinatura destacada Ed25519 verificada com chave pública embutida na aplicação. SHA-256 sozinho detecta corrupção, mas não prova quem publicou o pacote. O ZIP deve conter apenas arquivos da aplicação autorizados no manifesto; `vendor/` somente pode ser atualizado via pacote completo da release.
 
+Ferramenta inicial implementada: `php artisan release:sign <zip> <version> --channel=stable`. Ela verifica ZIP e caminhos, produz `<pacote>.manifest.json` e assinatura destacada `.sig`, e calcula SHA-256. A chave privada deve ser mantida fora do repositório/webroot, idealmente no ambiente de build; testes verificam adulteração do conteúdo/metadados e path traversal. Ainda falta workflow de publicação GitHub e integração do verificador no atualizador web.
+
 ### Limite da primeira implementação
 
 Uma hospedagem compartilhada pode não permitir snapshot/restauração atômica do banco nem troca atômica de toda a aplicação. Não habilitar botão “Instalar atualização” enquanto o adaptador da hospedagem não consegue garantir backup restaurável e recuperação testada. Primeiro liberar consulta/download/verificação em modo somente leitura; ativar aplicação apenas após ensaio em staging DirectAdmin.
