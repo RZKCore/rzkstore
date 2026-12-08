@@ -19,6 +19,10 @@ Não está apto para Release Candidate. A lista dos bloqueadores obrigatórios e
 - Pacote de hospedagem preparado com dependências Composer (`vendor/`) incluídas.
 - DirectAdmin apontando o domínio para `public/`; validar alternativa document-root caso o plano não permita isso.
 
+## GitHub Actions e pacotes
+
+O workflow `Test RZKStore` executa a suíte SQLite e valida as migrações MySQL 8.4 a cada push/PR. Ao publicar uma tag `v*`, constrói um ZIP autossuficiente com `vendor/`, checksum SHA-256, manifesto e assinatura Ed25519 e cria uma GitHub Release. Configure o secret `RZKSTORE_RELEASE_SIGNING_SECRET` como base64 da chave secreta Ed25519 no repositório; cadastre a chave pública correspondente como `RZKSTORE_RELEASE_SIGNING_PUBLIC_KEY` no `.env` da hospedagem. Sem essas chaves a publicação assinada falha fechada. Nenhuma Release RC/estável será criada por este commit.
+
 ## Princípios de arquitetura
 
 1. Separar catálogo, pedidos, concessões de produto (entitlements), licenças, distribuição e administração.

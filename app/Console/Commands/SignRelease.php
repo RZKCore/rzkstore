@@ -21,7 +21,7 @@ class SignRelease extends Command
         try {
             $result = $releases->create((string) $this->argument('zip'), (string) $this->argument('version'), (string) $this->option('channel'), $secretPath);
             $base = preg_replace('/\.zip$/i', '', (string) $this->argument('zip'));
-            $manifestPath = $base . '.manifest.json';
+            $manifestPath = dirname((string) $this->argument('zip')) . DIRECTORY_SEPARATOR . 'rzkstore.manifest.json';
             $signaturePath = $manifestPath . '.sig';
             file_put_contents($manifestPath, json_encode($result['manifest'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL, LOCK_EX);
             file_put_contents($signaturePath, $result['signature'] . PHP_EOL, LOCK_EX);

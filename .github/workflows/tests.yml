@@ -1,0 +1,91 @@
+name: Test RZKStore
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: rzkstore_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ctype, curl, dom, fileinfo, mbstring, openssl, pdo_mysql, sodium, zip, xml
+          coverage: none
+      - uses: ramsey/composer-install@v3
+      - name: Test suite (SQLite)
+        run: php artisan test --compact
+      - name: Test migrations (MySQL)
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: rzkstore_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        run: php artisan migrate:fresh --force
+
+  package:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ctype, curl, dom, fileinfo, mbstring, openssl, pdo_mysql, sodium, zip, xml
+          coverage: none
+      - uses: ramsey/composer-install@v3
+        with:
+          composer-options: "--no-dev --optimize-autoloader"
+      - name: Build self-contained DirectAdmin package
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist/package
+          rsync -a app bootstrap config database public resources routes storage vendor artisan composer.json composer.lock .env.example dist/package/
+          rm -f dist/package/.env
+          cd dist/package
+          zip -qr "../rzkstore-${VERSION}.zip" .
+          cd ..
+          sha256sum "rzkstore-${VERSION}.zip" > "rzkstore-${VERSION}.zip.sha256"
+      - name: Sign release metadata
+        env:
+          SECRET_KEY: ${{ secrets.RZKSTORE_RELEASE_SIGNING_SECRET }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          if [ -z "$SECRET_KEY" ]; then
+            echo "RZKSTORE_RELEASE_SIGNING_SECRET is required to publish a signed release" >&2
+            exit 1
+          fi
+          printf '%s' "$SECRET_KEY" | base64 -d > "$RUNNER_TEMP/rzk-release.key"
+          export RZKSTORE_RELEASE_SIGNING_KEY_PATH="$RUNNER_TEMP/rzk-release.key"
+          php artisan release:sign "dist/rzkstore-${VERSION}.zip" "${VERSION#v}" --channel=stable
+          rm -f "$RUNNER_TEMP/rzk-release.key"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
