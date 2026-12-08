@@ -12,6 +12,8 @@ RC é uma versão de teste congelada para homologação, não uma garantia de es
 - [ ] Contrato legado validado com fixtures reais anonimizadas do Dooplay, ZetaFlix e Companion.
 - [ ] Política de normalização de hostname/URL, domínios de teste, subdomínios e licenças suspensas aprovada.
 - [ ] Atualizador do próprio script implementado com manifesto autenticado, backup real, lock, health check e rollback testado.
+- [ ] O manifesto da release é autenticado por assinatura de publicação (SHA-256 isolado não autentica a origem).
+- [ ] Aplicação de atualização tem garantia de atomicidade/recuperação demonstrada para o adaptador de hospedagem alvo; caso contrário fica desativada na RC.
 - [ ] Atualizador WordPress nativo para tema/plugin implementado; API atual nova ainda não fala EDD-like.
 - [ ] Upload de ZIP confere estrutura esperada do produto, limites reais de hospedagem e pacote truncado/adulterado.
 - [ ] Teste de download confirma bytes, cabeçalhos e arquivo ZIP válido em resposta HTTP real.

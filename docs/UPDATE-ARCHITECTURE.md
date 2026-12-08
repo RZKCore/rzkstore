@@ -11,6 +11,27 @@
 - Executar health check. Se falhar, restaurar arquivos e snapshot de banco quando possível, mantendo o diagnóstico privado.
 - Fornecer atualização manual por ZIP assinado/verificado como recuperação quando GitHub estiver indisponível.
 
+### Manifesto de release proposto
+
+```json
+{
+  "schema": 1,
+  "version": "1.0.0-rc.1",
+  "channel": "rc",
+  "php": ">=8.3",
+  "asset": "rzkstore-1.0.0-rc.1.zip",
+  "sha256": "<64 hex chars>",
+  "files_manifest": "files.json",
+  "minimum_from_version": "0.1.0"
+}
+```
+
+O manifesto deve ser publicado junto do asset e seu hash autenticado por assinatura destacada Ed25519 verificada com chave pública embutida na aplicação. SHA-256 sozinho detecta corrupção, mas não prova quem publicou o pacote. O ZIP deve conter apenas arquivos da aplicação autorizados no manifesto; `vendor/` somente pode ser atualizado via pacote completo da release.
+
+### Limite da primeira implementação
+
+Uma hospedagem compartilhada pode não permitir snapshot/restauração atômica do banco nem troca atômica de toda a aplicação. Não habilitar botão “Instalar atualização” enquanto o adaptador da hospedagem não consegue garantir backup restaurável e recuperação testada. Primeiro liberar consulta/download/verificação em modo somente leitura; ativar aplicação apenas após ensaio em staging DirectAdmin.
+
 ## Atualizador de temas e plugins
 
 - Produtos, releases e canais são independentes do release do servidor.
