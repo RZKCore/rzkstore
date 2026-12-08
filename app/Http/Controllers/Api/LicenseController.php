@@ -16,6 +16,10 @@ class LicenseController extends Controller
 {
     public function handle(Request $request): JsonResponse
     {
+        // Legacy WordPress clients send edd_action; keep both names during migration.
+        if (! $request->has('action') && $request->has('edd_action')) {
+            $request->merge(['action' => $request->input('edd_action')]);
+        }
         $data = $request->validate([
             'action' => ['required', 'in:activate_license,check_license,deactivate_license'],
             'license' => ['required', 'string', 'max:190'],
@@ -61,14 +65,20 @@ class LicenseController extends Controller
             $this->logEvent($license, $action, $site, $result);
         }
 
-        return $this->privateJson([
-            'license' => $result === 'valid' ? 'valid' : 'invalid',
-            'error' => in_array($result, ['valid', 'deactivated'], true) ? null : $result,
-            'product' => $slug,
+        $response = [
+            'license' => match ($result) { 'valid' => 'valid', 'deactivated' => 'deactivated', default => 'invalid' },
+            'expires' => $license->expires_at?->toIso8601String() ?? 'lifetime',
             'site_count' => $license->activations()->count(),
             'license_limit' => $license->activation_limit,
-            'expires' => $license->expires_at?->toIso8601String() ?? 'lifetime',
-        ], $result === 'no_activations_left' ? 409 : 200);
+        ];
+        if (! in_array($result, ['valid', 'deactivated'], true)) $response['error'] = $result;
+        if ($action === 'check_license') {
+            $response['activations_left'] = $license->activation_limit === 0 ? 'unlimited' : max(0, $license->activation_limit - $response['site_count']);
+            $response['customer_name'] = $license->customer_name ?: 'RZK Store';
+            $response['customer_email'] = $license->customer_email ?: 'suporte@rzkstore.com';
+            $response['payment_id'] = '#' . $license->id;
+        }
+        return $this->privateJson($response, $result === 'no_activations_left' ? 200 : 200);
     }
 
     private function isValid(License $license): bool

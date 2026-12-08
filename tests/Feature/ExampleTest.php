@@ -91,13 +91,13 @@ class ExampleTest extends TestCase
         $plainKey = 'RZK-TEST-KEY';
         $license = License::create(['product_id' => $product->id, 'key_hash' => hash('sha256', $plainKey), 'key_prefix' => 'RZK-TEST', 'status' => 'active', 'activation_limit' => 1]);
 
-        $activate = fn (string $site) => $this->postJson('/license-api', ['action' => 'activate_license', 'license' => $plainKey, 'url' => $site]);
+        $activate = fn (string $site) => $this->postJson('/license-api', ['edd_action' => 'activate_license', 'license' => $plainKey, 'url' => $site]);
         $activate('https://one.example.com')->assertOk()->assertJsonPath('license', 'valid')->assertJsonPath('site_count', 1);
         $activate('https://one.example.com')->assertOk()->assertJsonPath('site_count', 1);
-        $activate('https://two.example.com')->assertStatus(409)->assertJsonPath('error', 'no_activations_left');
+        $activate('https://two.example.com')->assertOk()->assertJsonPath('error', 'no_activations_left');
 
         $this->postJson('/license-api', ['action' => 'check_license', 'license' => $plainKey, 'url' => 'one.example.com'])
-            ->assertOk()->assertJsonPath('license', 'valid');
+            ->assertOk()->assertJsonPath('license', 'valid')->assertJsonPath('activations_left', 0)->assertJsonPath('customer_name', 'RZK Store');
         $this->postJson('/license-api', ['action' => 'deactivate_license', 'license' => $plainKey, 'url' => 'one.example.com'])
             ->assertOk()->assertJsonPath('license', 'invalid')->assertJsonPath('site_count', 0);
         $this->assertDatabaseHas('license_events', ['license_id' => $license->id, 'action' => 'activate_license', 'result' => 'valid']);
@@ -160,4 +160,5 @@ class ExampleTest extends TestCase
         return $path;
     }
 }
+
 
