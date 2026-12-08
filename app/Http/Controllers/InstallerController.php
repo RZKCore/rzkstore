@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class InstallerController
@@ -69,20 +69,40 @@ class InstallerController
             throw ValidationException::withMessages(['database' => 'Não foi possível conectar ao banco com esses dados. Confira host, banco, usuário e senha.']);
         }
 
-        $this->writeEnvironment($data);
-        Artisan::call('config:clear');
-        Artisan::call('migrate', ['--force' => true]);
-        DB::purge();
-        DB::table('users')->insert([
-            'name' => $data['admin_name'],
-            'email' => $data['admin_email'],
-            'password' => Hash::make($data['admin_password']),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $environmentPath = base_path('.env');
+        $previousEnvironment = is_file($environmentPath) ? file_get_contents($environmentPath) : null;
+        $lockHandle = @fopen($this->lockPath, 'x');
+        if ($lockHandle === false) {
+            abort(409, 'A instalação já está em andamento ou foi concluída.');
+        }
+        fclose($lockHandle);
 
-        if (file_put_contents($this->lockPath, 'installed ' . now()->toIso8601String(), LOCK_EX) === false) {
-            throw new \RuntimeException('Instalação concluída, mas não foi possível bloquear o instalador. Restrinja o acesso imediatamente.');
+        try {
+            $data['app_key'] = 'base64:' . base64_encode(random_bytes(32));
+            $this->writeEnvironment($data);
+            Artisan::call('config:clear');
+            DB::purge('mysql');
+            Artisan::call('migrate', ['--force' => true]);
+            DB::purge();
+            DB::table('users')->insert([
+                'name' => $data['admin_name'],
+                'email' => $data['admin_email'],
+                'password' => Hash::make($data['admin_password']),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            file_put_contents($this->lockPath, 'installed ' . now()->toIso8601String(), LOCK_EX);
+        } catch (\Throwable $exception) {
+            @unlink($this->lockPath);
+            if ($previousEnvironment === null) {
+                @unlink($environmentPath);
+            } else {
+                file_put_contents($environmentPath, $previousEnvironment, LOCK_EX);
+            }
+            Artisan::call('config:clear');
+            DB::purge();
+            report($exception);
+            throw ValidationException::withMessages(['installation' => 'A instalação não foi concluída. Confira os requisitos e permissões e tente novamente.']);
         }
 
         return redirect('/')->with('status', 'Instalação concluída. O instalador foi bloqueado.');
@@ -96,6 +116,7 @@ class InstallerController
             'APP_NAME' => $data['app_name'],
             'APP_ENV' => 'production',
             'APP_DEBUG' => 'false',
+            'APP_KEY' => $data['app_key'],
             'APP_URL' => request()->getSchemeAndHttpHost(),
             'DB_CONNECTION' => 'mysql',
             'DB_HOST' => $data['db_host'],
@@ -105,10 +126,10 @@ class InstallerController
             'DB_PASSWORD' => $data['db_password'] ?? '',
         ];
         foreach ($values as $key => $value) {
-            $encoded = '"' . addcslashes((string) $value, "\\\"\n\r") . '"';
             $pattern = '/^' . preg_quote($key, '/') . '=.*/m';
+            $encoded = '"' . addcslashes((string) $value, "\\\"\n\r") . '"';
             if (preg_match($pattern, $contents)) {
-                $contents = preg_replace($pattern, $key . '=' . $encoded, $contents, 1);
+                $contents = preg_replace_callback($pattern, static fn (): string => $key . '=' . $encoded, $contents, 1);
             } else {
                 $contents .= "\n" . $key . '=' . $encoded;
             }
