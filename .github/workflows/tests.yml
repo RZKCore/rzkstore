@@ -36,6 +36,19 @@ jobs:
         env:
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
         run: php artisan test --compact
+      - name: Smoke test clean web installer
+        run: |
+          php -S 127.0.0.1:8765 -t public public/index.php > "$RUNNER_TEMP/installer-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/install -o "$RUNNER_TEMP/installer.html"; then break; fi
+            sleep 1
+          done
+          grep -q 'Dados da instalação' "$RUNNER_TEMP/installer.html"
+          grep -q '^APP_KEY=base64:' .env
+          grep -q '^SESSION_DRIVER=file$' .env
+          grep -q '^CACHE_STORE=file$' .env
       - name: Test migrations (MySQL)
         env:
           DB_CONNECTION: mysql
@@ -70,6 +83,8 @@ jobs:
           mkdir -p dist/package
           rsync -a app bootstrap config database public resources routes storage vendor artisan composer.json composer.lock .env.example dist/package/
           rm -f dist/package/.env
+          rm -f dist/package/database/database.sqlite
+          find dist/package/storage -type f ! -name '.gitignore' -delete
           cd dist/package
           zip -qr "../rzkstore-${VERSION}.zip" .
           cd ..
@@ -85,7 +100,13 @@ jobs:
           fi
           printf '%s' "$SECRET_KEY" | base64 -d > "$RUNNER_TEMP/rzk-release.key"
           export RZKSTORE_RELEASE_SIGNING_KEY_PATH="$RUNNER_TEMP/rzk-release.key"
-          php artisan release:sign "dist/rzkstore-${VERSION}.zip" "${VERSION#v}" --channel=stable
+          CHANNEL=stable
+          case "$VERSION" in
+            *-rc.*) CHANNEL=rc ;;
+            *-beta.*) CHANNEL=beta ;;
+            *-alpha.*) CHANNEL=alpha ;;
+          esac
+          php artisan release:sign "dist/rzkstore-${VERSION}.zip" "${VERSION#v}" --channel="$CHANNEL"
           rm -f "$RUNNER_TEMP/rzk-release.key"
       - uses: softprops/action-gh-release@v2
         with:

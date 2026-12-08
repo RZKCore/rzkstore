@@ -8,7 +8,7 @@ Uma loja e plataforma de distribuição de produtos digitais (temas, plugins e o
 
 ## Estado
 
-Fase inicial: base Laravel, instalador web em desenvolvimento, painel autenticado, modelo multiproduto, cadastro de produtos, publicação de ZIP privado e API inicial de consulta/download licenciados. Ainda não é instalável em hospedagem nem está pronta para produção. Nenhuma migração ou troca do serviço atual foi feita.
+Fase inicial: base Laravel, instalador web, painel autenticado, modelo multiproduto, cadastro de produtos, publicação de ZIP privado e API inicial de consulta/download licenciados. O bootstrap do instalador cria `.env` e `APP_KEY` na primeira requisição e usa sessão/cache em arquivo antes de conectar ao banco. O fluxo passou por smoke test local; a homologação na hospedagem ainda está pendente. Nenhuma migração ou troca do serviço atual foi feita.
 
 Não está apto para Release Candidate. A lista dos bloqueadores obrigatórios está em [docs/RC-CHECKLIST.md](docs/RC-CHECKLIST.md); não publicar tag RC até passar todos os gates.
 
@@ -21,7 +21,7 @@ Não está apto para Release Candidate. A lista dos bloqueadores obrigatórios e
 
 ## GitHub Actions e pacotes
 
-O workflow `Test RZKStore` executa a suíte SQLite e valida as migrações MySQL 8.4 a cada push/PR. Ao publicar uma tag `v*`, constrói um ZIP autossuficiente com `vendor/`, checksum SHA-256, manifesto e assinatura Ed25519 e cria uma GitHub Release. Configure o secret `RZKSTORE_RELEASE_SIGNING_SECRET` como base64 da chave secreta Ed25519 no repositório; cadastre a chave pública correspondente como `RZKSTORE_RELEASE_SIGNING_PUBLIC_KEY` no `.env` da hospedagem. Sem essas chaves a publicação assinada falha fechada. Nenhuma Release RC/estável será criada por este commit.
+O workflow `Test RZKStore` executa a suíte SQLite, o smoke test HTTP do instalador limpo e as migrações MySQL 8.4 a cada push/PR. Ao publicar uma tag `v*`, constrói um ZIP autossuficiente com `vendor/`, checksum SHA-256, manifesto e assinatura Ed25519 e cria uma GitHub Release; o canal RC/beta/alpha é derivado da tag. Configure o secret `RZKSTORE_RELEASE_SIGNING_SECRET` como base64 da chave secreta Ed25519 no repositório; cadastre a chave pública correspondente como `RZKSTORE_RELEASE_SIGNING_PUBLIC_KEY` no `.env` da hospedagem. Sem essas chaves a publicação assinada falha fechada. O pacote local `0.1.0-rc.2` é apenas para homologação e não é uma GitHub Release.
 
 ## Princípios de arquitetura
 

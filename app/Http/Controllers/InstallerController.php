@@ -78,7 +78,13 @@ class InstallerController
         fclose($lockHandle);
 
         try {
-            $data['app_key'] = 'base64:' . base64_encode(random_bytes(32));
+            $existingAppKey = (string) config('app.key');
+            $decodedAppKey = str_starts_with($existingAppKey, 'base64:')
+                ? base64_decode(substr($existingAppKey, 7), true)
+                : $existingAppKey;
+            $data['app_key'] = is_string($decodedAppKey) && strlen($decodedAppKey) === 32
+                ? $existingAppKey
+                : 'base64:' . base64_encode(random_bytes(32));
             $this->writeEnvironment($data);
             Artisan::call('config:clear');
             DB::purge('mysql');
