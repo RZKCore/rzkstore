@@ -8,7 +8,7 @@ Uma loja e plataforma de distribuição de produtos digitais (temas, plugins e o
 
 ## Estado
 
- Fase inicial: base Laravel, instalador web em desenvolvimento e modelo inicial de catálogo/licenças criados. Ainda não é instalável em hospedagem nem está pronta para produção. Nenhuma migração ou troca do serviço atual foi feita.
+Fase inicial: base Laravel, instalador web em desenvolvimento, painel autenticado, modelo multiproduto, cadastro de produtos, publicação de ZIP privado e API inicial de consulta/download licenciados. Ainda não é instalável em hospedagem nem está pronta para produção. Nenhuma migração ou troca do serviço atual foi feita.
 
 ## Requisitos alvo
 

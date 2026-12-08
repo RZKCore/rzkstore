@@ -29,6 +29,8 @@ return new class extends Migration
             $table->char('sha256', 64)->nullable();
             $table->unsignedBigInteger('package_size')->nullable();
             $table->text('release_notes')->nullable();
+            $table->string('source_url', 1000)->nullable();
+            $table->string('source_tag', 190)->nullable();
             $table->json('requirements')->nullable();
             $table->timestamp('published_at')->nullable();
             $table->timestamps();

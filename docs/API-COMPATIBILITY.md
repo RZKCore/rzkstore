@@ -14,6 +14,13 @@ Este documento define o alvo de compatibilidade a verificar contra o Key Server 
 
 Campos candidatos observados: `license`, `url`, `product`, `edd_action`. A implementação deve importar fixtures anonimizadas reais antes de declarar o contrato como fechado.
 
+## API nova em desenvolvimento
+
+- `GET /api/v1/products/{productSlug}/latest?license=…&site=https://…&channel=stable`
+- `GET /api/v1/products/{productSlug}/releases/{release}/download?license=…&site=https://…`
+
+Estes endpoints exigem licença ativa, pertencente ao produto solicitado, dentro da validade e ativada no host informado. Respostas são `no-store, private`; o download valida SHA-256 antes de servir o arquivo. São contratos novos em desenvolvimento e ainda não substituem o endpoint EDD-like legado.
+
 ## Regras de compatibilidade
 
 1. Preservar nomes de ações, campos, respostas JSON e semântica conhecida para clientes já publicados.

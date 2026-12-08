@@ -19,6 +19,10 @@
 - Compatibilidade WordPress segue o mecanismo nativo de updates; Companion recebe endpoint de versão e download compatível sem token GitHub no cliente.
 - Registrar auditoria de consulta/download sem armazenar chave em claro.
 
+## Implementação inicial existente
+
+O painel aceita publicar ZIP enviado pelo administrador em storage privado. O servidor guarda SHA-256 e metadados de versão/canal. A API v1 consulta releases publicadas e entrega o arquivo somente após licença válida, host ativado e hash conferido. A importação automática de GitHub Releases e o cliente WordPress nativo ainda não foram implementados.
+
 ## Segurança e operação
 
 - HTTPS obrigatório; rate limit; autenticação administrativa reforçada; CSRF nos formulários.

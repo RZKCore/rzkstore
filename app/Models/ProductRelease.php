@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductRelease extends Model
 {
-    protected $fillable = ['product_id', 'version', 'channel', 'package_disk', 'package_path', 'sha256', 'package_size', 'release_notes', 'requirements', 'published_at'];
+    protected $fillable = ['product_id', 'version', 'channel', 'package_disk', 'package_path', 'sha256', 'package_size', 'release_notes', 'source_url', 'source_tag', 'requirements', 'published_at'];
 
     protected function casts(): array
     {
