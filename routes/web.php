@@ -26,6 +26,12 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function (): v
     Route::post('/licenses/{license}/status', [AdminController::class, 'setLicenseStatus'])->name('licenses.status');
     Route::get('/updates', [AdminController::class, 'updates'])->name('updates');
 });
-Route::get('/', fn () => ! is_file(storage_path('app/installed.lock'))
-    ? redirect()->route('installer.index')
-    : (auth()->check() ? redirect()->route('admin.overview') : redirect()->route('login')));
+Route::match(['get', 'post'], '/', function (\Illuminate\Http\Request $request) {
+    if ($request->has('edd_action') || $request->has('action')) {
+        return app(LicenseController::class)->handle($request);
+    }
+    abort_if($request->isMethod('post'), 405);
+    return ! is_file(storage_path('app/installed.lock'))
+        ? redirect()->route('installer.index')
+        : (auth()->check() ? redirect()->route('admin.overview') : redirect()->route('login'));
+})->middleware('throttle:60,1')->name('home');

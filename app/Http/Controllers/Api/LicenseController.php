@@ -7,21 +7,24 @@ use App\Models\License;
 use App\Models\LicenseActivation;
 use App\Models\LicenseEvent;
 use App\Models\Product;
+use App\Models\ProductRelease;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 class LicenseController extends Controller
 {
-    public function handle(Request $request): JsonResponse
+    public function handle(Request $request): mixed
     {
         // Legacy WordPress clients send edd_action; keep both names during migration.
         if (! $request->has('action') && $request->has('edd_action')) {
             $request->merge(['action' => $request->input('edd_action')]);
         }
         $data = $request->validate([
-            'action' => ['required', 'in:activate_license,check_license,deactivate_license'],
+            'action' => ['required', 'in:activate_license,check_license,deactivate_license,get_version,download_package'],
             'license' => ['required', 'string', 'max:190'],
             'product' => ['nullable', 'alpha_dash:ascii', 'max:100'],
             'url' => ['required', 'string', 'max:2048'],
@@ -37,6 +40,39 @@ class LicenseController extends Controller
         if (! $license || ! $this->isValid($license)) {
             $this->logEvent($license, $action, $site, 'invalid');
             return $this->privateJson(['license' => 'invalid', 'error' => 'license_invalid', 'site_count' => 0]);
+        }
+
+        if (in_array($action, ['get_version', 'download_package'], true)) {
+            $siteHash = hash('sha256', $site['host']);
+            $activation = $license->activations()->where('site_hash', $siteHash)->first();
+            if (! $activation) {
+                $this->logEvent($license, $action, $site, 'site_not_activated');
+                return $this->privateJson(['error' => 'site_not_activated'], 403);
+            }
+            $release = ProductRelease::where('product_id', $product->id)->where('channel', 'stable')->whereNotNull('published_at')->latest('published_at')->first();
+            if (! $release) return $this->privateJson(['error' => 'release_not_found'], 404);
+            if ($action === 'get_version') {
+                $packageUrl = url('/?' . http_build_query(['edd_action' => 'download_package', 'product' => $slug, 'license' => $data['license'], 'url' => $request->input('url')]));
+                $this->logEvent($license, $action, $site, 'available');
+                return $this->privateJson([
+                    'new_version' => $release->version,
+                    'url' => '',
+                    'package' => $packageUrl,
+                    'sha256' => $release->sha256,
+                    'changelog' => $release->release_notes ?? '',
+                    'sections' => ['changelog' => nl2br(e($release->release_notes ?? ''))],
+                ]);
+            }
+            abort_unless($release->package_path && Storage::disk($release->package_disk)->exists($release->package_path), 404, 'package_not_found');
+            $path = Storage::disk($release->package_disk)->path($release->package_path);
+            abort_unless(hash_equals((string) $release->sha256, hash_file('sha256', $path)), 410, 'package_integrity_failed');
+            $this->logEvent($license, $action, $site, 'valid');
+            $download = response()->download($path, $product->slug . '-' . $release->version . '.zip', [
+                'Cache-Control' => 'no-store, private',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+            $download->headers->set('Cache-Control', 'no-store, private');
+            return $download;
         }
 
         $siteHash = hash('sha256', $site['host']);

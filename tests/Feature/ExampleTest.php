@@ -84,6 +84,25 @@ class ExampleTest extends TestCase
         $this->get('/api/v1/products/dooplay/releases/' . $release->id . '/download?license=' . $plainKey . '&site=https://shop.example.com')->assertStatus(410);
     }
 
+    public function test_legacy_wordpress_version_and_package_actions_use_active_product_release(): void
+    {
+        Storage::fake('local');
+        $product = Product::create(['slug' => 'dooplay', 'license_product_slug' => 'dooplay', 'type' => 'theme', 'name' => 'Dooplay', 'status' => 'active']);
+        $plainKey = 'RZK-LEGACY-KEY';
+        $license = License::create(['product_id' => $product->id, 'key_hash' => hash('sha256', $plainKey), 'key_prefix' => 'RZK-LEGACY', 'status' => 'active', 'activation_limit' => 1]);
+        LicenseActivation::create(['license_id' => $license->id, 'site_hash' => hash('sha256', 'shop.example.com'), 'site_host' => 'shop.example.com', 'environment' => 'production', 'activated_at' => now()]);
+        $bytes = 'private-dooplay-package';
+        Storage::disk('local')->put('product-packages/legacy.zip', $bytes);
+        ProductRelease::create(['product_id' => $product->id, 'version' => '2.0.0', 'channel' => 'stable', 'package_disk' => 'local', 'package_path' => 'product-packages/legacy.zip', 'sha256' => hash('sha256', $bytes), 'package_size' => strlen($bytes), 'release_notes' => 'Compatibility update', 'published_at' => now()]);
+
+        $query = http_build_query(['edd_action'=>'get_version','license'=>$plainKey,'url'=>'https://shop.example.com']);
+        $metadata = $this->get('/?' . $query)->assertOk()->assertJsonPath('new_version', '2.0.0')->assertJsonPath('changelog', 'Compatibility update')->json();
+        $this->assertStringContainsString('edd_action=download_package', $metadata['package']);
+        $this->get('/?' . http_build_query(['edd_action'=>'download_package','license'=>$plainKey,'url'=>'https://shop.example.com']))
+            ->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertHeader('content-disposition');
+        $this->get('/?' . http_build_query(['edd_action'=>'get_version','license'=>$plainKey,'url'=>'https://other.example.com']))->assertForbidden();
+    }
+
     public function test_license_api_activates_idempotently_enforces_limit_and_deactivates(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
