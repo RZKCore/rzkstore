@@ -24,7 +24,7 @@ class LicenseController extends Controller
             $request->merge(['action' => $request->input('edd_action')]);
         }
         $data = $request->validate([
-            'action' => ['required', 'in:activate_license,check_license,deactivate_license,get_version,download_package'],
+            'action' => ['required', 'in:activate_license,check_license,deactivate_license,get_version,download_package,get_companion_version,download_companion_package'],
             'license' => ['required', 'string', 'max:190'],
             'product' => ['nullable', 'alpha_dash:ascii', 'max:100'],
             'url' => ['required', 'string', 'max:2048'],
@@ -40,6 +40,47 @@ class LicenseController extends Controller
         if (! $license || ! $this->isValid($license)) {
             $this->logEvent($license, $action, $site, 'invalid');
             return $this->privateJson(['license' => 'invalid', 'error' => 'license_invalid', 'site_count' => 0]);
+        }
+
+        if (in_array($action, ['get_companion_version', 'download_companion_package'], true)) {
+            if ($slug !== 'dooplay' || ! $license->activations()->where('site_hash', hash('sha256', $site['host']))->exists()) {
+                $this->logEvent($license, $action, $site, 'site_not_activated');
+                return $this->privateJson(['error' => 'invalid_license'], 403);
+            }
+            $release = $this->companionRelease();
+            if ($release instanceof JsonResponse) return $release;
+            if ($action === 'get_companion_version') {
+                $this->logEvent($license, $action, $site, 'valid');
+                return $this->privateJson([
+                    'name' => 'RZK Dooplay Companion',
+                    'slug' => 'rzk-dooplay-companion',
+                    'version' => $release['version'],
+                    'prerelease' => $release['prerelease'],
+                    'requires' => '6.0',
+                    'requires_php' => '7.4',
+                    'tested' => $release['version'],
+                    'sha256' => $release['sha256'],
+                    'sections' => ['description' => 'Companion oficial para licença e atualizações do Dooplay.'],
+                ]);
+            }
+            $assetUrl = $release['asset_url'];
+            if (parse_url($assetUrl, PHP_URL_SCHEME) !== 'https' || parse_url($assetUrl, PHP_URL_HOST) !== 'api.github.com') {
+                return $this->privateJson(['error' => 'companion_unavailable'], 503);
+            }
+            $headers = ['Accept' => 'application/octet-stream', 'User-Agent' => 'RZKStore-Companion'];
+            if ($token = config('services.rzkstore.companion_token')) $headers['Authorization'] = 'Bearer ' . $token;
+            $response = \Illuminate\Support\Facades\Http::withHeaders($headers)->timeout(120)->get($assetUrl);
+            if (! $response->successful() || strlen($response->body()) < 1 || strlen($response->body()) > 104857600 || ! hash_equals($release['sha256'], hash('sha256', $response->body()))) {
+                $this->logEvent($license, $action, $site, 'integrity_failed');
+                return $this->privateJson(['error' => 'companion_integrity_failed'], 502);
+            }
+            $this->logEvent($license, $action, $site, 'valid');
+            return response($response->body(), 200, [
+                'Content-Type' => 'application/zip',
+                'Content-Disposition' => 'attachment; filename="rzk-dooplay-companion-' . $release['version'] . '.zip"',
+                'Cache-Control' => 'no-store, private',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
         }
 
         if (in_array($action, ['get_version', 'download_package'], true)) {
@@ -122,6 +163,28 @@ class LicenseController extends Controller
         return $license->status === 'active'
             && (! $license->starts_at || $license->starts_at->lte(now()))
             && (! $license->expires_at || $license->expires_at->gt(now()));
+    }
+
+    private function companionRelease(): array|JsonResponse
+    {
+        $repository = (string) config('services.rzkstore.companion_repository', 'RZKCore/dooplay_by_rzkcore');
+        if (! preg_match('#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $repository)) return $this->privateJson(['error' => 'companion_unavailable'], 503);
+        $headers = ['Accept' => 'application/vnd.github+json', 'User-Agent' => 'RZKStore-Companion', 'X-GitHub-Api-Version' => '2022-11-28'];
+        if ($token = config('services.rzkstore.companion_token')) $headers['Authorization'] = 'Bearer ' . $token;
+        $api = \Illuminate\Support\Facades\Http::withHeaders($headers)->timeout(20);
+        $releaseResponse = $api->get("https://api.github.com/repos/{$repository}/releases/latest");
+        if (! $releaseResponse->successful()) return $this->privateJson(['error' => 'companion_unavailable'], 503);
+        $release = $releaseResponse->json();
+        if (! is_array($release) || ! is_string($release['tag_name'] ?? null)) return $this->privateJson(['error' => 'companion_unavailable'], 503);
+        $version = ltrim($release['tag_name'], 'v');
+        if (! preg_match('/^[0-9][A-Za-z0-9._+-]{0,31}$/D', $version)) return $this->privateJson(['error' => 'companion_unavailable'], 503);
+        $asset = collect($release['assets'] ?? [])->first(fn ($item) => is_array($item) && preg_match('/^rzk-dooplay-companion.*\.zip$/i', (string) ($item['name'] ?? '')));
+        $assetUrl = $asset['url'] ?? null;
+        if (! is_string($assetUrl) || parse_url($assetUrl, PHP_URL_SCHEME) !== 'https' || parse_url($assetUrl, PHP_URL_HOST) !== 'api.github.com' || (int) ($asset['size'] ?? 0) < 1 || (int) ($asset['size'] ?? 0) > 104857600) return $this->privateJson(['error' => 'companion_unavailable'], 503);
+        $digest = strtolower((string) ($asset['digest'] ?? ''));
+        $sha = preg_match('/^sha256:([a-f0-9]{64})$/', $digest, $matches) ? $matches[1] : '';
+        if ($sha === '') return $this->privateJson(['error' => 'companion_checksum_missing'], 503);
+        return ['version' => $version, 'prerelease' => (bool) ($release['prerelease'] ?? false), 'sha256' => $sha, 'asset_url' => $assetUrl];
     }
 
     private function normalizeSite(string $url): ?array

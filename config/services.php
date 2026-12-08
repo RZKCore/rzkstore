@@ -40,6 +40,8 @@ return [
         'token' => env('RZKSTORE_GITHUB_TOKEN'),
         'public_key' => env('RZKSTORE_RELEASE_SIGNING_PUBLIC_KEY'),
         'version' => env('RZKSTORE_VERSION', '0.1.0-dev'),
+        'companion_repository' => env('RZKSTORE_COMPANION_GITHUB_REPOSITORY', 'RZKCore/dooplay_by_rzkcore'),
+        'companion_token' => env('RZKSTORE_COMPANION_GITHUB_TOKEN', env('RZKSTORE_GITHUB_TOKEN')),
     ],
 
 ];

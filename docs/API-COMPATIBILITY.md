@@ -21,7 +21,7 @@ Campos candidatos observados: `license`, `url`, `product`, `edd_action`. A imple
 
 Estes endpoints exigem licença ativa, pertencente ao produto solicitado, dentro da validade e ativada no host informado. Respostas são `no-store, private`; o download valida SHA-256 antes de servir o arquivo. São contratos novos em desenvolvimento e ainda não substituem o endpoint EDD-like legado.
 
-O endpoint de licenças inicial aceita `edd_action` além de `action`, mantém o default `dooplay`, aceita GET/POST e inclui os campos EDD-like `expires`, `site_count` e `license_limit`; `check_license` acrescenta `activations_left` e dados básicos do cliente/pagamento. `get_version`, downloads genéricos e Companion ainda não têm adaptador legado nesta nova aplicação.
+O endpoint de licenças inicial aceita `edd_action` além de `action`, mantém o default `dooplay`, aceita GET/POST e inclui os campos EDD-like `expires`, `site_count` e `license_limit`; `check_license` acrescenta `activations_left` e dados básicos do cliente/pagamento. `get_version` e `download_package` já usam releases privadas do catálogo, com licença ativa, host ativado e SHA-256. `get_companion_version` e `download_companion_package` consultam a Release GitHub do Companion e conferem licença/host e SHA-256 (`digest` do asset); o token privado é lido somente do ambiente do servidor.
 
 ## Regras de compatibilidade
 

@@ -103,6 +103,28 @@ class ExampleTest extends TestCase
         $this->get('/?' . http_build_query(['edd_action'=>'get_version','license'=>$plainKey,'url'=>'https://other.example.com']))->assertForbidden();
     }
 
+    public function test_companion_legacy_actions_return_metadata_and_verified_zip(): void
+    {
+        $product = Product::create(['slug'=>'dooplay','license_product_slug'=>'dooplay','type'=>'theme','name'=>'Dooplay','status'=>'active']);
+        $key='RZK-COMPANION-KEY';
+        $license=License::create(['product_id'=>$product->id,'key_hash'=>hash('sha256',$key),'key_prefix'=>'RZK-COMPANION','status'=>'active','activation_limit'=>1]);
+        LicenseActivation::create(['license_id'=>$license->id,'site_hash'=>hash('sha256','shop.example.com'),'site_host'=>'shop.example.com','environment'=>'production','activated_at'=>now()]);
+        $zipBytes='companion-zip-fixture';
+        $sha=hash('sha256',$zipBytes);
+        config(['services.rzkstore.companion_repository'=>'RZKCore/dooplay_by_rzkcore','services.rzkstore.companion_token'=>'private-test-token']);
+        Http::fake([
+            'api.github.com/repos/RZKCore/dooplay_by_rzkcore/releases/latest' => Http::response(['tag_name'=>'v2.5.11','prerelease'=>false,'assets'=>[['name'=>'rzk-dooplay-companion-2.5.11.zip','url'=>'https://api.github.com/repos/RZKCore/dooplay_by_rzkcore/releases/assets/123','size'=>strlen($zipBytes),'digest'=>'sha256:'.$sha]]]),
+            'api.github.com/repos/RZKCore/dooplay_by_rzkcore/releases/assets/123' => Http::response($zipBytes),
+        ]);
+
+        $query=['edd_action'=>'get_companion_version','license'=>$key,'url'=>'https://shop.example.com'];
+        $this->get('/?'.http_build_query($query))->assertOk()->assertJsonPath('version','2.5.11')->assertJsonPath('sha256',$sha)->assertJsonPath('slug','rzk-dooplay-companion');
+        $query['edd_action']='download_companion_package';
+        $this->post('/',$query)->assertOk()->assertHeader('Content-Type','application/zip')->assertHeader('Cache-Control','no-store, private')->assertSee($zipBytes,false);
+        $query['url']='https://other.example.com';
+        $this->post('/',$query)->assertForbidden()->assertJsonPath('error','invalid_license');
+    }
+
     public function test_license_api_activates_idempotently_enforces_limit_and_deactivates(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
