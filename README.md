@@ -10,6 +10,8 @@ Uma loja e plataforma de distribuição de produtos digitais (temas, plugins e o
 
 Fase inicial: base Laravel, instalador web em desenvolvimento, painel autenticado, modelo multiproduto, cadastro de produtos, publicação de ZIP privado e API inicial de consulta/download licenciados. Ainda não é instalável em hospedagem nem está pronta para produção. Nenhuma migração ou troca do serviço atual foi feita.
 
+Não está apto para Release Candidate. A lista dos bloqueadores obrigatórios está em [docs/RC-CHECKLIST.md](docs/RC-CHECKLIST.md); não publicar tag RC até passar todos os gates.
+
 ## Requisitos alvo
 
 - PHP 8.3+ e extensões exigidas pelo Laravel 13.
