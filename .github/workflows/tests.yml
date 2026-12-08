@@ -33,6 +33,8 @@ jobs:
           coverage: none
       - uses: ramsey/composer-install@v3
       - name: Test suite (SQLite)
+        env:
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
         run: php artisan test --compact
       - name: Test migrations (MySQL)
         env:
