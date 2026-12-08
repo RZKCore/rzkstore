@@ -24,4 +24,9 @@ class License extends Model
     {
         return $this->hasMany(LicenseActivation::class);
     }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(LicenseEvent::class);
+    }
 }

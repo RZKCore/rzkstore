@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class AdminController
 {
@@ -102,6 +103,36 @@ class AdminController
     public function licenses()
     {
         return view('admin.licenses', ['licenses' => License::with('product')->latest()->paginate(25)]);
+    }
+
+    public function createLicense(Request $request)
+    {
+        $data = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'customer_name' => ['nullable', 'string', 'max:190'],
+            'customer_email' => ['nullable', 'email', 'max:190'],
+            'activation_limit' => ['required', 'integer', 'between:1,1000'],
+            'expires_at' => ['nullable', 'date', 'after:today'],
+        ]);
+        $plainKey = 'RZK-' . strtoupper(Str::random(4)) . '-' . strtoupper(Str::random(4)) . '-' . strtoupper(Str::random(4)) . '-' . strtoupper(Str::random(4));
+        $license = License::create([
+            ...$data,
+            'key_hash' => hash('sha256', $plainKey),
+            'key_prefix' => substr($plainKey, 0, 12),
+            'status' => 'active',
+        ]);
+
+        return redirect()->route('admin.licenses')->with('issued_license_once', ['key' => $plainKey, 'id' => $license->id]);
+    }
+
+    public function setLicenseStatus(Request $request, License $license)
+    {
+        $data = $request->validate(['status' => ['required', Rule::in(['active', 'suspended', 'revoked'])]]);
+        DB::transaction(function () use ($license, $data): void {
+            $license->update(['status' => $data['status']]);
+            if ($data['status'] !== 'active') $license->activations()->delete();
+        });
+        return redirect()->route('admin.licenses')->with('status', 'Status da licença atualizado.');
     }
 
     public function updates()

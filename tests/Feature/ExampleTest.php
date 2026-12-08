@@ -82,4 +82,40 @@ class ExampleTest extends TestCase
         $release->update(['sha256' => str_repeat('0', 64)]);
         $this->get('/api/v1/products/dooplay/releases/' . $release->id . '/download?license=' . $plainKey . '&site=https://shop.example.com')->assertStatus(410);
     }
+
+    public function test_license_api_activates_idempotently_enforces_limit_and_deactivates(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $product = Product::create(['slug' => 'dooplay', 'license_product_slug' => 'dooplay', 'type' => 'theme', 'name' => 'Dooplay', 'status' => 'active']);
+        $plainKey = 'RZK-TEST-KEY';
+        $license = License::create(['product_id' => $product->id, 'key_hash' => hash('sha256', $plainKey), 'key_prefix' => 'RZK-TEST', 'status' => 'active', 'activation_limit' => 1]);
+
+        $activate = fn (string $site) => $this->postJson('/license-api', ['action' => 'activate_license', 'license' => $plainKey, 'url' => $site]);
+        $activate('https://one.example.com')->assertOk()->assertJsonPath('license', 'valid')->assertJsonPath('site_count', 1);
+        $activate('https://one.example.com')->assertOk()->assertJsonPath('site_count', 1);
+        $activate('https://two.example.com')->assertStatus(409)->assertJsonPath('error', 'no_activations_left');
+
+        $this->postJson('/license-api', ['action' => 'check_license', 'license' => $plainKey, 'url' => 'one.example.com'])
+            ->assertOk()->assertJsonPath('license', 'valid');
+        $this->postJson('/license-api', ['action' => 'deactivate_license', 'license' => $plainKey, 'url' => 'one.example.com'])
+            ->assertOk()->assertJsonPath('license', 'invalid')->assertJsonPath('site_count', 0);
+        $this->assertDatabaseHas('license_events', ['license_id' => $license->id, 'action' => 'activate_license', 'result' => 'valid']);
+        $this->assertDatabaseMissing('license_activations', ['license_id' => $license->id]);
+    }
+
+    public function test_admin_can_issue_license_once_and_revoke_it(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $product = Product::create(['slug' => 'dooplay', 'license_product_slug' => 'dooplay', 'type' => 'theme', 'name' => 'Dooplay', 'status' => 'active']);
+
+        $this->actingAs($admin)->post('/admin/licenses', ['product_id' => $product->id, 'activation_limit' => 2])
+            ->assertRedirect('/admin/licenses')->assertSessionHas('issued_license_once');
+        $license = License::firstOrFail();
+        $this->assertSame(64, strlen($license->key_hash));
+
+        $this->actingAs($admin)->post("/admin/licenses/{$license->id}/status", ['status' => 'revoked'])
+            ->assertRedirect('/admin/licenses');
+        $this->assertDatabaseHas('licenses', ['id' => $license->id, 'status' => 'revoked']);
+    }
 }
+
