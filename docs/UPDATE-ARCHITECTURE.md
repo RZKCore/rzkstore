@@ -42,6 +42,10 @@ Uma hospedagem compartilhada pode não permitir snapshot/restauração atômica 
 - Compatibilidade WordPress segue o mecanismo nativo de updates; Companion recebe endpoint de versão e download compatível sem token GitHub no cliente.
 - Registrar auditoria de consulta/download sem armazenar chave em claro.
 
+### Companion Dooplay — fluxo integrado
+
+O Companion atual (`inc/core/doothemes/companion-updater.php`) já registra os filtros WordPress `pre_set_site_transient_update_plugins`, `update_plugins_{hostname}`, `upgrader_pre_download` e `plugins_api`. Ele consulta `get_companion_version`, injeta a atualização nativa, usa sentinel de pacote para que o WordPress não baixe diretamente do GitHub e chama `download_companion_package`. O RZKStore agora implementa essas duas ações: release mais recente de `RZKSTORE_COMPANION_GITHUB_REPOSITORY`, metadados e `digest` SHA-256 do asset, licença/domínio ativado, resposta ZIP privada e verificação do hash antes de entregar. Para repo privado, token de leitura fica em `RZKSTORE_COMPANION_GITHUB_TOKEN` no servidor. Homologar a URL real, asset/tag e a atualização via WordPress staging antes de produção.
+
 ## Implementação inicial existente
 
 O painel aceita publicar ZIP enviado pelo administrador em storage privado. O servidor guarda SHA-256 e metadados de versão/canal. A API v1 consulta releases publicadas e entrega o arquivo somente após licença válida, host ativado e hash conferido. A importação automática de GitHub Releases e o cliente WordPress nativo ainda não foram implementados.
