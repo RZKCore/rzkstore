@@ -99,7 +99,7 @@ class ExampleTest extends TestCase
         $this->postJson('/license-api', ['action' => 'check_license', 'license' => $plainKey, 'url' => 'one.example.com'])
             ->assertOk()->assertJsonPath('license', 'valid')->assertJsonPath('activations_left', 0)->assertJsonPath('customer_name', 'RZK Store');
         $this->postJson('/license-api', ['action' => 'deactivate_license', 'license' => $plainKey, 'url' => 'one.example.com'])
-            ->assertOk()->assertJsonPath('license', 'invalid')->assertJsonPath('site_count', 0);
+            ->assertOk()->assertJsonPath('license', 'deactivated')->assertJsonPath('site_count', 0);
         $this->assertDatabaseHas('license_events', ['license_id' => $license->id, 'action' => 'activate_license', 'result' => 'valid']);
         $this->assertDatabaseMissing('license_activations', ['license_id' => $license->id]);
     }
@@ -160,5 +160,6 @@ class ExampleTest extends TestCase
         return $path;
     }
 }
+
 
 
