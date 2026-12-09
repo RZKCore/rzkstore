@@ -41,6 +41,10 @@ O painel consulta por padrão `RZKCore/rzkstore`, sem exigir token para reposit�
 - **Temas/plugins:** catálogo de versões e canais (estável/pré-lançamento), metadados de compatibilidade, checksum, entrega privada autorizada pela licença, histórico e endpoint de atualização WordPress compatível.
 - Os dois fluxos são independentes: produto pode atualizar sem atualizar o servidor e vice-versa. Nenhum pacote é executado apenas por ser baixado do GitHub.
 
+## E-mail operacional
+
+O painel permite recuperar a senha de administrador por link temporário. Antes de usar em produção, configure um mailer de saída funcional no `.env` (`MAIL_MAILER=smtp`, host, porta, usuário, senha e remetente) e teste a entrega. O valor `MAIL_MAILER=log` do `.env.example` é apenas para desenvolvimento e grava a mensagem no log em vez de enviá-la.
+
 ## Fases até a versão estável
 
 0. Especificação e inventário dos contratos atuais.

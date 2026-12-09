@@ -8,7 +8,7 @@ RC é uma versão de teste congelada para homologação, não uma garantia de es
 
 - [ ] Instalação completa exercitada em hospedagem DirectAdmin com MySQL/MariaDB. O CI já cobre smoke test HTTP limpo; falta homologar escrita de `.env`, geração de `APP_KEY`, migrações e primeiro administrador no ambiente alvo.
 - [ ] Reinstalação bloqueada com lock persistente e concorrência. O CI agora cobre bloqueio GET/POST pelo lock e submissão inválida sem gravar arquivos; falta o ensaio concorrente real no DirectAdmin.
-- [ ] Recuperação de senha implementada e testada; autorização restringe o painel ao papel `admin`, e novas contas usam `customer` como padrão (testes automatizados locais; CI pendente).
+- [ ] Recuperação de senha de administrador implementada com token, limite de tentativas, mensagem sem enumeração de e-mail e troca do remember token; testes automatizados locais passaram. Falta validar entrega e validade do link com SMTP real no DirectAdmin. Autorização limita o painel a `admin`; novas contas usam `customer` por padrão.
 - [ ] Contrato legado validado com fixtures reais anonimizadas do Dooplay, ZetaFlix e Companion. O download EDD agora usa URL temporária assinada sem repetir a chave e revalida a ativação; falta homologar em WordPress staging.
 - [ ] Política de normalização de hostname/URL, domínios de teste, subdomínios e licenças suspensas aprovada.
 - [ ] Atualizador do próprio script implementado com manifesto autenticado, backup real, lock, health check e rollback testado.

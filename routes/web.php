@@ -1,16 +1,21 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\InstallerController;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\Api\ReleaseController;
 use App\Http\Controllers\Api\LicenseController;
+use App\Http\Controllers\Api\ReleaseController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\InstallerController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/install', [InstallerController::class, 'index'])->name('installer.index');
 Route::post('/install', [InstallerController::class, 'install'])->middleware('throttle:3,10')->name('installer.install');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
+Route::get('/password/forgot', [AuthController::class, 'showForgotPassword'])->name('password.request');
+Route::post('/password/email', [AuthController::class, 'sendResetLink'])->middleware('throttle:3,1')->name('password.email');
+Route::get('/password/reset/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+Route::post('/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.update');
 Route::match(['get', 'post'], '/license-api', [LicenseController::class, 'handle'])->middleware('throttle:60,1')->name('api.license');
 Route::get('/api/v1/products/{productSlug}/latest', [ReleaseController::class, 'latest'])->middleware('throttle:60,1')->name('api.releases.latest');
 Route::get('/api/v1/products/{productSlug}/releases/{release}/download', [ReleaseController::class, 'download'])->middleware('throttle:20,1')->name('api.releases.download');
@@ -28,11 +33,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/licenses/{license}/status', [AdminController::class, 'setLicenseStatus'])->name('licenses.status');
     Route::get('/updates', [AdminController::class, 'updates'])->name('updates');
 });
-Route::match(['get', 'post'], '/', function (\Illuminate\Http\Request $request) {
+Route::match(['get', 'post'], '/', function (Request $request) {
     if ($request->has('edd_action') || $request->has('action')) {
         return app(LicenseController::class)->handle($request);
     }
     abort_if($request->isMethod('post'), 405);
+
     return ! is_file(storage_path('app/installed.lock'))
         ? redirect()->route('installer.index')
         : (auth()->check() ? redirect()->route('admin.overview') : redirect()->route('login'));
