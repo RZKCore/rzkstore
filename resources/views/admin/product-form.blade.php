@@ -1,4 +1,70 @@
 @extends('admin.layout')
-@section('title','Cadastrar produto')
-@section('content')<p class="muted">CATÁLOGO / NOVO</p><h1>Cadastrar produto</h1><p class="muted">Crie um produto licenciável. Slug identifica o produto nos contratos de API.</p><article class="card">@if($errors->any())<div class="errors">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif<form method="post" action="{{ route('admin.products.store') }}">@csrf<label>Nome<input name="name" required maxlength="190" value="{{ old('name') }}"></label><label>Slug<input name="slug" maxlength="100" value="{{ old('slug') }}" placeholder="gerado do nome se vazio"></label><label>Tipo<select name="type" required><option value="theme">Tema</option><option value="plugin">Plugin</option><option value="script">Script</option><option value="other">Outro</option></select></label><label>Identificador legado da licença<input name="license_product_slug" maxlength="100" value="{{ old('license_product_slug') }}" placeholder="igual ao slug se vazio"></label><label>Status<select name="status"><option value="draft">Rascunho</option><option value="active">Ativo</option><option value="archived">Arquivado</option></select></label><label>Descrição<textarea name="description" maxlength="5000">{{ old('description') }}</textarea></label><button type="submit">Salvar produto</button></form></article>
-<h2>Publicar release de produto existente</h2>@foreach(\App\Models\Product::orderBy('name')->get() as $product)<article class="card"><strong>{{ $product->name }}</strong><form method="post" enctype="multipart/form-data" action="{{ route('admin.products.releases.store',$product) }}">@csrf<label>Versão<input name="version" required maxlength="64" placeholder="1.2.0"></label><label>Canal<select name="channel"><option>stable</option><option>beta</option><option>alpha</option></select></label><label>Notas<textarea name="release_notes" maxlength="20000"></textarea></label><label>Origem GitHub (opcional)<input name="source_url" type="url" placeholder="https://github.com/.../releases/tag/..."></label><label>Tag GitHub<input name="source_tag" maxlength="190"></label><label>Pacote ZIP privado (máx. 100 MB)<input type="file" name="package" accept=".zip,application/zip" required></label><button type="submit">Validar e publicar</button></form></article>@endforeach@endsection
+
+@section('title', 'Cadastrar produto')
+
+@section('content')
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">CATÁLOGO / NOVO PRODUTO</p>
+        <h1>Cadastrar produto</h1>
+        <p class="muted">Cadastre um tema, plugin ou script para gerenciar versões e licenças.</p>
+    </div>
+    <a class="button button-secondary" href="{{ route('admin.products') }}">Voltar aos produtos</a>
+</div>
+
+<article class="card form-card">
+    <div class="section-heading">
+        <div>
+            <h2>Informações do produto</h2>
+            <p class="muted">O identificador é usado nas integrações e na API de licenças.</p>
+        </div>
+    </div>
+
+    @if($errors->any())
+        <div class="alert-error" role="alert">
+            <strong>Revise os campos abaixo.</strong>
+            <ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
+
+    <form class="form-grid" method="post" action="{{ route('admin.products.store') }}">
+        @csrf
+        <label class="field">
+            <span>Nome do produto</span>
+            <input name="name" required maxlength="190" value="{{ old('name') }}" placeholder="Ex.: Dooplay Prime">
+        </label>
+        <label class="field">
+            <span>Slug</span>
+            <input name="slug" maxlength="100" value="{{ old('slug') }}" placeholder="Gerado automaticamente se ficar vazio">
+        </label>
+        <label class="field">
+            <span>Tipo</span>
+            <select name="type" required>
+                <option value="theme" @selected(old('type', 'theme') === 'theme')>Tema</option>
+                <option value="plugin" @selected(old('type') === 'plugin')>Plugin</option>
+                <option value="script" @selected(old('type') === 'script')>Script</option>
+                <option value="other" @selected(old('type') === 'other')>Outro</option>
+            </select>
+        </label>
+        <label class="field">
+            <span>Identificador legado da licença</span>
+            <input name="license_product_slug" maxlength="100" value="{{ old('license_product_slug') }}" placeholder="Igual ao slug se ficar vazio">
+        </label>
+        <label class="field">
+            <span>Status inicial</span>
+            <select name="status" required>
+                <option value="draft" @selected(old('status', 'draft') === 'draft')>Rascunho</option>
+                <option value="active" @selected(old('status') === 'active')>Ativo</option>
+                <option value="archived" @selected(old('status') === 'archived')>Arquivado</option>
+            </select>
+        </label>
+        <label class="field field-wide">
+            <span>Descrição <small>Opcional</small></span>
+            <textarea name="description" maxlength="5000" rows="4" placeholder="Resumo do produto e da sua finalidade">{{ old('description') }}</textarea>
+        </label>
+        <div class="form-actions field-wide">
+            <button class="button button-primary" type="submit">Salvar produto</button>
+        </div>
+    </form>
+</article>
+@endsection

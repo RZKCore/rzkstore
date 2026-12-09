@@ -20,6 +20,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function (): v
     Route::get('/products', [AdminController::class, 'products'])->name('products');
     Route::get('/products/create', [AdminController::class, 'createProduct'])->name('products.create');
     Route::post('/products', [AdminController::class, 'storeProduct'])->middleware('throttle:20,1')->name('products.store');
+    Route::get('/products/{product}/releases/create', [AdminController::class, 'createRelease'])->name('products.releases.create');
     Route::post('/products/{product}/releases', [AdminController::class, 'publishRelease'])->middleware('throttle:10,1')->name('products.releases.store');
     Route::get('/licenses', [AdminController::class, 'licenses'])->name('licenses');
     Route::post('/licenses', [AdminController::class, 'createLicense'])->middleware('throttle:20,1')->name('licenses.store');

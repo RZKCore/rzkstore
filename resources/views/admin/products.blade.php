@@ -1,3 +1,47 @@
 @extends('admin.layout')
-@section('title','Produtos')
-@section('content')<p class="muted">CATÁLOGO</p><h1>Produtos</h1><p class="muted">Temas, plugins e outros produtos licenciáveis.</p><p><a href="{{ route('admin.products.create') }}" class="pill">＋ Cadastrar produto</a></p>@if(session('status'))<p class="pill">{{ session('status') }}</p>@endif<article class="card"><table><thead><tr><th>Produto</th><th>Tipo</th><th>Status</th><th>Releases</th><th>Licenças</th></tr></thead><tbody>@forelse($products as $product)<tr><td><strong>{{ $product->name }}</strong><br><small class="muted">{{ $product->slug }}</small></td><td>{{ $product->type }}</td><td>{{ $product->status }}</td><td>{{ $product->releases_count }}</td><td>{{ $product->licenses_count }}</td></tr>@empty<tr><td colspan="5" class="muted">Nenhum produto cadastrado.</td></tr>@endforelse</tbody></table><p>{{ $products->links() }}</p></article>@endsection
+
+@section('title', 'Produtos')
+
+@section('content')
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">CATÁLOGO</p>
+        <h1>Produtos</h1>
+        <p class="muted">Gerencie temas, plugins, scripts e suas versões distribuídas.</p>
+    </div>
+    <a href="{{ route('admin.products.create') }}" class="button button-primary">＋ Cadastrar produto</a>
+</div>
+
+@if(session('status'))
+    <div class="alert-success" role="status">{{ session('status') }}</div>
+@endif
+
+<article class="card table-card">
+    <div class="section-heading">
+        <div>
+            <h2>Catálogo de produtos</h2>
+            <p class="muted">{{ $products->total() }} produto(s) cadastrado(s).</p>
+        </div>
+    </div>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Produto</th><th>Tipo</th><th>Status</th><th>Versões</th><th>Licenças</th><th>Ações</th></tr></thead>
+            <tbody>
+                @forelse($products as $product)
+                    <tr>
+                        <td><strong>{{ $product->name }}</strong><br><small class="muted">{{ $product->slug }}</small></td>
+                        <td>{{ ucfirst($product->type) }}</td>
+                        <td><span class="status-pill status-{{ $product->status }}">{{ ucfirst($product->status) }}</span></td>
+                        <td>{{ $product->releases_count }}</td>
+                        <td>{{ $product->licenses_count }}</td>
+                        <td><a class="button button-secondary button-small" href="{{ route('admin.products.releases.create', $product) }}">Publicar versão</a></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="empty-state">Nenhum produto cadastrado. Crie o primeiro produto para começar a publicar versões.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    <div class="pagination">{{ $products->links() }}</div>
+</article>
+@endsection

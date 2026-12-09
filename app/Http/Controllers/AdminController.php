@@ -36,6 +36,11 @@ class AdminController
         return view('admin.product-form');
     }
 
+    public function createRelease(Product $product)
+    {
+        return view('admin.release-form', compact('product'));
+    }
+
     public function storeProduct(Request $request)
     {
         $data = $request->validate([
