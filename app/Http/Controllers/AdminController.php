@@ -18,6 +18,7 @@ use App\Support\ReleaseManifest;
 use App\Support\ReleaseInstaller;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Database\QueryException;
 use Throwable;
 
 class AdminController
@@ -78,7 +79,11 @@ class AdminController
     public function publishRelease(Request $request, Product $product)
     {
         $data = $request->validate([
-            'version' => ['required', 'regex:/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$/'],
+            'version' => [
+                'required',
+                'regex:/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$/',
+                Rule::unique('product_releases', 'version')->where('product_id', $product->id),
+            ],
             'channel' => ['required', Rule::in(['stable', 'beta', 'alpha'])],
             'release_notes' => ['nullable', 'string', 'max:20000'],
             'source_url' => ['nullable', 'url:https'],
@@ -112,6 +117,11 @@ class AdminController
             ]);
         } catch (\Throwable $exception) {
             Storage::disk('local')->delete($path);
+            if ($exception instanceof QueryException && ($exception->errorInfo[1] ?? null) === 1062) {
+                return back()->withInput()->withErrors([
+                    'version' => 'Esta versão já foi publicada para este produto. Informe um novo número de versão; releases existentes são preservadas.',
+                ]);
+            }
             throw $exception;
         }
 
