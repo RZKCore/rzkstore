@@ -21,7 +21,7 @@ Não está apto para Release Candidate. A lista dos bloqueadores obrigatórios e
 
 ## GitHub Actions e pacotes
 
-O workflow `Test RZKStore` executa a suíte SQLite, o smoke test HTTP do instalador limpo e as migrações MySQL 8.4 a cada push/PR. Ao publicar uma tag `v*`, constrói um ZIP autossuficiente com `vendor/`, checksum SHA-256, manifesto e assinatura Ed25519 e cria uma GitHub Release; o canal RC/beta/alpha é derivado da tag. A chave privada Ed25519 permanente está guardada no secret `RZKSTORE_RELEASE_SIGNING_SECRET` do GitHub. A chave pública correspondente já vem no código e no `.env.example`; a instalação pode sobrescrevê-la com `RZKSTORE_RELEASE_SIGNING_PUBLIC_KEY`. Nunca copie a chave privada para a hospedagem. A Release oficial ainda não foi criada; os pacotes RC locais são apenas para homologação.
+O workflow `Test RZKStore` executa a suíte SQLite, o smoke test HTTP do instalador limpo e as migrações MySQL 8.4 a cada push/PR. Publicar uma tag `v*` constrói o ZIP autossuficiente com `vendor/`, checksum, manifesto, assinatura Ed25519 e GitHub Release. Executar manualmente o workflow cria o mesmo pacote assinado como artefato temporário de staging, sem criar tag ou Release. A chave privada Ed25519 permanente está guardada no secret `RZKSTORE_RELEASE_SIGNING_SECRET` do GitHub. A chave pública correspondente já vem no código e no `.env.example`; a instalação pode sobrescrevê-la com `RZKSTORE_RELEASE_SIGNING_PUBLIC_KEY`. Nunca copie a chave privada para a hospedagem. A Release oficial ainda não foi criada.
 
 ## Princípios de arquitetura
 

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -31,6 +32,7 @@ class InstallerController
             'Fileinfo' => extension_loaded('fileinfo'),
             'cURL' => extension_loaded('curl'),
             'ZIP' => extension_loaded('zip'),
+            'Sodium' => extension_loaded('sodium'),
             'Storage gravável' => is_writable(storage_path()),
             'Raiz gravável durante instalação' => is_writable(base_path()),
         ];
@@ -71,11 +73,20 @@ class InstallerController
 
         $environmentPath = base_path('.env');
         $previousEnvironment = is_file($environmentPath) ? file_get_contents($environmentPath) : null;
+        if ($previousEnvironment === false) {
+            throw new \RuntimeException('Não foi possível ler a configuração .env atual.');
+        }
+        if (! is_dir(dirname($this->lockPath)) && ! @mkdir(dirname($this->lockPath), 0750, true) && ! is_dir(dirname($this->lockPath))) {
+            throw new \RuntimeException('Não foi possível preparar o diretório privado de instalação.');
+        }
         $lockHandle = @fopen($this->lockPath, 'x');
         if ($lockHandle === false) {
             abort(409, 'A instalação já está em andamento ou foi concluída.');
         }
+        fwrite($lockHandle, 'installing ' . now()->toIso8601String());
+        fflush($lockHandle);
         fclose($lockHandle);
+        @chmod($this->lockPath, 0600);
 
         try {
             $existingAppKey = (string) config('app.key');
@@ -98,13 +109,20 @@ class InstallerController
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            file_put_contents($this->lockPath, 'installed ' . now()->toIso8601String(), LOCK_EX);
+            if (file_put_contents($this->lockPath, 'installed ' . now()->toIso8601String(), LOCK_EX) === false) {
+                // The exclusive lock already exists, so keep installation blocked even if its status text cannot be updated.
+                Log::warning('RZKStore installed, but the installer lock status could not be updated.');
+            }
         } catch (\Throwable $exception) {
             @unlink($this->lockPath);
             if ($previousEnvironment === null) {
                 @unlink($environmentPath);
             } else {
-                file_put_contents($environmentPath, $previousEnvironment, LOCK_EX);
+                try {
+                    $this->writeEnvironmentContents($environmentPath, $previousEnvironment);
+                } catch (\Throwable $restoreException) {
+                    report($restoreException);
+                }
             }
             Artisan::call('config:clear');
             DB::purge();
@@ -141,8 +159,29 @@ class InstallerController
                 $contents .= "\n" . $key . '=' . $encoded;
             }
         }
-        if (file_put_contents($path, $contents, LOCK_EX) === false) {
-            throw new \RuntimeException('Não foi possível gravar a configuração .env.');
+        $this->writeEnvironmentContents($path, $contents);
+    }
+
+    private function writeEnvironmentContents(string $path, string $contents): void
+    {
+        $temporaryPath = tempnam(dirname($path), '.env-install-');
+        if ($temporaryPath === false) {
+            throw new \RuntimeException('Não foi possível preparar a gravação segura do .env.');
+        }
+
+        try {
+            if (file_put_contents($temporaryPath, $contents, LOCK_EX) === false) {
+                throw new \RuntimeException('Não foi possível gravar a configuração .env.');
+            }
+            @chmod($temporaryPath, 0600);
+            if (! rename($temporaryPath, $path)) {
+                throw new \RuntimeException('Não foi possível substituir a configuração .env.');
+            }
+            @chmod($path, 0600);
+        } finally {
+            if (is_file($temporaryPath)) {
+                @unlink($temporaryPath);
+            }
         }
     }
 }

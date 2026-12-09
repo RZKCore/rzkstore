@@ -6,8 +6,8 @@ RC é uma versão de teste congelada para homologação, não uma garantia de es
 
 ## Bloqueadores para RC
 
-- [ ] Instalação completa exercitada em pacote limpo com MySQL/MariaDB, incluindo gravação de `.env`, geração `APP_KEY`, migrações e primeiro administrador.
-- [ ] Reinstalação bloqueada com lock persistente e comportamento seguro em duas requisições concorrentes.
+- [ ] Instalação completa exercitada em hospedagem DirectAdmin com MySQL/MariaDB. O CI já cobre smoke test HTTP limpo; falta homologar escrita de `.env`, geração de `APP_KEY`, migrações e primeiro administrador no ambiente alvo.
+- [ ] Reinstalação bloqueada com lock persistente e concorrência. O CI agora cobre bloqueio GET/POST pelo lock e submissão inválida sem gravar arquivos; falta o ensaio concorrente real no DirectAdmin.
 - [ ] Recuperação de senha implementada e testada; autorização restringe o painel ao papel `admin`, e novas contas usam `customer` como padrão (testes automatizados locais; CI pendente).
 - [ ] Contrato legado validado com fixtures reais anonimizadas do Dooplay, ZetaFlix e Companion.
 - [ ] Política de normalização de hostname/URL, domínios de teste, subdomínios e licenças suspensas aprovada.

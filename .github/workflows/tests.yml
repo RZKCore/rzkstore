@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      package_version:
+        description: Version for a signed staging package (no GitHub Release is published)
+        required: true
+        default: 0.1.0-rc.7
 
 permissions:
   contents: read
@@ -61,7 +66,7 @@ jobs:
         run: php artisan migrate:fresh --force
 
   package:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
     permissions:
@@ -78,17 +83,22 @@ jobs:
           composer-options: "--no-dev --optimize-autoloader"
       - name: Build self-contained DirectAdmin package
         env:
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.package_version || github.ref_name }}
         run: |
+          PACKAGE_VERSION="${VERSION#v}"
+          if [[ ! "$PACKAGE_VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$ ]]; then
+            echo "Invalid package version" >&2
+            exit 1
+          fi
           mkdir -p dist/package
           rsync -a app bootstrap config database public resources routes storage vendor artisan composer.json composer.lock .env.example dist/package/
           rm -f dist/package/.env
           rm -f dist/package/database/database.sqlite
           find dist/package/storage -type f ! -name '.gitignore' -delete
           cd dist/package
-          zip -qr "../rzkstore-${VERSION}.zip" .
+          zip -qr "../rzkstore-${PACKAGE_VERSION}.zip" .
           cd ..
-          sha256sum "rzkstore-${VERSION}.zip" > "rzkstore-${VERSION}.zip.sha256"
+          sha256sum "rzkstore-${PACKAGE_VERSION}.zip" > "rzkstore-${PACKAGE_VERSION}.zip.sha256"
       - name: Sign release metadata
         env:
           SECRET_KEY: ${{ secrets.RZKSTORE_RELEASE_SIGNING_SECRET }}
@@ -106,9 +116,25 @@ jobs:
             *-beta.*) CHANNEL=beta ;;
             *-alpha.*) CHANNEL=alpha ;;
           esac
-          php artisan release:sign "dist/rzkstore-${VERSION}.zip" "${VERSION#v}" --channel="$CHANNEL"
+          php artisan release:sign "dist/rzkstore-${PACKAGE_VERSION}.zip" "$PACKAGE_VERSION" --channel="$CHANNEL"
           rm -f "$RUNNER_TEMP/rzk-release.key"
       - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
         with:
-          files: dist/*
+          files: |
+            dist/rzkstore-*.zip
+            dist/rzkstore-*.zip.sha256
+            dist/rzkstore.manifest.json
+            dist/rzkstore.manifest.json.sig
           generate_release_notes: true
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: rzkstore-staging-package-${{ inputs.package_version }}
+          path: |
+            dist/rzkstore-${{ inputs.package_version }}.zip
+            dist/rzkstore-${{ inputs.package_version }}.zip.sha256
+            dist/rzkstore.manifest.json
+            dist/rzkstore.manifest.json.sig
+          if-no-files-found: error
+          retention-days: 14
