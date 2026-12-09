@@ -8,7 +8,7 @@ RC é uma versão de teste congelada para homologação, não uma garantia de es
 
 - [ ] Instalação completa exercitada em pacote limpo com MySQL/MariaDB, incluindo gravação de `.env`, geração `APP_KEY`, migrações e primeiro administrador.
 - [ ] Reinstalação bloqueada com lock persistente e comportamento seguro em duas requisições concorrentes.
-- [ ] Recuperação de senha implementada e testada; autorização por função agora restringe login e rotas administrativas ao papel `admin` (testes automatizados adicionados, pendentes de CI).
+- [ ] Recuperação de senha implementada e testada; autorização restringe o painel ao papel `admin`, e novas contas usam `customer` como padrão (testes automatizados locais; CI pendente).
 - [ ] Contrato legado validado com fixtures reais anonimizadas do Dooplay, ZetaFlix e Companion.
 - [ ] Política de normalização de hostname/URL, domínios de teste, subdomínios e licenças suspensas aprovada.
 - [ ] Atualizador do próprio script implementado com manifesto autenticado, backup real, lock, health check e rollback testado.

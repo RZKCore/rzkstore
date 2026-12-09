@@ -31,6 +31,14 @@ class AdminAuthorizationTest extends TestCase
         $this->actingAs($admin)->get('/admin/products/create')->assertOk();
     }
 
+    public function test_new_users_default_to_a_non_admin_role(): void
+    {
+        $user = User::factory()->create();
+
+        $this->assertSame('customer', $user->fresh()->role);
+        $this->actingAs($user)->get('/admin')->assertForbidden();
+    }
+
     public function test_non_admin_cannot_authenticate_to_the_admin_panel(): void
     {
         $user = User::factory()->create(['role' => 'customer', 'password' => 'long-customer-password']);
