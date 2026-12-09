@@ -178,13 +178,13 @@ class ExampleTest extends TestCase
         $zip->open($temp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
         $zip->addFromString('app/file.php', '<?php');
         $zip->close();
-        $manifest = ['schema'=>1,'version'=>'1.0.0-rc.1','channel'=>'rc','php'=>'>=8.3','asset'=>'rzkstore-rc.zip','size'=>filesize($temp),'sha256'=>hash_file('sha256',$temp),'files'=>['app/file.php']];
+        $manifest = ['schema'=>1,'version'=>'1.0.0','channel'=>'stable','php'=>'>=8.3','asset'=>'rzkstore-rc.zip','size'=>filesize($temp),'sha256'=>hash_file('sha256',$temp),'files'=>['app/file.php']];
         $canonical = json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         $signature = base64_encode(sodium_crypto_sign_detached($canonical, $secret));
         @unlink($temp);
         config(['services.rzkstore.repository'=>'RZKCore/rzkstore','services.rzkstore.token'=>'test-token','services.rzkstore.public_key'=>base64_encode($public)]);
         Http::fake([
-            'api.github.com/repos/RZKCore/rzkstore/releases/latest' => Http::response(['tag_name'=>'v1.0.0-rc.1','body'=>'RC notes','assets'=>[
+            'api.github.com/repos/RZKCore/rzkstore/releases/latest' => Http::response(['tag_name'=>'v1.0.0','body'=>'RC notes','assets'=>[
                 ['name'=>'rzkstore.manifest.json','browser_download_url'=>'https://github.com/RZKCore/rzkstore/releases/download/rc/rzkstore.manifest.json'],
                 ['name'=>'rzkstore.manifest.json.sig','browser_download_url'=>'https://github.com/RZKCore/rzkstore/releases/download/rc/rzkstore.manifest.json.sig'],
                 ['name'=>'rzkstore-rc.zip','size'=>$manifest['size'],'browser_download_url'=>'https://github.com/RZKCore/rzkstore/releases/download/rc/rzkstore-rc.zip'],
