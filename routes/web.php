@@ -32,6 +32,7 @@ Route::middleware(['auth', 'admin', 'admin.audit'])->prefix('admin')->name('admi
     Route::post('/licenses', [AdminController::class, 'createLicense'])->middleware('throttle:20,1')->name('licenses.store');
     Route::post('/licenses/{license}/status', [AdminController::class, 'setLicenseStatus'])->name('licenses.status');
     Route::get('/updates', [AdminController::class, 'updates'])->name('updates');
+    Route::post('/updates/install', [AdminController::class, 'installUpdate'])->middleware('throttle:2,10')->name('updates.install');
     Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
 });
 Route::match(['get', 'post'], '/', function (Request $request) {

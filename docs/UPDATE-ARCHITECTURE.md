@@ -28,11 +28,17 @@
 
 O manifesto deve ser publicado junto do asset e seu hash autenticado por assinatura destacada Ed25519 verificada com chave pública embutida na aplicação. SHA-256 sozinho detecta corrupção, mas não prova quem publicou o pacote. O ZIP deve conter apenas arquivos da aplicação autorizados no manifesto; `vendor/` somente pode ser atualizado via pacote completo da release.
 
-Implementado: `php artisan release:sign <zip> <version> --channel=stable` verifica ZIP e caminhos, produz manifesto, assinatura destacada `.sig` e SHA-256. O workflow `Test RZKStore` executa testes e, em tags `v*`, cria o ZIP autossuficiente e a GitHub Release. A chave privada Ed25519 está no secret `RZKSTORE_RELEASE_SIGNING_SECRET`; a chave pública é distribuída no código para verificação. `GitHubReleaseClient` consulta releases estáveis ou o canal RC/beta/alpha configurado e baixa/verifica os metadados e o pacote. A instalação automática segue bloqueada até o backup/rollback ser comprovado na hospedagem DirectAdmin. O repositório ainda não tem Releases publicadas, então o fluxo completo de ponta a ponta depende de uma publicação em staging.
+Implementado: `php artisan release:sign <zip> <version> --channel=stable` verifica ZIP e caminhos, produz manifesto, assinatura destacada `.sig` e SHA-256. O workflow `Test RZKStore` executa testes e, em tags `v*`, cria o ZIP autossuficiente e a GitHub Release. A chave privada Ed25519 está no secret `RZKSTORE_RELEASE_SIGNING_SECRET`; a chave pública é distribuída no código para verificação. `GitHubReleaseClient` consulta releases estáveis ou o canal RC/beta/alpha configurado e baixa/verifica os metadados e o pacote.
+
+### Aplicação controlada no RZKStore
+
+O painel mantém a aplicação desativada por padrão (`RZKSTORE_UPDATER_ENABLED=false`). Quando o operador ativa a opção após validar backup de arquivos e banco no DirectAdmin, a ação de instalação exige confirmação explícita, trava concorrência, baixa novamente o asset, verifica tamanho, SHA-256, assinatura Ed25519, lista assinada de arquivos e caminhos do ZIP, e preserva `.env`, `storage/`, `bootstrap/cache/` e `public/storage`. Durante a troca dos arquivos, o site entra em manutenção. Os arquivos substituídos são copiados para `storage/app/update-backups/run-{id}`; migrações executam após a cópia e caches são limpos. Erros tratados revertem os arquivos automaticamente.
+
+Se o processo HTTP for interrompido, o ID fica no histórico e o backup privado pode restaurar os arquivos com `php artisan rzkstore:update:rollback {id}`. Restaure também o banco no DirectAdmin se as migrações já tiverem começado. Se o processo for interrompido antes de registrar o backup, confira os arquivos no staging e retire o modo de manutenção com `php artisan up`. O acionamento em produção permanece condicionado à homologação ponta a ponta do pacote atual nesse host.
 
 ### Limite da primeira implementação
 
-Uma hospedagem compartilhada pode não permitir snapshot/restauração atômica do banco nem troca atômica de toda a aplicação. Não habilitar botão “Instalar atualização” enquanto o adaptador da hospedagem não consegue garantir backup restaurável e recuperação testada. Primeiro liberar consulta/download/verificação em modo somente leitura; ativar aplicação apenas após ensaio em staging DirectAdmin.
+Uma hospedagem compartilhada pode não permitir snapshot/restauração atômica do banco nem troca atômica de toda a aplicação. O operador ainda precisa demonstrar o fluxo instalado e recuperação no DirectAdmin antes de usar o botão em produção; o RZKStore não gera uma cópia automática do banco.
 
 ## Atualizador de temas e plugins
 
@@ -52,7 +58,7 @@ O painel aceita publicar ZIP enviado pelo administrador em storage privado. O se
 
 O upload do painel valida a estrutura do ZIP sem extrair seus arquivos: rejeita arquivos inválidos/vazios, caminhos absolutos ou com traversal, links simbólicos, caminhos duplicados, mais de 25 mil entradas e tamanho descompactado agregado acima de 512 MiB. A validação específica de estrutura por tipo de produto e testes com pacotes reais da hospedagem ainda fazem parte da homologação.
 
-A tela de atualizações do servidor mantém o pacote verificado em cache por 10 minutos e baixa o asset em fluxo para arquivo temporário privado, em vez de manter até 100 MiB na memória por acesso à página. O botão “Verificar agora” força nova consulta. A instalação continua bloqueada até backup e rollback serem homologados na hospedagem real.
+A tela de atualizações do servidor mantém o pacote verificado em cache por 10 minutos e baixa o asset em fluxo para arquivo temporário privado, em vez de manter até 100 MiB na memória por acesso à página. O botão “Verificar agora” força nova consulta. A aplicação fica desativada por padrão e requer ativação explícita no `.env` após a homologação do backup externo.
 
 O middleware `AuditAdminMutation` registra tentativas e resultados das alterações feitas no painel, incluindo rota, administrador, alvo, status HTTP e hash HMAC do IP. O metadata é allowlist de campos não secretos; senhas, licenças, tokens, conteúdo do ZIP e valores arbitrários do formulário não são persistidos. A página `/admin/audit` permite revisão paginada. A política operacional de retenção ainda precisa ser definida antes da produção.
 

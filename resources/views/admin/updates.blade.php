@@ -11,6 +11,13 @@
     </div>
 </div>
 
+@if(session('status'))
+    <div class="alert-success" role="status">{{ session('status') }}</div>
+@endif
+@if($errors->any())
+    <div class="alert-error" role="alert">{{ $errors->first() }}</div>
+@endif
+
 <article class="card form-card">
     <div class="section-heading">
         <div>
@@ -31,6 +38,7 @@
 
     @if($preview)
         <div class="grid">
+            <div class="card"><span class="muted">Versão instalada</span><div class="value">{{ $installedVersion }}</div></div>
             <div class="card"><span class="muted">Versão</span><div class="value">{{ $preview['version'] }}</div></div>
             <div class="card"><span class="muted">Canal</span><div class="value">{{ ucfirst($preview['channel']) }}</div></div>
             <div class="card"><span class="muted">Pacote</span><div class="value">{{ number_format($preview['size']/1048576, 2) }} MB</div></div>
@@ -38,7 +46,22 @@
         <p>SHA-256 <code>{{ $preview['sha256'] }}</code></p>
         <p>Assinatura: <strong>{{ $preview['verified'] ? 'Verificada' : 'Rejeitada' }}</strong></p>
         @if($preview['notes'])<div class="card">{{ $preview['notes'] }}</div>@endif
-        <p><button class="button button-secondary" disabled>Instalação bloqueada até validar backup e rollback no DirectAdmin</button></p>
+        @if(! $updateAvailable)
+            <p class="muted">O servidor já está nesta versão ou em uma mais recente.</p>
+        @elseif($updaterEnabled)
+            <form method="post" action="{{ route('admin.updates.install') }}" style="margin-top:20px">
+                @csrf
+                <label class="field" style="display:flex;flex-direction:row;align-items:flex-start;margin-bottom:14px">
+                    <input type="checkbox" name="backup_confirmed" value="1" required style="width:auto;min-height:auto;margin-top:4px">
+                    <span>Confirmei que existe um backup recente dos arquivos e do banco e que a restauração foi validada.</span>
+                </label>
+                <button class="button button-primary" type="submit">Instalar versão verificada</button>
+            </form>
+            <p class="muted">O site entra em manutenção durante a instalação. Os arquivos substituídos recebem uma cópia privada; mantenha também o backup do banco no DirectAdmin.</p>
+        @else
+            <p><button class="button button-secondary" disabled>Instalação desativada pela configuração da hospedagem</button></p>
+            <p class="muted">Ative <code>RZKSTORE_UPDATER_ENABLED=true</code> no <code>.env</code> depois de confirmar os backups e limpar o cache de configuração.</p>
+        @endif
     @else
         <p class="muted">Nenhum pacote validado disponível.</p>
     @endif
@@ -53,10 +76,11 @@
     </div>
     <div class="table-scroll">
         <table>
-            <thead><tr><th>Destino</th><th>De</th><th>Para</th><th>Status</th><th>Data</th></tr></thead>
+            <thead><tr><th>ID</th><th>Destino</th><th>De</th><th>Para</th><th>Status</th><th>Data</th></tr></thead>
             <tbody>
                 @forelse($updates as $update)
                     <tr>
+                        <td>#{{ $update->id }}</td>
                         <td>{{ $update->product?->name ?? 'Script RZKStore' }}</td>
                         <td>{{ $update->from_version ?? '—' }}</td>
                         <td>{{ $update->to_version }}</td>
@@ -64,7 +88,7 @@
                         <td>{{ $update->started_at?->format('d/m/Y H:i') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="empty-state">Nenhuma atualização executada.</td></tr>
+                    <tr><td colspan="6" class="empty-state">Nenhuma atualização executada.</td></tr>
                 @endforelse
             </tbody>
         </table>
