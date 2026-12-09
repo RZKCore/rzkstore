@@ -8,11 +8,11 @@ RC é uma versão de teste congelada para homologação, não uma garantia de es
 
 - [ ] Instalação completa exercitada em pacote limpo com MySQL/MariaDB, incluindo gravação de `.env`, geração `APP_KEY`, migrações e primeiro administrador.
 - [ ] Reinstalação bloqueada com lock persistente e comportamento seguro em duas requisições concorrentes.
-- [ ] Autenticação, autorização por função e recuperação de senha implementadas/testadas; atualmente há login, mas rotas não distinguem `admin` de outras funções.
+- [ ] Recuperação de senha implementada e testada; autorização por função agora restringe login e rotas administrativas ao papel `admin` (testes automatizados adicionados, pendentes de CI).
 - [ ] Contrato legado validado com fixtures reais anonimizadas do Dooplay, ZetaFlix e Companion.
 - [ ] Política de normalização de hostname/URL, domínios de teste, subdomínios e licenças suspensas aprovada.
 - [ ] Atualizador do próprio script implementado com manifesto autenticado, backup real, lock, health check e rollback testado.
-- [ ] O manifesto da release é autenticado por assinatura de publicação (SHA-256 isolado não autentica a origem).
+- [x] O manifesto da release tem assinatura de publicação Ed25519, chave privada guardada como secret do GitHub e chave pública para verificação no servidor; ainda falta exercitar o fluxo ponta a ponta em Release de staging.
 - [ ] Aplicação de atualização tem garantia de atomicidade/recuperação demonstrada para o adaptador de hospedagem alvo; caso contrário fica desativada na RC.
 - [ ] Atualizador WordPress nativo para tema/plugin implementado; API atual nova ainda não fala EDD-like.
 - [ ] Upload de ZIP confere estrutura esperada do produto, limites reais de hospedagem e pacote truncado/adulterado.

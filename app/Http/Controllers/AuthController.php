@@ -23,7 +23,7 @@ class AuthController
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials + ['role' => 'admin'], $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => 'E-mail ou senha inválidos.']);
         }
 

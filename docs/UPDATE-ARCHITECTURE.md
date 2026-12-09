@@ -28,7 +28,7 @@
 
 O manifesto deve ser publicado junto do asset e seu hash autenticado por assinatura destacada Ed25519 verificada com chave pública embutida na aplicação. SHA-256 sozinho detecta corrupção, mas não prova quem publicou o pacote. O ZIP deve conter apenas arquivos da aplicação autorizados no manifesto; `vendor/` somente pode ser atualizado via pacote completo da release.
 
-Ferramenta inicial implementada: `php artisan release:sign <zip> <version> --channel=stable`. Ela verifica ZIP e caminhos, produz `<pacote>.manifest.json` e assinatura destacada `.sig`, e calcula SHA-256. A chave privada deve ser mantida fora do repositório/webroot, idealmente no ambiente de build; testes verificam adulteração do conteúdo/metadados e path traversal. Ainda falta workflow de publicação GitHub e integração do verificador no atualizador web.
+Implementado: `php artisan release:sign <zip> <version> --channel=stable` verifica ZIP e caminhos, produz manifesto, assinatura destacada `.sig` e SHA-256. O workflow `Test RZKStore` executa testes e, em tags `v*`, cria o ZIP autossuficiente e a GitHub Release. A chave privada Ed25519 está no secret `RZKSTORE_RELEASE_SIGNING_SECRET`; a chave pública é distribuída no código para verificação. `GitHubReleaseClient` consulta releases estáveis ou o canal RC/beta/alpha configurado e baixa/verifica os metadados e o pacote. A instalação automática segue bloqueada até o backup/rollback ser comprovado na hospedagem DirectAdmin. O repositório ainda não tem Releases publicadas, então o fluxo completo de ponta a ponta depende de uma publicação em staging.
 
 ### Limite da primeira implementação
 
