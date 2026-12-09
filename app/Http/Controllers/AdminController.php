@@ -168,6 +168,15 @@ class AdminController
         } catch (\Throwable $exception) {
             $error = 'Pré-verificação indisponível: ' . $exception->getMessage();
         }
-        return view('admin.updates', ['updates' => UpdateRun::with('product')->latest()->paginate(25), 'preview' => $preview, 'previewError' => $error]);
+        $repository = trim((string) config('services.rzkstore.repository')) ?: 'RZKCore/rzkstore';
+        $channel = strtolower(trim((string) config('services.rzkstore.update_channel', 'stable')));
+
+        return view('admin.updates', [
+            'updates' => UpdateRun::with('product')->latest()->paginate(25),
+            'preview' => $preview,
+            'previewError' => $error,
+            'repository' => $repository,
+            'channel' => $channel,
+        ]);
     }
 }

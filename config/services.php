@@ -36,7 +36,8 @@ return [
     ],
 
     'rzkstore' => [
-        'repository' => env('RZKSTORE_GITHUB_REPOSITORY'),
+        'repository' => env('RZKSTORE_GITHUB_REPOSITORY', 'RZKCore/rzkstore'),
+        'update_channel' => env('RZKSTORE_UPDATE_CHANNEL', 'stable'),
         'token' => env('RZKSTORE_GITHUB_TOKEN'),
         'public_key' => env('RZKSTORE_RELEASE_SIGNING_PUBLIC_KEY'),
         'version' => env('RZKSTORE_VERSION', '0.1.0-dev'),

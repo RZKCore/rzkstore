@@ -9,17 +9,45 @@ final class GitHubReleaseClient
 {
     public function latest(): array
     {
-        $repository = (string) config('services.rzkstore.repository');
+        $repository = trim((string) config('services.rzkstore.repository'));
+        $repository = $repository !== '' ? $repository : 'RZKCore/rzkstore';
         if (! preg_match('#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $repository)) {
             throw new RuntimeException('Repositório GitHub não configurado.');
         }
-        $response = Http::acceptJson()->withHeaders([
+        $channel = strtolower(trim((string) config('services.rzkstore.update_channel', 'stable')));
+        if (! in_array($channel, ['stable', 'rc', 'beta', 'alpha'], true)) {
+            throw new RuntimeException('Canal de atualização inválido. Use stable, rc, beta ou alpha.');
+        }
+        $request = Http::acceptJson()->withHeaders([
             'X-GitHub-Api-Version' => '2022-11-28',
             'User-Agent' => 'RZKStore-Updater',
         ])->when(config('services.rzkstore.token'), fn ($request, $token) => $request->withToken($token))
-            ->timeout(15)->get("https://api.github.com/repos/{$repository}/releases/latest");
-        if (! $response->successful()) throw new RuntimeException('Não foi possível consultar a Release do GitHub (HTTP ' . $response->status() . ').');
-        $release = $response->json();
+            ->timeout(15);
+        $apiBase = "https://api.github.com/repos/{$repository}";
+
+        if ($channel === 'stable') {
+            $response = $request->get("{$apiBase}/releases/latest");
+            if ($response->status() === 404) {
+                throw new RuntimeException("Nenhuma Release estável encontrada em {$repository}. Publique uma Release com o pacote ZIP, rzkstore.manifest.json e rzkstore.manifest.json.sig. Se o repositório for privado, configure um token de leitura.");
+            }
+            $release = $response->json();
+        } else {
+            $response = $request->get("{$apiBase}/releases", ['per_page' => 50]);
+            $releaseList = $response->json();
+            if ($response->successful() && is_array($releaseList)) {
+                $release = collect($releaseList)
+                    ->first(fn ($item) => is_array($item)
+                        && ! ($item['draft'] ?? true)
+                        && ($item['prerelease'] ?? false)
+                        && preg_match('/-' . preg_quote($channel, '/') . '(?:[.-]|\\d|$)/i', (string) ($item['tag_name'] ?? '')));
+            } else {
+                $release = null;
+            }
+            if (! is_array($release)) {
+                throw new RuntimeException("Nenhuma Release do canal {$channel} encontrada em {$repository}. Publique uma tag compatível com o canal e os assets assinados.");
+            }
+        }
+        if ($channel === 'stable' && ! $response->successful()) throw new RuntimeException('Não foi possível consultar a Release do GitHub (HTTP ' . $response->status() . ').');
         if (! is_array($release) || ! is_string($release['tag_name'] ?? null) || ! is_array($release['assets'] ?? null)) {
             throw new RuntimeException('Resposta de Release GitHub inválida.');
         }
