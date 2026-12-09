@@ -165,6 +165,8 @@ class AdminController
 
     public function updates(GitHubReleaseClient $github, ReleaseManifest $verifier)
     {
+        $this->reconcileInterruptedScriptUpdates();
+
         $preview = null;
         $error = null;
         $repository = trim((string) config('services.rzkstore.repository')) ?: 'RZKCore/rzkstore';
@@ -336,5 +338,53 @@ class AdminController
         $marker = storage_path('app/rzkstore-version');
         $version = is_file($marker) ? trim((string) file_get_contents($marker)) : '';
         return $version !== '' ? $version : (string) config('services.rzkstore.version', '0.1.0-dev');
+    }
+
+    private function reconcileInterruptedScriptUpdates(): void
+    {
+        $staleBefore = now()->subMinutes(15);
+        $runs = UpdateRun::query()
+            ->where('target_type', 'script')
+            ->where('status', 'running')
+            ->where('started_at', '<', $staleBefore)
+            ->orderBy('started_at')
+            ->orderBy('id')
+            ->get();
+
+        if ($runs->isEmpty()) return;
+
+        $installed = $this->installedVersion();
+        DB::transaction(function () use ($runs, $installed): void {
+            $successfulTargetAlreadyRecorded = UpdateRun::query()
+                ->where('target_type', 'script')
+                ->where('status', 'success')
+                ->where('to_version', $installed)
+                ->exists();
+            $targetSuccessAssigned = $successfulTargetAlreadyRecorded;
+
+            foreach ($runs as $run) {
+                $lockedRun = UpdateRun::query()->lockForUpdate()->find($run->id);
+                if (! $lockedRun || $lockedRun->status !== 'running') continue;
+
+                if ($lockedRun->to_version === $installed && ! $targetSuccessAssigned) {
+                    $lockedRun->update([
+                        'status' => 'success',
+                        'failure_summary' => null,
+                        'finished_at' => now(),
+                    ]);
+                    $targetSuccessAssigned = true;
+                    continue;
+                }
+
+                $summary = $lockedRun->to_version === $installed
+                    ? "Tentativa interrompida; a versão {$installed} já foi registrada por outra execução."
+                    : "Tentativa interrompida sem confirmação da versão {$lockedRun->to_version}; versão atual identificada: {$installed}.";
+                $lockedRun->update([
+                    'status' => 'failed',
+                    'failure_summary' => $summary,
+                    'finished_at' => now(),
+                ]);
+            }
+        });
     }
 }
