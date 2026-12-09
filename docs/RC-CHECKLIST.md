@@ -15,7 +15,7 @@ RC é uma versão de teste congelada para homologação, não uma garantia de es
 - [x] O manifesto da release tem assinatura de publicação Ed25519, chave privada guardada como secret do GitHub e chave pública para verificação no servidor; ainda falta exercitar o fluxo ponta a ponta em Release de staging.
 - [ ] Aplicação de atualização tem garantia de atomicidade/recuperação demonstrada para o adaptador de hospedagem alvo; caso contrário fica desativada na RC.
 - [ ] Atualizador WordPress nativo para tema/plugin implementado; API atual nova ainda não fala EDD-like.
-- [ ] Upload de ZIP confere estrutura esperada do produto, limites reais de hospedagem e pacote truncado/adulterado.
+- [ ] Upload de ZIP confere estrutura esperada de cada produto e limites reais da hospedagem. A validação agora rejeita ZIP vazio/corrompido, traversal, caminhos absolutos, links simbólicos, duplicatas, mais de 25 mil entradas e conteúdo descompactado acima de 512 MiB; falta validar fixtures reais de tema, plugin e script no DirectAdmin.
 - [ ] Teste de download confirma bytes, cabeçalhos e arquivo ZIP válido em resposta HTTP real.
 - [ ] CI com SQLite e MySQL, análise estática, testes de segurança essenciais e build de pacote.
 - [ ] Verificação de configuração DirectAdmin: PHP 8.3+, extensões, document root `public/`, upload/timeouts, permissões e storage privado.

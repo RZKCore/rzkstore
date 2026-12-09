@@ -11,6 +11,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Support\GitHubReleaseClient;
+use App\Support\PackageArchiveValidator;
 use App\Support\ReleaseManifest;
 use Illuminate\Support\Facades\Http;
 
@@ -78,11 +79,10 @@ class AdminController
         if (strtolower($file->getClientOriginalExtension()) !== 'zip') {
             return back()->withErrors(['package' => 'Envie um arquivo ZIP.']);
         }
-        $archive = new \ZipArchive();
-        if (! extension_loaded('zip') || $archive->open($file->getRealPath()) !== true) {
-            return back()->withErrors(['package' => 'O arquivo enviado não é um ZIP válido.']);
+        $archiveError = app(PackageArchiveValidator::class)->errorFor($file->getRealPath());
+        if ($archiveError !== null) {
+            return back()->withErrors(['package' => $archiveError]);
         }
-        $archive->close();
         $path = $file->storeAs('product-packages/' . $product->id, Str::uuid() . '.zip', 'local');
         if (! $path) {
             return back()->withErrors(['package' => 'Não foi possível guardar o pacote privado.']);

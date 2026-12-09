@@ -50,6 +50,8 @@ O Companion atual (`inc/core/doothemes/companion-updater.php`) já registra os f
 
 O painel aceita publicar ZIP enviado pelo administrador em storage privado. O servidor guarda SHA-256 e metadados de versão/canal. A API v1 consulta releases publicadas e entrega o arquivo somente após licença válida, host ativado e hash conferido. A importação automática de GitHub Releases e o cliente WordPress nativo ainda não foram implementados.
 
+O upload do painel valida a estrutura do ZIP sem extrair seus arquivos: rejeita arquivos inválidos/vazios, caminhos absolutos ou com traversal, links simbólicos, caminhos duplicados, mais de 25 mil entradas e tamanho descompactado agregado acima de 512 MiB. A validação específica de estrutura por tipo de produto e testes com pacotes reais da hospedagem ainda fazem parte da homologação.
+
 ## Segurança e operação
 
 - HTTPS obrigatório; rate limit; autenticação administrativa reforçada; CSRF nos formulários.
