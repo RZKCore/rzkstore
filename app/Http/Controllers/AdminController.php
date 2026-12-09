@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\License;
+use App\Models\AdminAuditEvent;
 use App\Models\Product;
 use App\Models\UpdateRun;
 use Illuminate\Http\Request;
@@ -18,6 +19,11 @@ use Illuminate\Support\Facades\Http;
 
 class AdminController
 {
+    public function audit()
+    {
+        return view('admin.audit', ['events' => AdminAuditEvent::with('user')->latest()->paginate(50)]);
+    }
+
     public function overview()
     {
         return view('admin.overview', [

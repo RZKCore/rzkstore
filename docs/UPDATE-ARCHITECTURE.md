@@ -54,6 +54,8 @@ O upload do painel valida a estrutura do ZIP sem extrair seus arquivos: rejeita 
 
 A tela de atualizações do servidor mantém o pacote verificado em cache por 10 minutos e baixa o asset em fluxo para arquivo temporário privado, em vez de manter até 100 MiB na memória por acesso à página. O botão “Verificar agora” força nova consulta. A instalação continua bloqueada até backup e rollback serem homologados na hospedagem real.
 
+O middleware `AuditAdminMutation` registra tentativas e resultados das alterações feitas no painel, incluindo rota, administrador, alvo, status HTTP e hash HMAC do IP. O metadata é allowlist de campos não secretos; senhas, licenças, tokens, conteúdo do ZIP e valores arbitrários do formulário não são persistidos. A página `/admin/audit` permite revisão paginada. A política operacional de retenção ainda precisa ser definida antes da produção.
+
 ## Segurança e operação
 
 - HTTPS obrigatório; rate limit; autenticação administrativa reforçada; CSRF nos formulários.

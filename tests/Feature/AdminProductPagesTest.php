@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use App\Models\User;
+use App\Models\AdminAuditEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -42,5 +43,48 @@ class AdminProductPagesTest extends TestCase
             ->assertSee('Dooplay Prime')
             ->assertSee('name="package"', false)
             ->assertDontSee('@endsection');
+    }
+
+    public function test_admin_mutations_are_audited_without_storing_license_secrets(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $secret = 'RZK-SUPER-SECRET-KEY';
+
+        $this->actingAs($admin)->post(route('admin.products.store'), [
+            'name' => 'Audited product',
+            'type' => 'plugin',
+            'status' => 'active',
+            'license_product_slug' => 'audited-product',
+        ])->assertRedirect(route('admin.products'));
+
+        $event = AdminAuditEvent::firstOrFail();
+        $this->assertSame('admin.products.store', $event->action);
+        $this->assertSame('succeeded', $event->outcome);
+        $this->assertSame(302, $event->http_status);
+        $this->assertNotSame($secret, json_encode($event->metadata));
+
+        $this->actingAs($admin)->get(route('admin.audit'))
+            ->assertOk()
+            ->assertSee('Auditoria administrativa')
+            ->assertSee('admin.products.store')
+            ->assertDontSee($secret);
+    }
+
+    public function test_rejected_admin_mutation_is_recorded_as_rejected(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->post(route('admin.products.store'), [
+            'name' => '',
+            'type' => 'invalid',
+            'status' => 'active',
+        ])->assertSessionHasErrors(['name', 'type']);
+
+        $this->assertDatabaseHas('admin_audit_events', [
+            'user_id' => $admin->id,
+            'action' => 'admin.products.store',
+            'outcome' => 'rejected',
+            'http_status' => 302,
+        ]);
     }
 }

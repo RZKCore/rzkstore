@@ -20,6 +20,7 @@ RC é uma versão de teste congelada para homologação, não uma garantia de es
 - [ ] CI com SQLite e MySQL, análise estática, testes de segurança essenciais e build de pacote.
 - [ ] Verificação de configuração DirectAdmin: PHP 8.3+, extensões, document root `public/`, upload/timeouts, permissões e storage privado.
 - [ ] Nenhuma vulnerabilidade crítica/alta aberta; backup restaurado em ensaio documentado.
+- [ ] Auditoria administrativa validada com política de retenção e acesso operacional. O painel agora registra mutações e seus resultados sem gravar senhas/chaves; revisar exportação e retenção de dados durante homologação.
 
 ## Gate para RC
 

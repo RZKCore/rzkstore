@@ -20,7 +20,7 @@ Route::match(['get', 'post'], '/license-api', [LicenseController::class, 'handle
 Route::get('/api/v1/products/{productSlug}/latest', [ReleaseController::class, 'latest'])->middleware('throttle:60,1')->name('api.releases.latest');
 Route::get('/api/v1/products/{productSlug}/releases/{release}/download', [ReleaseController::class, 'download'])->middleware('throttle:20,1')->name('api.releases.download');
 Route::get('/api/v1/legacy-package', [LicenseController::class, 'downloadLegacyPackage'])->middleware('throttle:20,1')->name('api.legacy-package.download');
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth', 'admin', 'admin.audit'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', [AdminController::class, 'overview'])->name('overview');
     Route::get('/products', [AdminController::class, 'products'])->name('products');
@@ -32,6 +32,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/licenses', [AdminController::class, 'createLicense'])->middleware('throttle:20,1')->name('licenses.store');
     Route::post('/licenses/{license}/status', [AdminController::class, 'setLicenseStatus'])->name('licenses.status');
     Route::get('/updates', [AdminController::class, 'updates'])->name('updates');
+    Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
 });
 Route::match(['get', 'post'], '/', function (Request $request) {
     if ($request->has('edd_action') || $request->has('action')) {

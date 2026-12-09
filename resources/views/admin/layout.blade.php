@@ -76,6 +76,7 @@
         <a href="{{ route('admin.products') }}">◈ <span class="nav-text">Produtos</span></a>
         <a href="{{ route('admin.licenses') }}">▤ <span class="nav-text">Licenças</span></a>
         <a href="{{ route('admin.updates') }}">↻ <span class="nav-text">Atualizações</span></a>
+        <a href="{{ route('admin.audit') }}">◷ <span class="nav-text">Auditoria</span></a>
     </aside>
     <main class="main">
         <header class="top">
