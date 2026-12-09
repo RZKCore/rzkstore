@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\UpdateRun;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -147,29 +148,56 @@ class AdminController
     {
         $preview = null;
         $error = null;
+        $repository = trim((string) config('services.rzkstore.repository')) ?: 'RZKCore/rzkstore';
+        $channel = strtolower(trim((string) config('services.rzkstore.update_channel', 'stable')));
+        $cacheKey = 'rzkstore:update-preview:' . hash('sha256', $repository . '|' . $channel);
+        if (request()->boolean('refresh')) {
+            Cache::forget($cacheKey);
+        }
+
         try {
-            $candidate = $github->latest();
-            $manifest = $candidate['manifest'];
-            $asset = collect($candidate['release']['assets'])->firstWhere('name', $manifest['asset'] ?? null);
-            abort_unless(is_array($asset) && (int) ($asset['size'] ?? 0) > 0 && (int) ($asset['size'] ?? 0) <= 104857600, 502);
-            $headers = ['User-Agent' => 'RZKStore-Updater'];
-            if ($token = config('services.rzkstore.token')) $headers['Authorization'] = 'Bearer ' . $token;
-            $response = Http::withHeaders($headers)->timeout(30)->get($asset['browser_download_url']);
-            if (! $response->successful() || strlen($response->body()) !== (int) $asset['size']) throw new \RuntimeException('Pacote GitHub incompleto ou indisponível.');
-            $temp = tempnam(storage_path('app'), 'rzk-verify-');
-            file_put_contents($temp, $response->body(), LOCK_EX);
-            try {
-                $valid = $verifier->verify($manifest, $candidate['signature'], $temp, (string) config('services.rzkstore.public_key'));
-                $preview = ['version' => $manifest['version'], 'channel' => $manifest['channel'] ?? 'unknown', 'sha256' => $manifest['sha256'] ?? '', 'size' => $asset['size'], 'verified' => $valid, 'notes' => $candidate['release']['body'] ?? ''];
-                if (! $valid) $error = 'A assinatura ou o checksum da Release não confere. Atualização bloqueada.';
-            } finally {
-                @unlink($temp);
-            }
+            $preview = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($github, $verifier): array {
+                $candidate = $github->latest();
+                $manifest = $candidate['manifest'];
+                $asset = collect($candidate['release']['assets'])->firstWhere('name', $manifest['asset'] ?? null);
+                if (! is_array($asset) || (int) ($asset['size'] ?? 0) < 1 || (int) ($asset['size'] ?? 0) > 104857600) {
+                    throw new \RuntimeException('O tamanho do pacote da Release é inválido ou excede 100 MiB.');
+                }
+                $assetUrl = $asset['browser_download_url'] ?? null;
+                if (! is_string($assetUrl) || parse_url($assetUrl, PHP_URL_SCHEME) !== 'https'
+                    || parse_url($assetUrl, PHP_URL_HOST) !== 'github.com'
+                    || parse_url($assetUrl, PHP_URL_USER) !== null || parse_url($assetUrl, PHP_URL_PASS) !== null
+                    || parse_url($assetUrl, PHP_URL_PORT) !== null) {
+                    throw new \RuntimeException('URL do pacote GitHub inválida.');
+                }
+                $storagePath = storage_path('app');
+                if (! is_dir($storagePath) || ! is_writable($storagePath)) {
+                    throw new \RuntimeException('A pasta privada de armazenamento não está gravável.');
+                }
+                $temp = tempnam($storagePath, 'rzk-verify-');
+                if (! is_string($temp)) {
+                    throw new \RuntimeException('Não foi possível criar um arquivo temporário privado.');
+                }
+                try {
+                    $headers = ['User-Agent' => 'RZKStore-Updater'];
+                    if ($token = config('services.rzkstore.token')) $headers['Authorization'] = 'Bearer ' . $token;
+                    $response = Http::withHeaders($headers)->withOptions(['sink' => $temp])->timeout(30)->get($assetUrl);
+                    clearstatcache(true, $temp);
+                    if (! $response->successful() || ! is_file($temp) || filesize($temp) !== (int) $asset['size']) {
+                        throw new \RuntimeException('Pacote GitHub incompleto ou indisponível.');
+                    }
+                    $valid = $verifier->verify($manifest, $candidate['signature'], $temp, (string) config('services.rzkstore.public_key'));
+                    if (! $valid) {
+                        throw new \RuntimeException('A assinatura ou o checksum da Release não confere. Atualização bloqueada.');
+                    }
+                    return ['version' => $manifest['version'], 'channel' => $manifest['channel'] ?? 'unknown', 'sha256' => $manifest['sha256'], 'size' => (int) $asset['size'], 'verified' => true, 'notes' => $candidate['release']['body'] ?? ''];
+                } finally {
+                    @unlink($temp);
+                }
+            });
         } catch (\Throwable $exception) {
             $error = 'Pré-verificação indisponível: ' . $exception->getMessage();
         }
-        $repository = trim((string) config('services.rzkstore.repository')) ?: 'RZKCore/rzkstore';
-        $channel = strtolower(trim((string) config('services.rzkstore.update_channel', 'stable')));
 
         return view('admin.updates', [
             'updates' => UpdateRun::with('product')->latest()->paginate(25),

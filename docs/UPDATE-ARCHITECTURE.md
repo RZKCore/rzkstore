@@ -52,6 +52,8 @@ O painel aceita publicar ZIP enviado pelo administrador em storage privado. O se
 
 O upload do painel valida a estrutura do ZIP sem extrair seus arquivos: rejeita arquivos inválidos/vazios, caminhos absolutos ou com traversal, links simbólicos, caminhos duplicados, mais de 25 mil entradas e tamanho descompactado agregado acima de 512 MiB. A validação específica de estrutura por tipo de produto e testes com pacotes reais da hospedagem ainda fazem parte da homologação.
 
+A tela de atualizações do servidor mantém o pacote verificado em cache por 10 minutos e baixa o asset em fluxo para arquivo temporário privado, em vez de manter até 100 MiB na memória por acesso à página. O botão “Verificar agora” força nova consulta. A instalação continua bloqueada até backup e rollback serem homologados na hospedagem real.
+
 ## Segurança e operação
 
 - HTTPS obrigatório; rate limit; autenticação administrativa reforçada; CSRF nos formulários.

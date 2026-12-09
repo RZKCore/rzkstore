@@ -17,7 +17,10 @@
             <h2>Release oficial do servidor</h2>
             <p class="muted">Repositório conectado: <strong>{{ $repository }}</strong> · Canal: <strong>{{ strtoupper($channel) }}</strong></p>
         </div>
-        <span class="status-pill">GitHub Releases</span>
+        <div class="actions">
+            <span class="status-pill">GitHub Releases</span>
+            <a class="button button-secondary" href="{{ route('admin.updates', ['refresh' => 1]) }}">Verificar agora</a>
+        </div>
     </div>
 
     <p class="muted">Para repositórios públicos, não é necessário token. Repositórios privados precisam de token GitHub somente leitura. A chave pública de assinatura deve estar configurada no <code>.env</code> da hospedagem.</p>
