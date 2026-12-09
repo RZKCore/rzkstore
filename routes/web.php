@@ -14,6 +14,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 Route::match(['get', 'post'], '/license-api', [LicenseController::class, 'handle'])->middleware('throttle:60,1')->name('api.license');
 Route::get('/api/v1/products/{productSlug}/latest', [ReleaseController::class, 'latest'])->middleware('throttle:60,1')->name('api.releases.latest');
 Route::get('/api/v1/products/{productSlug}/releases/{release}/download', [ReleaseController::class, 'download'])->middleware('throttle:20,1')->name('api.releases.download');
+Route::get('/api/v1/legacy-package', [LicenseController::class, 'downloadLegacyPackage'])->middleware('throttle:20,1')->name('api.legacy-package.download');
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', [AdminController::class, 'overview'])->name('overview');

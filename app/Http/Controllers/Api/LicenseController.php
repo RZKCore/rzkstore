@@ -12,8 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\Response;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
 
 class LicenseController extends Controller
 {
@@ -93,7 +94,12 @@ class LicenseController extends Controller
             $release = ProductRelease::where('product_id', $product->id)->where('channel', 'stable')->whereNotNull('published_at')->latest('published_at')->first();
             if (! $release) return $this->privateJson(['error' => 'release_not_found'], 404);
             if ($action === 'get_version') {
-                $packageUrl = url('/?' . http_build_query(['edd_action' => 'download_package', 'product' => $slug, 'license' => $data['license'], 'url' => $request->input('url')]));
+                $packageUrl = URL::temporarySignedRoute('api.legacy-package.download', now()->addDays(30), [
+                    'product' => $slug,
+                    'license_id' => $license->id,
+                    'site_hash' => $siteHash,
+                    'release_id' => $release->id,
+                ]);
                 $this->logEvent($license, $action, $site, 'available');
                 return $this->privateJson([
                     'new_version' => $release->version,
@@ -163,6 +169,52 @@ class LicenseController extends Controller
         return $license->status === 'active'
             && (! $license->starts_at || $license->starts_at->lte(now()))
             && (! $license->expires_at || $license->expires_at->gt(now()));
+    }
+
+    public function downloadLegacyPackage(Request $request): HttpFoundationResponse
+    {
+        if (! URL::hasValidSignature($request)) {
+            return $this->privateJson(['error' => 'download_link_invalid_or_expired'], 403);
+        }
+
+        $data = $request->validate([
+            'product' => ['required', 'alpha_dash:ascii', 'max:100'],
+            'license_id' => ['required', 'integer', 'min:1'],
+            'site_hash' => ['required', 'regex:/^[a-f0-9]{64}$/D'],
+            'release_id' => ['required', 'integer', 'min:1'],
+        ]);
+        $product = Product::where('license_product_slug', $data['product'])->where('status', 'active')->first();
+        $license = $product ? License::where('product_id', $product->id)->find($data['license_id']) : null;
+        $activation = $license?->activations()->where('site_hash', $data['site_hash'])->first();
+        if (! $license || ! $this->isValid($license) || ! $activation) {
+            return $this->privateJson(['error' => 'license_or_site_not_active'], 403);
+        }
+
+        $site = ['host' => $activation->site_host, 'environment' => $activation->environment];
+        $release = ProductRelease::where('id', $data['release_id'])
+            ->where('product_id', $product->id)
+            ->where('channel', 'stable')
+            ->whereNotNull('published_at')
+            ->first();
+        if (! $release || ! $release->package_path || ! Storage::disk($release->package_disk)->exists($release->package_path)) {
+            $this->logEvent($license, 'download_package', $site, 'release_not_found');
+            return $this->privateJson(['error' => 'release_not_found'], 404);
+        }
+
+        $path = Storage::disk($release->package_disk)->path($release->package_path);
+        $actualHash = is_file($path) && is_readable($path) ? hash_file('sha256', $path) : false;
+        if (! is_string($actualHash) || ! hash_equals((string) $release->sha256, $actualHash)) {
+            $this->logEvent($license, 'download_package', $site, 'integrity_failed');
+            return $this->privateJson(['error' => 'package_integrity_failed'], 410);
+        }
+
+        $this->logEvent($license, 'download_package', $site, 'valid');
+        $download = response()->download($path, $product->slug . '-' . $release->version . '.zip', [
+            'Cache-Control' => 'no-store, private',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $download->headers->set('Cache-Control', 'no-store, private');
+        return $download;
     }
 
     private function companionRelease(): array|JsonResponse

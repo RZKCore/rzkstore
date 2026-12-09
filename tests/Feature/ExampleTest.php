@@ -97,9 +97,15 @@ class ExampleTest extends TestCase
 
         $query = http_build_query(['edd_action'=>'get_version','license'=>$plainKey,'url'=>'https://shop.example.com']);
         $metadata = $this->get('/?' . $query)->assertOk()->assertJsonPath('new_version', '2.0.0')->assertJsonPath('changelog', 'Compatibility update')->json();
-        $this->assertStringContainsString('edd_action=download_package', $metadata['package']);
-        $this->get('/?' . http_build_query(['edd_action'=>'download_package','license'=>$plainKey,'url'=>'https://shop.example.com']))
-            ->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertHeader('content-disposition');
+        $this->assertStringContainsString('/api/v1/legacy-package?', $metadata['package']);
+        $this->assertStringNotContainsString($plainKey, $metadata['package']);
+        $signedDownload = parse_url($metadata['package'], PHP_URL_PATH) . '?' . parse_url($metadata['package'], PHP_URL_QUERY);
+        $this->get($signedDownload)->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertHeader('content-disposition');
+        parse_str((string) parse_url($metadata['package'], PHP_URL_QUERY), $signedQuery);
+        $signedQuery['release_id'] = 999;
+        $this->get(parse_url($metadata['package'], PHP_URL_PATH) . '?' . http_build_query($signedQuery))->assertForbidden();
+        $license->activations()->firstOrFail()->delete();
+        $this->get($signedDownload)->assertForbidden();
         $this->get('/?' . http_build_query(['edd_action'=>'get_version','license'=>$plainKey,'url'=>'https://other.example.com']))->assertForbidden();
     }
 
