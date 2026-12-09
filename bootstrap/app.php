@@ -13,6 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // WordPress theme/plugin clients call the public EDD-compatible
+        // licensing API without browser CSRF cookies or tokens. Keep the
+        // exemption limited to the root API dispatcher; admin routes retain CSRF.
+        $middleware->validateCsrfTokens(except: ['/']);
+
         $middleware->alias([
             'admin' => EnsureAdmin::class,
             'admin.audit' => AuditAdminMutation::class,
