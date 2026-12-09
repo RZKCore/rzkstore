@@ -194,7 +194,7 @@ class ExampleTest extends TestCase
             '*/rzkstore-rc.zip' => Http::response(file_get_contents($this->makeSignedTestZip($manifest, $secret))),
         ]);
 
-        $this->actingAs($admin)->get('/admin/updates')->assertOk()->assertSee('Assinatura:')->assertSee('Instalação bloqueada até validar backup e rollback no DirectAdmin');
+        $this->actingAs($admin)->get('/admin/updates')->assertOk()->assertSee('Assinatura:')->assertSee('Instalação desativada pela configuração da hospedagem');
     }
 
     private function makeSignedTestZip(array $manifest, string $secret): string
