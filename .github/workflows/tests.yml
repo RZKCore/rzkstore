@@ -102,7 +102,7 @@ jobs:
       - name: Sign release metadata
         env:
           SECRET_KEY: ${{ secrets.RZKSTORE_RELEASE_SIGNING_SECRET }}
-          VERSION: ${{ github.ref_name }}
+          VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.package_version || github.ref_name }}
         run: |
           if [ -z "$SECRET_KEY" ]; then
             echo "RZKSTORE_RELEASE_SIGNING_SECRET is required to publish a signed release" >&2
@@ -110,6 +110,7 @@ jobs:
           fi
           printf '%s' "$SECRET_KEY" | base64 -d > "$RUNNER_TEMP/rzk-release.key"
           export RZKSTORE_RELEASE_SIGNING_KEY_PATH="$RUNNER_TEMP/rzk-release.key"
+          PACKAGE_VERSION="${VERSION#v}"
           CHANNEL=stable
           case "$VERSION" in
             *-rc.*) CHANNEL=rc ;;
