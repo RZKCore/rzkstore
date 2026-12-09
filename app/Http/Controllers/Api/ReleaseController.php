@@ -17,6 +17,7 @@ class ReleaseController extends Controller
             'license' => ['required', 'string', 'max:190'],
             'site' => ['required', 'url:http,https', 'max:2048'],
             'channel' => ['sometimes', 'in:stable,beta,alpha'],
+            'current_version' => ['sometimes', 'string', 'max:64'],
         ]);
         $product = Product::where('license_product_slug', $productSlug)->where('status', 'active')->first();
         $license = $product ? License::where('product_id', $product->id)
@@ -35,8 +36,13 @@ class ReleaseController extends Controller
             return response()->json(['error' => 'site_not_activated'], 403)->header('Cache-Control', 'no-store, private');
         }
 
-        $release = $product->releases()->where('channel', $input['channel'] ?? 'stable')
-            ->whereNotNull('published_at')->latest('published_at')->first();
+        $releases = $product->releases()->where('channel', $input['channel'] ?? 'stable')
+            ->whereNotNull('published_at')->get();
+        $currentVersion = $input['current_version'] ?? null;
+        $release = $releases
+            ->filter(fn ($candidate): bool => ! $currentVersion || version_compare($candidate->version, $currentVersion, '>'))
+            ->sort(fn ($left, $right): int => version_compare($left->version, $right->version))
+            ->first();
         if (! $release) {
             return response()->json(['error' => 'release_not_found'], 404)->header('Cache-Control', 'no-store, private');
         }

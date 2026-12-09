@@ -36,7 +36,7 @@ class AdminController
 
     public function products()
     {
-        return view('admin.products', ['products' => Product::withCount(['releases', 'licenses'])->orderBy('name')->paginate(20)]);
+        return view('admin.products', ['products' => Product::with(['releases' => fn ($query) => $query->orderByDesc('published_at')->orderByDesc('id')])->withCount(['releases', 'licenses'])->orderBy('name')->paginate(20)]);
     }
 
     public function createProduct()

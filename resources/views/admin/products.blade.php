@@ -32,7 +32,17 @@
                         <td><strong>{{ $product->name }}</strong><br><small class="muted">{{ $product->slug }}</small></td>
                         <td>{{ ucfirst($product->type) }}</td>
                         <td><span class="status-pill status-{{ $product->status }}">{{ ucfirst($product->status) }}</span></td>
-                        <td>{{ $product->releases_count }}</td>
+                        <td>{{ $product->releases_count }}
+                            @if($product->releases->isNotEmpty())
+                                <details style="margin-top:8px"><summary class="muted">Ver histórico</summary>
+                                    <ul style="margin:8px 0 0;padding-left:18px">
+                                        @foreach($product->releases->sort(fn ($a, $b) => version_compare($b->version, $a->version)) as $release)
+                                            <li><strong>{{ $release->version }}</strong> · {{ strtoupper($release->channel) }} · {{ $release->published_at?->format('d/m/Y H:i') ?? 'não publicada' }}@if($release->sha256) · SHA-256 {{ substr($release->sha256, 0, 12) }}…@endif</li>
+                                        @endforeach
+                                    </ul>
+                                </details>
+                            @endif
+                        </td>
                         <td>{{ $product->licenses_count }}</td>
                         <td><a class="button button-secondary button-small" href="{{ route('admin.products.releases.create', $product) }}">Publicar versão</a></td>
                     </tr>
