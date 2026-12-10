@@ -40,6 +40,9 @@ class UpdateRun extends Model
             'restoring_files' => 'Restaurando arquivos',
             'rolled_back' => 'Revertida',
             'rollback_failed' => 'Falha na reversão',
+            'inspecting_package' => 'Validando pacote sem instalar',
+            'simulation_passed' => 'Simulação aprovada (sem alterações)',
+            'simulation_failed' => 'Simulação encontrou um bloqueio',
             'running' => 'Em andamento (etapa não registrada)',
             default => 'Etapa não informada',
         };

@@ -228,7 +228,7 @@ class AdminController
         if (! is_dir(storage_path('app')) || ! is_writable(storage_path('app'))) {
             return back()->withErrors(['update' => 'A pasta privada de armazenamento não está gravável.']);
         }
-        if (UpdateRun::query()->where('target_type', 'script')->whereIn('status', ['queued', 'running'])->exists()) {
+        if (UpdateRun::query()->whereIn('target_type', ['script', 'simulation'])->whereIn('status', ['queued', 'running'])->exists()) {
             return back()->withErrors(['update' => 'Já existe uma atualização aguardando processamento ou em andamento.']);
         }
         $run = UpdateRun::create([
@@ -241,6 +241,25 @@ class AdminController
             'started_at' => now(),
         ]);
         return redirect()->route('admin.updates')->with('status', "Atualização #{$run->id} adicionada à fila. O processo em segundo plano instalará o pacote depois de validar assinatura e checksum.");
+    }
+
+    public function simulateUpdate()
+    {
+        if (UpdateRun::query()->whereIn('target_type', ['script', 'simulation'])->whereIn('status', ['queued', 'running'])->exists()) {
+            return back()->withErrors(['simulation' => 'Já existe uma atualização ou simulação aguardando processamento.']);
+        }
+
+        $run = UpdateRun::create([
+            'target_type' => 'simulation',
+            'from_version' => $this->installedVersion(),
+            'to_version' => null,
+            'status' => 'queued',
+            'stage' => 'queued',
+            'started_by' => auth()->id(),
+            'started_at' => now(),
+        ]);
+
+        return redirect()->route('admin.updates')->with('status', "Simulação #{$run->id} adicionada à fila; o pacote será validado sem trocar arquivos ou executar migrações.");
     }
 
     private function installedVersion(): string
@@ -284,7 +303,7 @@ class AdminController
                     $lockedRun = UpdateRun::query()->lockForUpdate()->find($run->id);
                     if (! $lockedRun || $lockedRun->status !== 'running') continue;
 
-                    if ($lockedRun->to_version === $installed && ! $successfulTargetAlreadyRecorded) {
+                if ($lockedRun->target_type === 'script' && $lockedRun->to_version === $installed && ! $successfulTargetAlreadyRecorded) {
                         $lockedRun->update([
                             'status' => 'success',
                             'stage' => 'completed',
