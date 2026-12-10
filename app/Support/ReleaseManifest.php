@@ -68,6 +68,17 @@ final class ReleaseManifest
         return sodium_crypto_sign_verify_detached($sig, $this->canonicalJson($manifest), $key);
     }
 
+    public function verifyManifestSignature(array $manifest, string $signature, string $publicKey): bool
+    {
+        if (! extension_loaded('sodium') || ($manifest['schema'] ?? null) !== 1
+            || ! is_string($manifest['sha256'] ?? null) || ! preg_match('/^[a-f0-9]{64}$/', $manifest['sha256'])) return false;
+        $key = base64_decode($publicKey, true);
+        $sig = base64_decode($signature, true);
+        if ($key === false || strlen($key) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
+            || $sig === false || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES) return false;
+        return sodium_crypto_sign_verify_detached($sig, $this->canonicalJson($manifest), $key);
+    }
+
     private function loadSecretKey(string $path): string
     {
         if (! is_file($path) || ! is_readable($path)) throw new RuntimeException('Chave privada de assinatura não acessível.');

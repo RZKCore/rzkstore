@@ -55,9 +55,9 @@
                     <input type="checkbox" name="backup_confirmed" value="1" required style="width:auto;min-height:auto;margin-top:4px">
                     <span>Confirmei que existe um backup recente dos arquivos e do banco e que a restauração foi validada.</span>
                 </label>
-                <button class="button button-primary" type="submit">Instalar versão verificada</button>
+                <button class="button button-primary" type="submit">Colocar atualização na fila</button>
             </form>
-            <p class="muted">O site entra em manutenção durante a instalação. Os arquivos substituídos recebem uma cópia privada; mantenha também o backup do banco no DirectAdmin.</p>
+            <p class="muted">A instalação roda em segundo plano pelo agendador do Laravel, fora do limite de tempo do navegador. O site só entra em manutenção durante a troca dos arquivos. Configure no DirectAdmin uma tarefa cron a cada minuto para executar <code>cd {{ base_path() }} &amp;&amp; php artisan schedule:run</code>. Acompanhe o resultado no histórico abaixo.</p>
         @else
             <p><button class="button button-secondary" disabled>Instalação desativada pela configuração da hospedagem</button></p>
             <p class="muted">Ative <code>RZKSTORE_UPDATER_ENABLED=true</code> no <code>.env</code> depois de confirmar os backups e limpar o cache de configuração.</p>
@@ -83,7 +83,7 @@
                         <td>#{{ $update->id }}</td>
                         <td>{{ $update->product?->name ?? 'Script RZKStore' }}</td>
                         <td>{{ $update->from_version ?? '—' }}</td>
-                        <td>{{ $update->to_version }}</td>
+                        <td>{{ $update->to_version ?? 'Aguardando release' }}</td>
                         <td><span class="pill">{{ $update->status }}</span></td>
                         <td>{{ $update->started_at?->format('d/m/Y H:i') }}</td>
                     </tr>
