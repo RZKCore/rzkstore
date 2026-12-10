@@ -29,6 +29,8 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Correção iniciada após RC6:** o comando de rollback agora valida o backup antes de colocar o site em manutenção, mantém o site fora do ar se a restauração ou limpeza de cache falhar, e só marca a execução como revertida quando conclui o fluxo. Esta correção ainda precisa entrar em uma nova RC e ser homologada em staging.
 
+**Correção para timeout HTTP (implementada no código; aguarda CI e homologação):** o botão do painel apenas enfileira a atualização; o agendador CLI executa download, verificação e instalação fora da requisição web. O DirectAdmin precisa chamar `php artisan schedule:run` a cada minuto. O painel não baixa o ZIP completo ao abrir a tela.
+
 ## Fase 1 — Operação segura e previsível
 
 **Prioridade:** primeira linha de melhorias após o lançamento estável.

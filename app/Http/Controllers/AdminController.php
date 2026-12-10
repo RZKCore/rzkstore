@@ -15,9 +15,6 @@ use Illuminate\Support\Facades\DB;
 use App\Support\GitHubReleaseClient;
 use App\Support\PackageArchiveValidator;
 use App\Support\ReleaseManifest;
-use App\Support\ReleaseInstaller;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Database\QueryException;
 use Throwable;
 
@@ -179,19 +176,22 @@ class AdminController
         try {
             $preview = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($github, $verifier): array {
                 $candidate = $github->latest();
-                $download = $this->downloadVerifiedRelease($candidate, $verifier);
-                try {
-                    return [
-                        'version' => $download['manifest']['version'],
-                        'channel' => $download['manifest']['channel'] ?? 'unknown',
-                        'sha256' => $download['manifest']['sha256'],
-                        'size' => filesize($download['path']),
-                        'verified' => true,
-                        'notes' => $candidate['release']['body'] ?? '',
-                    ];
-                } finally {
-                    @unlink($download['path']);
+                $manifest = $candidate['manifest'];
+                $signatureVerified = $verifier->verifyManifestSignature($manifest, (string) ($candidate['signature'] ?? ''), (string) config('services.rzkstore.public_key'));
+                if (! $signatureVerified) throw new \RuntimeException('A assinatura do manifesto da Release não confere.');
+                $asset = collect($candidate['release']['assets'] ?? [])->firstWhere('name', $manifest['asset'] ?? null);
+                $size = (int) ($asset['size'] ?? 0);
+                if (! $asset || $size < 1 || $size > 104857600 || $size !== (int) ($manifest['size'] ?? -1)) {
+                    throw new \RuntimeException('O pacote publicado não corresponde ao tamanho do manifesto.');
                 }
+                return [
+                    'version' => $manifest['version'],
+                    'channel' => $manifest['channel'] ?? 'unknown',
+                    'sha256' => $manifest['sha256'],
+                    'size' => $size,
+                    'verified' => true,
+                    'notes' => $candidate['release']['body'] ?? '',
+                ];
             });
         } catch (\Throwable $exception) {
             $error = 'Pré-verificação indisponível: ' . $exception->getMessage();
@@ -209,128 +209,28 @@ class AdminController
         ]);
     }
 
-    public function installUpdate(Request $request, GitHubReleaseClient $github, ReleaseManifest $verifier, PackageArchiveValidator $archiveValidator, ReleaseInstaller $installer)
+    public function installUpdate(Request $request)
     {
         if (! config('services.rzkstore.updater_enabled')) {
             return back()->withErrors(['update' => 'A instalação automática está desativada nesta hospedagem.']);
         }
 
         $request->validate(['backup_confirmed' => ['required', 'accepted']]);
-        $storagePath = storage_path('app');
-        if (! is_dir($storagePath) || ! is_writable($storagePath)) {
+        if (! is_dir(storage_path('app')) || ! is_writable(storage_path('app'))) {
             return back()->withErrors(['update' => 'A pasta privada de armazenamento não está gravável.']);
         }
-        $lock = fopen($storagePath . DIRECTORY_SEPARATOR . 'rzkstore-update.lock', 'c+');
-        if (! is_resource($lock) || ! flock($lock, LOCK_EX | LOCK_NB)) {
-            if (is_resource($lock)) fclose($lock);
-            return back()->withErrors(['update' => 'Já existe uma atualização em andamento.']);
+        if (UpdateRun::query()->where('target_type', 'script')->whereIn('status', ['queued', 'running'])->exists()) {
+            return back()->withErrors(['update' => 'Já existe uma atualização aguardando processamento ou em andamento.']);
         }
-
-        $packagePath = null;
-        $run = null;
-        $maintenanceEnabled = false;
-        try {
-            @set_time_limit(300);
-            $candidate = $github->latest();
-            $download = $this->downloadVerifiedRelease($candidate, $verifier);
-            $packagePath = $download['path'];
-            $manifest = $download['manifest'];
-            $archiveError = $archiveValidator->errorFor($packagePath);
-            if ($archiveError !== null) throw new \RuntimeException($archiveError);
-
-            $fromVersion = $this->installedVersion();
-            $toVersion = (string) ($manifest['version'] ?? '');
-            if ($toVersion === '' || ! version_compare($toVersion, $fromVersion, '>')) {
-                throw new \RuntimeException('A Release encontrada não é mais nova que a versão instalada.');
-            }
-
-            $run = UpdateRun::create([
-                'target_type' => 'script',
-                'from_version' => $fromVersion,
-                'to_version' => $toVersion,
-                'status' => 'running',
-                'package_sha256' => $manifest['sha256'],
-                'started_by' => auth()->id(),
-                'started_at' => now(),
-            ]);
-
-            if (Artisan::call('down', ['--retry' => 60]) !== 0) {
-                throw new \RuntimeException('Não foi possível ativar o modo de manutenção.');
-            }
-            $maintenanceEnabled = true;
-            $result = $installer->install($packagePath, $manifest, function (): void {
-                Artisan::call('optimize:clear');
-                $exit = Artisan::call('migrate', ['--force' => true]);
-                if ($exit !== 0) throw new \RuntimeException('As migrações do banco não foram concluídas.');
-                if (Artisan::call('route:list') !== 0) {
-                    throw new \RuntimeException('A verificação de inicialização do aplicativo falhou.');
-                }
-            }, (string) $run->id);
-
-            $run->update(['status' => 'success', 'finished_at' => now()]);
-            return redirect()->route('admin.updates')->with('status', "RZKStore atualizado para {$toVersion}. Backup interno dos arquivos: {$result['backup_id']}.");
-        } catch (Throwable $exception) {
-            if ($run) {
-                $run->update([
-                    'status' => 'failed',
-                    'failure_summary' => mb_substr($exception->getMessage(), 0, 2000),
-                    'finished_at' => now(),
-                ]);
-            }
-            return back()->withErrors(['update' => 'A atualização foi interrompida: ' . $exception->getMessage()]);
-        } finally {
-            if ($maintenanceEnabled) {
-                try {
-                    Artisan::call('up');
-                } catch (Throwable) {
-                    // The DirectAdmin operator can remove storage/framework/down if the host aborts this request.
-                }
-            }
-            if ($packagePath) @unlink($packagePath);
-            flock($lock, LOCK_UN);
-            fclose($lock);
-        }
-    }
-
-    private function downloadVerifiedRelease(array $candidate, ReleaseManifest $verifier): array
-    {
-        $manifest = $candidate['manifest'] ?? null;
-        if (! is_array($manifest)) throw new \RuntimeException('Manifesto GitHub inválido.');
-        if (! is_string($manifest['version'] ?? null)
-            || ! preg_match('/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$/', $manifest['version'])
-            || ($manifest['channel'] ?? null) !== strtolower((string) config('services.rzkstore.update_channel', 'stable'))) {
-            throw new \RuntimeException('Versão ou canal do manifesto não corresponde à configuração da hospedagem.');
-        }
-        $asset = collect($candidate['release']['assets'] ?? [])->firstWhere('name', $manifest['asset'] ?? null);
-        $size = (int) ($asset['size'] ?? 0);
-        if (! is_array($asset) || $size < 1 || $size > 104857600) {
-            throw new \RuntimeException('O tamanho do pacote da Release é inválido ou excede 100 MiB.');
-        }
-        $assetUrl = $asset['browser_download_url'] ?? null;
-        if (! is_string($assetUrl) || parse_url($assetUrl, PHP_URL_SCHEME) !== 'https'
-            || parse_url($assetUrl, PHP_URL_HOST) !== 'github.com'
-            || parse_url($assetUrl, PHP_URL_USER) !== null || parse_url($assetUrl, PHP_URL_PASS) !== null
-            || parse_url($assetUrl, PHP_URL_PORT) !== null) {
-            throw new \RuntimeException('URL do pacote GitHub inválida.');
-        }
-        $path = tempnam(storage_path('app'), 'rzk-update-');
-        if (! is_string($path)) throw new \RuntimeException('Não foi possível criar arquivo temporário privado.');
-        try {
-            $headers = ['User-Agent' => 'RZKStore-Updater'];
-            if ($token = config('services.rzkstore.token')) $headers['Authorization'] = 'Bearer ' . $token;
-            $response = Http::withHeaders($headers)->withOptions(['sink' => $path])->timeout(120)->get($assetUrl);
-            clearstatcache(true, $path);
-            if (! $response->successful() || ! is_file($path) || filesize($path) !== $size) {
-                throw new \RuntimeException('Pacote GitHub incompleto ou indisponível.');
-            }
-            if (! $verifier->verify($manifest, (string) ($candidate['signature'] ?? ''), $path, (string) config('services.rzkstore.public_key'))) {
-                throw new \RuntimeException('A assinatura ou o checksum da Release não confere. Atualização bloqueada.');
-            }
-            return ['path' => $path, 'manifest' => $manifest];
-        } catch (Throwable $exception) {
-            @unlink($path);
-            throw $exception;
-        }
+        $run = UpdateRun::create([
+            'target_type' => 'script',
+            'from_version' => $this->installedVersion(),
+            'to_version' => null,
+            'status' => 'queued',
+            'started_by' => auth()->id(),
+            'started_at' => now(),
+        ]);
+        return redirect()->route('admin.updates')->with('status', "Atualização #{$run->id} adicionada à fila. O processo em segundo plano instalará o pacote depois de validar assinatura e checksum.");
     }
 
     private function installedVersion(): string
@@ -342,7 +242,7 @@ class AdminController
 
     private function reconcileInterruptedScriptUpdates(): void
     {
-        $staleBefore = now()->subMinutes(15);
+        $staleBefore = now()->subHours(6);
         $runs = UpdateRun::query()
             ->where('target_type', 'script')
             ->where('status', 'running')
