@@ -2,7 +2,7 @@
 
 ## Estado atual — 10/12/2026
 
-- Última candidata: `v0.1.3-rc.14`, publicada como pré-lançamento assinado após CI verde; operador confirmou instalação e validação no DirectAdmin em 10/12/2026. RC13 e RC11 também foram validadas; RC12 aguarda ensaio de rollback.
+- Última candidata: `v0.1.3-rc.15`, publicada como pré-lançamento assinado após CI verde; inclui simulação sem escrita, validada pelo operador no DirectAdmin em 10/12/2026. RC14, RC13 e RC11 também foram validadas pelo operador; RC12 aguarda ensaio de rollback.
 - CI da RC11 passou: auditoria Composer com exceções estreitas e documentadas, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do ZIP DirectAdmin.
 - O operador confirmou instalação manual da RC8 e atualização enfileirada RC8 → RC9 concluída com `Atualização #11: success`; a validação de hospedagem foi confirmada.
 - O log do DirectAdmin mostrou `schedule:run` executando o worker a cada minuto; o operador confirmou PHP CLI 8.3.36.
@@ -16,7 +16,7 @@
 - [x] Confirmar a seleção da versão RC mais alta e validar a RC11 no DirectAdmin, conforme confirmação do operador.
 - [x] Validar a pré-verificação de hospedagem da RC13 no DirectAdmin, conforme confirmação do operador.
 - [x] Instalar e validar a RC14 no DirectAdmin, conforme confirmação do operador em 10/12/2026.
-- [ ] Homologar a simulação sem escrita da RC15 no DirectAdmin.
+- [x] Homologar a simulação sem escrita da RC15 no DirectAdmin, conforme validação do operador em 10/12/2026.
 - [x] Cron do DirectAdmin executando o agendador Laravel a cada minuto, conforme log enviado pelo operador.
 - [ ] RC12: homologar reversão em staging, verificando backup validado, manutenção, restauração de arquivos, limpeza de cache, saída de manutenção e estado final `rolled_back`; restaurar também o banco quando a atualização tiver iniciado migrações.
 - [x] Pacote de atualização inclui SHA-256, manifesto Ed25519 assinado, `vendor/` e Release GitHub de pré-lançamento.

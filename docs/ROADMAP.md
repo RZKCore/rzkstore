@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata disponível:** `0.1.3-rc.14` (publicada e assinada; operador confirmou instalação e validação no DirectAdmin em 10/12/2026)
+**Versão candidata disponível:** `0.1.3-rc.15` (publicada, assinada e validada no DirectAdmin pelo operador)
 
 Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
 
@@ -13,6 +13,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 - RC12 (`v0.1.3-rc.12`) inclui correção para só registrar rollback após saída bem-sucedida do modo de manutenção; CI passou e pacote assinado foi publicado. Ensaio no DirectAdmin ainda pendente.
 - RC13 (`v0.1.3-rc.13`) adiciona pré-verificação da hospedagem e bloqueia o enfileiramento quando faltam requisitos essenciais; CI passou, pacote assinado foi publicado e o operador confirmou a validação no DirectAdmin em 10/12/2026.
 - RC14 (`v0.1.3-rc.14`) acrescenta etapas detalhadas e diagnóstico de falha ao histórico; inclui migração aditiva de banco, CI passou e pacote assinado foi publicado. Operador confirmou instalação e validação no DirectAdmin em 10/12/2026.
+- RC15 (`v0.1.3-rc.15`) adiciona simulação completa do pacote sem alterar arquivos nem banco; CI passou, o pacote assinado foi publicado e o operador confirmou a validação no DirectAdmin em 10/12/2026.
 - O cron do DirectAdmin executa `schedule:run` a cada minuto com PHP 8.3.36; o log mostrou execuções regulares concluídas.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
@@ -49,11 +50,11 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 - **Incluído na RC13:** pré-verificação de PHP, extensões necessárias, conexão ao banco, pastas graváveis e espaço em disco; bloqueios essenciais impedem enfileirar a atualização. O backup continua sendo uma confirmação manual.
 - **Incluído na RC14:** registrar e exibir a etapa da atualização (download, verificação, backup, aplicação, migrações e health check) e o diagnóstico de falhas no histórico.
-- **Em desenvolvimento para RC15:** simular a atualização em segundo plano, verificando pacote, assinatura, checksum, arquivos essenciais, destinos seguros e espaço, sem aplicar arquivos, executar migrações nem ativar manutenção.
+- **Incluído e validado na RC15:** simular a atualização em segundo plano, verificando pacote, assinatura, checksum, arquivos essenciais, destinos seguros e espaço, sem aplicar arquivos, executar migrações nem ativar manutenção.
 - **Evolução da pré-verificação:** acrescentar detecção de agendador, requisitos específicos por pacote e validação operacional de backup/restore quando a hospedagem permitir.
 - **Atualização com etapas claras:** estados `queued`, `downloading`, `verified`, `backing_up`, `applying`, `migrating`, `health_check`, `success` e `failed`; mostrar horário, versão e ação necessária.
 - **Recuperação de execução interrompida:** detectar atualização antiga presa, oferecer diagnóstico e impedir uma segunda execução concorrente.
-- **Simulação sem escrita:** botão de prévia que valida Release, assinatura, checksum, arquivos e espaço, sem colocar o site em manutenção.
+- **Simulação sem escrita:** entregue e validada na RC15; cobre Release, assinatura, checksum, arquivos e espaço, sem colocar o site em manutenção.
 - **Health check pós-atualização:** conferir rota de saúde, banco e versão antes de finalizar; manter instruções explícitas quando uma migração exigir restaurar o banco.
 - **Backups visíveis:** mostrar identificador, data, destino e validade do backup de arquivos; exigir confirmação separada do backup do banco.
 - **Observabilidade:** logs filtráveis por período, ação, produto, resultado e identificador de execução; ocultar tokens, senhas, chaves e dados pessoais desnecessários.

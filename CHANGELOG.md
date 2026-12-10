@@ -1,8 +1,9 @@
 # Changelog
 
-## Em desenvolvimento
+## 0.1.3-rc.15 — 2026-12-10
 
-- Adicionar simulação em segundo plano que verifica o pacote da Release sem substituir arquivos, executar migrações ou ativar modo de manutenção.
+- Adiciona simulação em segundo plano que verifica o pacote da Release sem substituir arquivos, executar migrações ou ativar modo de manutenção.
+- CI passou; ZIP DirectAdmin e manifesto assinado publicados na [Release RC15](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.15).
 
 ## 0.1.3-rc.14 — 2026-12-10
 
