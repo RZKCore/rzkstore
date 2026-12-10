@@ -14,7 +14,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 - RC13 (`v0.1.3-rc.13`) adiciona pré-verificação da hospedagem e bloqueia o enfileiramento quando faltam requisitos essenciais; CI passou, pacote assinado foi publicado e o operador confirmou a validação no DirectAdmin em 10/12/2026.
 - RC14 (`v0.1.3-rc.14`) acrescenta etapas detalhadas e diagnóstico de falha ao histórico; inclui migração aditiva de banco, CI passou e pacote assinado foi publicado. Operador confirmou instalação e validação no DirectAdmin em 10/12/2026.
 - RC15 (`v0.1.3-rc.15`) adiciona simulação completa do pacote sem alterar arquivos nem banco; CI passou, o pacote assinado foi publicado e o operador confirmou a validação no DirectAdmin em 10/12/2026.
-- O cron do DirectAdmin executa `schedule:run` a cada minuto com PHP 8.3.36; o log mostrou execuções regulares concluídas.
+- O cron do DirectAdmin executa `schedule:run`, mas o log mostrou que `proc_open` está desativado e os workers não são iniciados. Um worker direto está sendo preparado para processar atualização/simulação sem o scheduler.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
 - O Key Server legado continua ativo. A migração de licenças só começa depois de uma decisão e um plano de migração com reconciliação e reversão.
@@ -24,7 +24,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Prioridade:** bloqueia a versão estável.
 
-1. Registrar no histórico a atualização RC8 → RC9 concluída em `success`; validar cron e execução do worker CLI.
+1. Registrar no histórico a atualização RC8 → RC9 concluída em `success`; validar o cron direto do worker e sua execução CLI sem depender de `proc_open`.
 2. Fazer um ensaio controlado de falha e recuperação do atualizador em staging, com backup de arquivos e banco restaurável. Registrar o resultado separadamente para cada backup.
 3. Fechar a revisão de configuração DirectAdmin: PHP/extensões, raiz `public/`, permissões privadas, HTTPS e limites de execução/upload. PHP CLI 8.3.36 e cron já foram confirmados.
 4. Validar recuperação de senha com SMTP real e definir a política de domínio/licença (www, subdomínio, staging e troca de domínio).

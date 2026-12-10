@@ -1,5 +1,9 @@
 # Changelog
 
+## Em desenvolvimento
+
+- Adicionar worker CLI direto para atualização e simulação em hospedagens que desativam `proc_open`.
+
 ## 0.1.3-rc.15 — 2026-12-10
 
 - Adiciona simulação em segundo plano que verifica o pacote da Release sem substituir arquivos, executar migrações ou ativar modo de manutenção.
