@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão em homologação:** `0.1.3-rc.11` (instalada e validada pelo operador no DirectAdmin em 10/12/2026)
+**Versão candidata disponível:** `0.1.3-rc.12` (publicada e assinada; validação de rollback no DirectAdmin pendente)
 
 Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
 
@@ -10,6 +10,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 - RC9 foi instalada na hospedagem pelo worker CLI a partir da fila; o operador confirmou `Atualização #11: success` e validou o resultado.
 - RC10 (`v0.1.3-rc.10`) publicada como pré-lançamento assinado após CI verde; inclui reconciliação protegida de atualizações interrompidas. Instalação em staging ainda pendente.
 - RC11 (`v0.1.3-rc.11`) publicada após CI verde; corrige seleção de pré-release pela maior versão semântica. Operador confirmou validação no DirectAdmin em 10/12/2026.
+- RC12 (`v0.1.3-rc.12`) inclui correção para só registrar rollback após saída bem-sucedida do modo de manutenção; CI passou e pacote assinado foi publicado. Ensaio no DirectAdmin ainda pendente.
 - O cron do DirectAdmin executa `schedule:run` a cada minuto com PHP 8.3.36; o log mostrou execuções regulares concluídas.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
@@ -30,7 +31,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Aceite:** todos os gates aplicáveis da [checklist RC](RC-CHECKLIST.md) registrados como concluídos; nenhuma falha crítica/alta aberta; atualização e restauração comprovadas em staging; versão e pacote estáveis reproduzíveis pelo GitHub Actions.
 
-**Correção iniciada após RC6:** o comando de rollback agora valida o backup antes de colocar o site em manutenção, mantém o site fora do ar se a restauração ou limpeza de cache falhar, e só marca a execução como revertida quando conclui o fluxo. Esta correção ainda precisa entrar em uma nova RC e ser homologada em staging.
+**Correção de rollback incluída na RC12:** o comando valida o backup antes de colocar o site em manutenção, mantém o site protegido se a restauração ou limpeza de cache falhar e só marca a execução como revertida depois de sair da manutenção. CI cobre sucesso e falha ao sair da manutenção; o ensaio no DirectAdmin ainda está pendente.
 
 **Correção para timeout HTTP (homologada em RC9):** o painel enfileira a atualização e o agendador CLI executa download, verificação e instalação fora da requisição web. O operador confirmou RC8 → RC9 como `success`; o cron do DirectAdmin executa a cada minuto.
 
@@ -38,7 +39,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Seleção de pré-release, validada em RC11:** o cliente escolhe a maior versão semântica entre as Releases RC compatíveis, sem depender da ordem retornada pelo GitHub. Regressão RC9/RC10 passou no CI e o operador confirmou a validação da RC11 no DirectAdmin. Implementação na [PR #3](https://github.com/RZKCore/rzkstore/pull/3).
 
-**Correção de rollback em preparação para RC12:** o histórico só deve marcar a reversão como concluída depois de o site sair do modo de manutenção. Falha durante essa etapa deve ficar registrada como `rollback_failed`, com o site protegido.
+**Correção de estado do rollback na RC12:** o histórico só marca a reversão como concluída depois de o site sair do modo de manutenção. Falha nessa etapa fica registrada como `rollback_failed`, com o site protegido. Implementação na [PR #4](https://github.com/RZKCore/rzkstore/pull/4).
 
 ## Fase 1 — Operação segura e previsível
 

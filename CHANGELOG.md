@@ -1,8 +1,13 @@
 # Changelog
 
-## Em desenvolvimento
+## 0.1.3-rc.12 — 2026-12-10
 
-- Registrar rollback como concluído somente depois de sair do modo de manutenção; registrar `rollback_failed` e o diagnóstico quando a recuperação não terminar.
+- Corrige o histórico do rollback: só registra `rolled_back` depois que o site sai do modo de manutenção; falhas nessa etapa ficam como `rollback_failed`.
+- CI passou com testes SQLite, smoke test do instalador, migrações MySQL e auditoria Composer; pacote DirectAdmin e manifesto assinado publicados na [Release RC12](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.12).
+- Ensaio de rollback no DirectAdmin/staging ainda pendente.
+
+## Histórico consolidado das RCs anteriores
+
 - Ordenar Releases RC do GitHub pela versão semântica, sem depender da ordem retornada pela API; adicionar regressão RC9/RC10.
 - Reconciliar registros de atualização interrompida usando a trava compartilhada do worker, liberando histórico antigo apenas quando o marcador confirma que a instalação já avançou; manter bloqueio quando o destino solicitado ainda não foi instalado.
 - Cobrir em CI a reconciliação de uma execução antiga e a proteção contra interferência em um worker ativo.
