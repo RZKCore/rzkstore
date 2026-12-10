@@ -2,8 +2,8 @@
 
 ## Estado atual — 10/12/2026
 
-- Última candidata: `v0.1.3-rc.9`, publicada como pré-lançamento assinado em `RZKCore/rzkstore`.
-- CI da RC9 passou: `composer audit --locked`, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do ZIP DirectAdmin.
+- Última candidata: `v0.1.3-rc.10`, publicada como pré-lançamento assinado em `RZKCore/rzkstore`; aguarda instalação em staging.
+- CI da RC10 passou: auditoria Composer com exceções estreitas e documentadas, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do ZIP DirectAdmin.
 - O operador confirmou instalação manual da RC8 e atualização enfileirada RC8 → RC9 concluída com `Atualização #11: success`; a validação de hospedagem foi confirmada.
 - O log do DirectAdmin mostrou `schedule:run` executando o worker a cada minuto; o operador confirmou PHP CLI 8.3.36.
 - O serviço Key Server legado permanece ativo. Nenhuma migração de licenças em produção foi feita.
@@ -12,6 +12,7 @@
 
 - [x] Instalação web em DirectAdmin concluída com sucesso, conforme confirmação do operador.
 - [x] Atualização enfileirada do servidor RC8 → RC9 concluída pelo worker CLI; operador confirmou `success`.
+- [ ] Atualizar staging para RC10 e validar recuperação de registro antigo, proteção de worker ativo e fluxo normal de atualização.
 - [x] Cron do DirectAdmin executando o agendador Laravel a cada minuto, conforme log enviado pelo operador.
 - [ ] A melhoria de rollback com pré-validação do backup e manutenção segura está no pacote do servidor, mas o ensaio de reversão ainda precisa ser homologado em staging.
 - [x] Pacote de atualização inclui SHA-256, manifesto Ed25519 assinado, `vendor/` e Release GitHub de pré-lançamento.
@@ -36,6 +37,6 @@
 
 ## Gate para Release estável
 
-Não publicar a RC como estável enquanto algum bloqueador acima estiver pendente. A aprovação exige homologação WordPress dos produtos disponíveis, declaração explícita das integrações suportadas (Companion permanece não validado), instalação RC9, fluxo de falha/recuperação observado na hospedagem e aceite explícito do operador. A loja pública com pedidos e pagamentos é uma fase separada: gateway, moeda, reembolso, regras fiscais e fluxo de compra ainda precisam de decisão e implementação antes de declarar completo o escopo de e-commerce.
+Não publicar a RC como estável enquanto algum bloqueador acima estiver pendente. A aprovação exige homologação WordPress dos produtos disponíveis, declaração explícita das integrações suportadas (Companion permanece não validado), instalação RC10, fluxo de falha/recuperação observado na hospedagem e aceite explícito do operador. A loja pública com pedidos e pagamentos é uma fase separada: gateway, moeda, reembolso, regras fiscais e fluxo de compra ainda precisam de decisão e implementação antes de declarar completo o escopo de e-commerce.
 
 Qualquer correção depois da RC6 exige uma nova tag RC, pacote assinado e nova rodada de homologação. A Release estável deve incluir ZIP instalável, SHA-256, manifesto assinado, notas, requisitos e guia de atualização/rollback.

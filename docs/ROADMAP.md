@@ -1,13 +1,14 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão em homologação:** `0.1.3-rc.9`
+**Versão em homologação:** `0.1.3-rc.10` (aguardando instalação/validação no DirectAdmin)
 
 Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
 
 ## Situação e escopo atual
 
 - RC9 foi instalada na hospedagem pelo worker CLI a partir da fila; o operador confirmou `Atualização #11: success` e validou o resultado.
+- RC10 (`v0.1.3-rc.10`) publicada como pré-lançamento assinado após CI verde; inclui reconciliação protegida de atualizações interrompidas. Instalação em staging ainda pendente.
 - O cron do DirectAdmin executa `schedule:run` a cada minuto com PHP 8.3.36; o log mostrou execuções regulares concluídas.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
@@ -32,7 +33,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Correção para timeout HTTP (homologada em RC9):** o painel enfileira a atualização e o agendador CLI executa download, verificação e instalação fora da requisição web. O operador confirmou RC8 → RC9 como `success`; o cron do DirectAdmin executa a cada minuto.
 
-**Melhoria implementada, aguardando homologação em staging:** recuperar registros antigos em `running` somente quando a trava exclusiva confirma que nenhum worker está ativo. A rotina libera registros cujo destino já foi superado pelo marcador instalado; mantém o bloqueio se o destino mais novo puder indicar arquivos parciais que exigem rollback manual. O CI passou com testes de recuperação e proteção contra worker ativo. A mudança está na [PR #2](https://github.com/RZKCore/rzkstore/pull/2); ainda precisa entrar em uma RC e ser verificada no DirectAdmin.
+**Melhoria implementada na RC10, aguardando homologação em staging:** recuperar registros antigos em `running` somente quando a trava exclusiva confirma que nenhum worker está ativo. A rotina libera registros cujo destino já foi superado pelo marcador instalado; mantém o bloqueio se o destino mais novo puder indicar arquivos parciais que exigem rollback manual. O CI passou com testes de recuperação e proteção contra worker ativo. A [PR #2](https://github.com/RZKCore/rzkstore/pull/2) foi incorporada.
 
 ## Fase 1 — Operação segura e previsível
 
