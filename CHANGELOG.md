@@ -1,5 +1,9 @@
 # Changelog
 
+## Em desenvolvimento
+
+- Adicionar pré-verificação antes da atualização: versão PHP, extensões, conexão ao banco, permissões de diretório e espaço livre; impedir enfileiramento quando houver bloqueios essenciais.
+
 ## 0.1.3-rc.12 — 2026-12-10
 
 - Corrige o histórico do rollback: só registra `rolled_back` depois que o site sai do modo de manutenção; falhas nessa etapa ficam como `rollback_failed`.

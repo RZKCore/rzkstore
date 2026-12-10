@@ -18,6 +18,29 @@
     <div class="alert-error" role="alert">{{ $errors->first() }}</div>
 @endif
 
+<article class="card form-card preflight-card">
+    <div class="section-heading">
+        <div>
+            <h2>Pré-verificação da hospedagem</h2>
+            <p class="muted">Conferimos os requisitos do servidor antes de colocar uma atualização na fila.</p>
+        </div>
+        @if($preflightFailures)
+            <span class="preflight-badge preflight-fail">{{ count($preflightFailures) }} bloqueio(s)</span>
+        @else
+            <span class="preflight-badge preflight-pass">Pronto para atualizar</span>
+        @endif
+    </div>
+    <ul class="preflight-list">
+        @foreach($preflightChecks as $check)
+            <li>
+                <span class="preflight-badge preflight-{{ $check['status'] }}">{{ $check['status'] === 'pass' ? 'OK' : ($check['status'] === 'warning' ? 'Atenção' : 'Falha') }}</span>
+                <div><strong>{{ $check['name'] }}</strong><p class="muted">{{ $check['details'] }}</p></div>
+            </li>
+        @endforeach
+    </ul>
+    <p class="muted">Backup de arquivos e banco e teste de restauração precisam ser confirmados manualmente; a hospedagem não consegue validar isso sozinha.</p>
+</article>
+
 <article class="card form-card">
     <div class="section-heading">
         <div>
@@ -48,6 +71,8 @@
         @if($preview['notes'])<div class="card">{{ $preview['notes'] }}</div>@endif
         @if(! $updateAvailable)
             <p class="muted">O servidor já está nesta versão ou em uma mais recente.</p>
+        @elseif($preflightFailures)
+            <div class="alert-error" role="alert">Resolva os bloqueios da pré-verificação antes de enfileirar a atualização.</div>
         @elseif($updaterEnabled)
             <form method="post" action="{{ route('admin.updates.install') }}" style="margin-top:20px">
                 @csrf

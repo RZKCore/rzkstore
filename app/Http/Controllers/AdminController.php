@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use App\Support\GitHubReleaseClient;
 use App\Support\PackageArchiveValidator;
 use App\Support\ReleaseManifest;
+use App\Support\UpdatePreflight;
 use Illuminate\Database\QueryException;
 use Throwable;
 
@@ -160,7 +161,7 @@ class AdminController
         return redirect()->route('admin.licenses')->with('status', 'Status da licença atualizado.');
     }
 
-    public function updates(GitHubReleaseClient $github, ReleaseManifest $verifier)
+    public function updates(GitHubReleaseClient $github, ReleaseManifest $verifier, UpdatePreflight $preflight)
     {
         $this->reconcileInterruptedScriptUpdates();
 
@@ -197,6 +198,8 @@ class AdminController
             $error = 'Pré-verificação indisponível: ' . $exception->getMessage();
         }
 
+        $preflightChecks = $preflight->checks((int) ($preview['size'] ?? 0));
+
         return view('admin.updates', [
             'updates' => UpdateRun::with('product')->latest()->paginate(25),
             'preview' => $preview,
@@ -206,16 +209,22 @@ class AdminController
             'updaterEnabled' => (bool) config('services.rzkstore.updater_enabled'),
             'installedVersion' => $this->installedVersion(),
             'updateAvailable' => is_array($preview) && version_compare((string) $preview['version'], $this->installedVersion(), '>'),
+            'preflightChecks' => $preflightChecks,
+            'preflightFailures' => $preflight->blockingFailures($preflightChecks),
         ]);
     }
 
-    public function installUpdate(Request $request)
+    public function installUpdate(Request $request, UpdatePreflight $preflight)
     {
         if (! config('services.rzkstore.updater_enabled')) {
             return back()->withErrors(['update' => 'A instalação automática está desativada nesta hospedagem.']);
         }
 
         $request->validate(['backup_confirmed' => ['required', 'accepted']]);
+        $failures = $preflight->blockingFailures($preflight->checks());
+        if ($failures !== []) {
+            return back()->withErrors(['update' => 'Pré-verificação bloqueou a fila: ' . $failures[0]['name'] . ' — ' . $failures[0]['details']]);
+        }
         if (! is_dir(storage_path('app')) || ! is_writable(storage_path('app'))) {
             return back()->withErrors(['update' => 'A pasta privada de armazenamento não está gravável.']);
         }
