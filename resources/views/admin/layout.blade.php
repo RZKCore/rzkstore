@@ -63,6 +63,15 @@
         .alert-error{background:#fff0f1;border:1px solid #ffd2d5;color:#a82835}
         .alert-error ul{margin:8px 0 0;padding-left:20px}
         .alert-success{background:#eaf8f1;border:1px solid #c4ebd6;color:#176b43}
+        .preflight-card{max-width:1050px;margin-bottom:24px}
+        .preflight-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+        .preflight-list li{display:flex;align-items:flex-start;gap:12px;border-top:1px solid #edf0f5;padding-top:12px}
+        .preflight-list li:first-child{border-top:0;padding-top:0}
+        .preflight-list p{margin:2px 0 0;font-size:13px}
+        .preflight-badge{display:inline-flex;flex:none;align-items:center;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:750;background:#f0f2f6;color:#687894}
+        .preflight-pass{background:#e8f8f0;color:#137547}
+        .preflight-fail{background:#fff0f1;color:#a82835}
+        .preflight-warning{background:#fff6df;color:#946200}
         @media(max-width:800px){.side{width:76px;flex-basis:76px;padding:22px 10px}.brand{font-size:0;margin:0 8px 30px}.brand:before{content:"R";font-size:22px}.nav-label{display:none}.side a{font-size:0;justify-content:center}.side a .nav-text{display:none}.content{padding:26px 18px}.top{padding:12px 18px}}
         @media(max-width:560px){.page-heading{align-items:flex-start;flex-direction:column}.page-heading h1{font-size:27px}.form-grid{grid-template-columns:1fr}.field-wide{grid-column:auto}.card{padding:18px}.table-card{padding:16px}}
     </style>

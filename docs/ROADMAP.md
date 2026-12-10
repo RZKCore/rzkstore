@@ -45,7 +45,8 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Prioridade:** primeira linha de melhorias após o lançamento estável.
 
-- **Pré-verificação do servidor:** mostrar espaço em disco, permissões, extensões PHP, conexão ao banco, backup e compatibilidade antes de habilitar instalação.
+- **Implementado para a próxima RC:** pré-verificação de PHP, extensões necessárias, conexão ao banco, pastas graváveis e espaço em disco; bloqueios essenciais impedem enfileirar a atualização. O backup continua sendo uma confirmação manual.
+- **Evolução da pré-verificação:** acrescentar detecção de agendador, requisitos específicos por pacote e validação operacional de backup/restore quando a hospedagem permitir.
 - **Atualização com etapas claras:** estados `queued`, `downloading`, `verified`, `backing_up`, `applying`, `migrating`, `health_check`, `success` e `failed`; mostrar horário, versão e ação necessária.
 - **Recuperação de execução interrompida:** detectar atualização antiga presa, oferecer diagnóstico e impedir uma segunda execução concorrente.
 - **Simulação sem escrita:** botão de prévia que valida Release, assinatura, checksum, arquivos e espaço, sem colocar o site em manutenção.
