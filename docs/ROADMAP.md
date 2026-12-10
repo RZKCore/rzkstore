@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata disponível:** `0.1.3-rc.17` (publicada, assinada e CI verde; homologação no DirectAdmin pendente)
+**Versão candidata disponível:** `0.1.3-rc.17` (publicada, assinada, CI verde e homologada no DirectAdmin em 10/12/2026)
 
 Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
 
@@ -15,6 +15,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 - RC14 (`v0.1.3-rc.14`) acrescenta etapas detalhadas e diagnóstico de falha ao histórico; inclui migração aditiva de banco, CI passou e pacote assinado foi publicado. Operador confirmou instalação e validação no DirectAdmin em 10/12/2026.
 - RC15 (`v0.1.3-rc.15`) adiciona simulação completa do pacote sem alterar arquivos nem banco; CI passou, o pacote assinado foi publicado e o operador confirmou a validação no DirectAdmin em 10/12/2026.
 - RC16 (`v0.1.3-rc.16`) adiciona o worker CLI direto para processar atualização ou simulação sem `schedule:run`/`proc_open`; CI passou, pacote assinado foi publicado e o operador confirmou instalação via atualização #3 `success` com marcador `0.1.3-rc.16`. Validação do novo worker/cron permanece pendente.
+- RC17 (`v0.1.3-rc.17`) acrescenta gestão detalhada de licenças, liberação de domínio individual e auditoria; PR #9, CI, pacote assinado e homologação no DirectAdmin foram confirmados em 10/12/2026.
 - O cron do DirectAdmin executa `schedule:run`, mas o log mostrou que `proc_open` está desativado e os workers não são iniciados. A instalação observada agora usa fallback `0.1.0-dev`, sem marcador, e tem histórico de atualizações vazio; reconciliar o ambiente antes de instalar uma RC.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
@@ -23,9 +24,9 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 ## Próximas funções concretas
 
-Estas entregas acrescentam fluxos que ainda não existem no painel. Cada uma deve sair em uma versão própria, com migração aditiva quando necessária e sem apagar licenças, ativações ou releases existentes.
+As entregas são independentes e preservam licenças, ativações e releases existentes. O primeiro fluxo está homologado na RC17; agora começa a gestão do catálogo.
 
-### 1. Gestão completa de licença
+### 1. Gestão completa de licença — concluída e homologada na RC17
 
 **Fluxo no painel:** abrir uma licença → ver produto, cliente, validade, limite e domínios ativos → suspender/reativar ou revogar com motivo → liberar um domínio específico, também com motivo.
 
@@ -37,7 +38,7 @@ Estas entregas acrescentam fluxos que ainda não existem no painel. Cada uma dev
 
 **Aceite:** um administrador consegue resolver uma troca de domínio sem apagar as outras ativações; cada mudança aparece no histórico; uma licença suspensa ou revogada é recusada pela API; titular e limites continuam consistentes.
 
-### 2. Gestão do catálogo e ciclo de vida das versões
+### 2. Gestão do catálogo e ciclo de vida das versões — em implementação
 
 **Fluxo no painel:** abrir produto → editar metadados permitidos → consultar releases → arquivar/reativar produto. Publicar versão continua sendo uma ação separada e cada release publicada permanece imutável.
 
@@ -146,7 +147,7 @@ Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima 
 
 **Prioridade:** primeira evolução funcional após a estabilização do núcleo; pode preceder a gestão avançada do catálogo.
 
-- **Incluída na RC17, aguardando homologação em staging:** ficha de licença com busca, edição auditada, preservação das ativações ao suspender/revogar e liberação de domínio individual. A revogação é definitiva; uma nova licença deve ser emitida para restaurar acesso.
+- **Incluída na RC17 e homologada no DirectAdmin:** ficha de licença com busca, edição auditada, preservação das ativações ao suspender/revogar e liberação de domínio individual. A revogação é definitiva; uma nova licença deve ser emitida para restaurar acesso.
 
 - Página de detalhes da licença com produto, titular, situação, validade, limite e sites ativados.
 - Ações auditadas para suspender, reativar, revogar, renovar e transferir uma licença.

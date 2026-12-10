@@ -37,6 +37,7 @@
             <span>Canal</span>
             <select name="channel" required>
                 <option value="stable" @selected(old('channel', 'stable') === 'stable')>Estável</option>
+                <option value="rc" @selected(old('channel') === 'rc')>Release candidate</option>
                 <option value="beta" @selected(old('channel') === 'beta')>Beta</option>
                 <option value="alpha" @selected(old('channel') === 'alpha')>Alpha</option>
             </select>
@@ -44,6 +45,10 @@
         <label class="field field-wide">
             <span>Notas da versão <small>Opcional</small></span>
             <textarea name="release_notes" maxlength="20000" rows="5" placeholder="Descreva as mudanças desta versão">{{ old('release_notes') }}</textarea>
+        </label>
+        <label class="field field-wide">
+            <span>Requisitos e compatibilidade <small>JSON opcional</small></span>
+            <textarea name="requirements" maxlength="5000" rows="3" placeholder='{"php": ">=8.1", "wordpress": ">=6.2"}'>{{ old('requirements') }}</textarea>
         </label>
         <label class="field">
             <span>Link da release no GitHub <small>Opcional</small></span>

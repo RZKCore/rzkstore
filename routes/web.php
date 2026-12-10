@@ -26,6 +26,9 @@ Route::middleware(['auth', 'admin', 'admin.audit'])->prefix('admin')->name('admi
     Route::get('/products', [AdminController::class, 'products'])->name('products');
     Route::get('/products/create', [AdminController::class, 'createProduct'])->name('products.create');
     Route::post('/products', [AdminController::class, 'storeProduct'])->middleware('throttle:20,1')->name('products.store');
+    Route::get('/products/{product}', [AdminController::class, 'showProduct'])->name('products.show');
+    Route::get('/products/{product}/edit', [AdminController::class, 'editProduct'])->name('products.edit');
+    Route::put('/products/{product}', [AdminController::class, 'updateProduct'])->middleware('throttle:20,1')->name('products.update');
     Route::get('/products/{product}/releases/create', [AdminController::class, 'createRelease'])->name('products.releases.create');
     Route::post('/products/{product}/releases', [AdminController::class, 'publishRelease'])->middleware('throttle:10,1')->name('products.releases.store');
     Route::get('/licenses', [AdminController::class, 'licenses'])->name('licenses');

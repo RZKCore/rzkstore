@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\AdminAuditEvent;
 use App\Models\License;
 use App\Models\LicenseActivation;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Validation\ValidationException;
@@ -113,9 +114,17 @@ class AuditAdminMutation
 
     private function snapshot(mixed $subject): array
     {
-        if (! $subject instanceof License) return [];
+        if (! $subject instanceof License && ! $subject instanceof Product) return [];
         $subject = $subject->fresh();
         if (! $subject) return [];
+
+        if ($subject instanceof Product) {
+            return [
+                'name' => $subject->name,
+                'description' => $subject->description,
+                'status' => $subject->status,
+            ];
+        }
 
         return [
             'status' => $subject->status,

@@ -37,7 +37,7 @@ class LicenseController extends Controller
             return $this->privateJson(['license' => 'invalid', 'error' => 'invalid_site'], 400);
         }
         $slug = $data['product'] ?? 'dooplay';
-        $product = Product::where('license_product_slug', $slug)->where('status', 'active')->first();
+        $product = Product::where('license_product_slug', $slug)->whereIn('status', ['active', 'archived'])->first();
         $license = $product ? License::where('product_id', $product->id)->where('key_hash', hash('sha256', $data['license']))->first() : null;
         if (! $license || ! $this->isValid($license)) {
             $this->logEvent($license, $action, $site, 'invalid');
@@ -190,7 +190,7 @@ class LicenseController extends Controller
             'site_hash' => ['required', 'regex:/^[a-f0-9]{64}$/D'],
             'release_id' => ['required', 'integer', 'min:1'],
         ]);
-        $product = Product::where('license_product_slug', $data['product'])->where('status', 'active')->first();
+        $product = Product::where('license_product_slug', $data['product'])->whereIn('status', ['active', 'archived'])->first();
         $license = $product ? License::where('product_id', $product->id)->find($data['license_id']) : null;
         $activation = $license?->activations()->where('site_hash', $data['site_hash'])->first();
         if (! $license || ! $this->isValid($license) || ! $activation) {
