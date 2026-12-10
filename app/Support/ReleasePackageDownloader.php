@@ -2,13 +2,14 @@
 
 namespace App\Support;
 
+use Closure;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
 
 final class ReleasePackageDownloader
 {
-    public function downloadVerified(array $candidate, ReleaseManifest $verifier): array
+    public function downloadVerified(array $candidate, ReleaseManifest $verifier, ?Closure $onStage = null): array
     {
         $manifest = $candidate['manifest'] ?? null;
         if (! is_array($manifest)) throw new RuntimeException('Manifesto GitHub inválido.');
@@ -31,6 +32,7 @@ final class ReleasePackageDownloader
         $path = tempnam(storage_path('app'), 'rzk-update-');
         if (! is_string($path)) throw new RuntimeException('Não foi possível criar arquivo temporário privado.');
         try {
+            $onStage?->__invoke('downloading_package');
             $headers = ['User-Agent' => 'RZKStore-Updater'];
             if ($token = config('services.rzkstore.token')) $headers['Authorization'] = 'Bearer ' . $token;
             $response = Http::withHeaders($headers)->withOptions(['sink' => $path])->timeout(120)->get($assetUrl);
@@ -38,9 +40,11 @@ final class ReleasePackageDownloader
             if (! $response->successful() || ! is_file($path) || filesize($path) !== $size) {
                 throw new RuntimeException('Pacote GitHub incompleto ou indisponível.');
             }
+            $onStage?->__invoke('verifying_package');
             if (! $verifier->verify($manifest, (string) ($candidate['signature'] ?? ''), $path, (string) config('services.rzkstore.public_key'))) {
                 throw new RuntimeException('A assinatura ou o checksum da Release não confere. Atualização bloqueada.');
             }
+            $onStage?->__invoke('package_verified');
             return ['path' => $path, 'manifest' => $manifest];
         } catch (Throwable $exception) {
             @unlink($path);

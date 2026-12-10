@@ -72,6 +72,9 @@
         .preflight-pass{background:#e8f8f0;color:#137547}
         .preflight-fail{background:#fff0f1;color:#a82835}
         .preflight-warning{background:#fff6df;color:#946200}
+        .update-error{margin-top:6px;font-size:12px;color:#a82835}
+        .update-error summary{cursor:pointer;font-weight:700}
+        .update-error p{max-width:420px;white-space:normal;overflow-wrap:anywhere;margin:6px 0}
         @media(max-width:800px){.side{width:76px;flex-basis:76px;padding:22px 10px}.brand{font-size:0;margin:0 8px 30px}.brand:before{content:"R";font-size:22px}.nav-label{display:none}.side a{font-size:0;justify-content:center}.side a .nav-text{display:none}.content{padding:26px 18px}.top{padding:12px 18px}}
         @media(max-width:560px){.page-heading{align-items:flex-start;flex-direction:column}.page-heading h1{font-size:27px}.form-grid{grid-template-columns:1fr}.field-wide{grid-column:auto}.card{padding:18px}.table-card{padding:16px}}
     </style>

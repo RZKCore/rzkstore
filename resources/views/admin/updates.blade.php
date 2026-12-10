@@ -101,7 +101,7 @@
     </div>
     <div class="table-scroll">
         <table>
-            <thead><tr><th>ID</th><th>Destino</th><th>De</th><th>Para</th><th>Status</th><th>Data</th></tr></thead>
+            <thead><tr><th>ID</th><th>Destino</th><th>De</th><th>Para</th><th>Status</th><th>Etapa</th><th>Data</th></tr></thead>
             <tbody>
                 @forelse($updates as $update)
                     <tr>
@@ -110,10 +110,16 @@
                         <td>{{ $update->from_version ?? '—' }}</td>
                         <td>{{ $update->to_version ?? 'Aguardando release' }}</td>
                         <td><span class="pill">{{ $update->status }}</span></td>
+                        <td>
+                            {{ $update->stage_label }}
+                            @if(in_array($update->status, ['failed', 'rollback_failed'], true) && $update->failure_summary)
+                                <details class="update-error"><summary>Ver diagnóstico</summary><p>{{ $update->failure_summary }}</p></details>
+                            @endif
+                        </td>
                         <td>{{ $update->started_at?->format('d/m/Y H:i') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="empty-state">Nenhuma atualização executada.</td></tr>
+                    <tr><td colspan="7" class="empty-state">Nenhuma atualização executada.</td></tr>
                 @endforelse
             </tbody>
         </table>
