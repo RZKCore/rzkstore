@@ -5,7 +5,7 @@
 - Adiciona edição segura e arquivamento de produtos, filtros de catálogo e página de detalhes das releases com requisitos de compatibilidade.
 - Produtos arquivados preservam licenças, versões e downloads existentes; slugs e identificadores permanecem fixos.
 - Exige progressão de versão por produto e canal, aceita o canal RC e registra as alterações do catálogo na auditoria.
-- PR #10 integrado; auditoria Composer, testes SQLite, smoke test do instalador e migrações MySQL passaram. Esta é uma candidata para homologação, não uma versão estável.
+- PR #10 integrado; auditoria Composer, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do pacote passaram. ZIP, SHA-256, manifesto e assinatura estão na [Release RC18](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18). É candidata para homologação, não uma versão estável.
 
 ## 0.1.3-rc.17 — 2026-12-10
 
