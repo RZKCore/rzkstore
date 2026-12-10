@@ -2,11 +2,11 @@
 
 ## Estado atual — 10/12/2026
 
-- Última candidata: `v0.1.3-rc.16`, publicada como pré-lançamento assinado após CI verde e instalada no DirectAdmin. O operador confirmou atualização #3 `success` e marcador `0.1.3-rc.16`; teste do worker direto e cron ainda pendente. RC15 teve duas simulações aprovadas; RC14, RC13 e RC11 também foram validadas; RC12 aguarda ensaio de rollback.
-- CI da RC11 passou: auditoria Composer com exceções estreitas e documentadas, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do ZIP DirectAdmin.
+- Última candidata: [`v0.1.3-rc.18`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18), publicada como pré-lançamento assinado após CI verde. A homologação RC18 do catálogo no DirectAdmin ainda está pendente. RC17 foi homologada pelo operador.
+- CI da RC18 passou: auditoria Composer, testes SQLite, smoke test do instalador, migrações MySQL, montagem do ZIP autossuficiente e assinatura Ed25519.
 - O operador confirmou instalação manual da RC8 e atualização enfileirada RC8 → RC9 concluída com `Atualização #11: success`; a validação de hospedagem foi confirmada.
 - O DirectAdmin executa `schedule:run`, mas a hospedagem desativou `proc_open`; a RC16 adiciona `rzkstore:update:worker` para evitar essa dependência. PHP CLI 8.3.36 confirmado.
-- A instalação atualmente observada reporta `0.1.0-dev`, não tem marcador de versão e contém um usuário, mas nenhum produto, licença ou histórico. Tratar como instalação limpa/staging até reconciliar com o banco e backup anteriores.
+- O estado mais recente inspecionado no DirectAdmin reporta fallback `0.1.0-dev`, sem marcador de versão, com um usuário e sem produtos, licenças ou histórico. Reconciliar domínio, banco, arquivos e backup para identificar a instalação antes de atualizar; não presumir que esse estado contém os dados do ambiente RC16 anterior.
 - O serviço Key Server legado permanece ativo. Nenhuma migração de licenças em produção foi feita.
 
 ## Validado
@@ -28,6 +28,8 @@
 - [x] A API escolhe a próxima release de tema após `current_version`; regressão CI cobre `1.4.9 → 1.4.10 → 1.4.11` sem pular versões.
 - [x] O tema ZetaFlix envia `current_version`; uma atualização WordPress anterior foi confirmada pelo operador.
 - [x] O operador informou que o ensaio de backup/restauração foi validado.
+- [x] RC18 integrada pela PR #10; CI e empacotamento assinado passaram.
+- [ ] Instalar RC18 em staging e validar edição, arquivamento/reativação, preservação de licenças e acesso a releases existentes.
 
 ## Bloqueadores restantes para fechar a homologação
 
@@ -40,9 +42,10 @@
 - [ ] Validar recuperação de senha com SMTP real; a auditoria Composer não valida entrega de e-mail.
 - [ ] Aprovar e documentar normalização de domínio, `www`, subdomínios, staging e limites de ativações.
 - [ ] Concluir a revisão de segurança da aplicação e confirmar ausência de achados críticos/altos. `composer audit` cobre apenas dependências Composer.
+- [ ] Completar as fases 0–12 do [plano objetivo](ROADMAP.md), incluindo decisão registrada de gateway/escopo na fase 10 e aceite final do operador na fase 12.
 
 ## Gate para Release estável
 
-Não publicar a RC como estável enquanto algum bloqueador acima estiver pendente. A aprovação exige homologação WordPress dos produtos disponíveis, declaração explícita das integrações suportadas (Companion permanece não validado), instalação RC12 ou posterior, fluxo de falha/recuperação observado na hospedagem e aceite explícito do operador. A loja pública com pedidos e pagamentos é uma fase separada: gateway, moeda, reembolso, regras fiscais e fluxo de compra ainda precisam de decisão e implementação antes de declarar completo o escopo de e-commerce.
+Não publicar a RC como estável enquanto qualquer fase ou gate aplicável estiver pendente. A aprovação exige homologação WordPress dos produtos disponíveis, declaração explícita das integrações suportadas (Companion permanece não validado), instalação RC18 ou posterior, fluxo de falha/recuperação observado na hospedagem e aceite explícito do operador. A fase comercial exige decisão registrada sobre gateway, moeda, reembolso, regras fiscais e fluxo de compra; se for adiada, aprovar formalmente o corte de escopo antes da estabilidade.
 
 Qualquer correção depois da RC6 exige uma nova tag RC, pacote assinado e nova rodada de homologação. A Release estável deve incluir ZIP instalável, SHA-256, manifesto assinado, notas, requisitos e guia de atualização/rollback.
