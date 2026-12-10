@@ -2,6 +2,7 @@
 
 ## Em desenvolvimento
 
+- Registrar rollback como concluído somente depois de sair do modo de manutenção; registrar `rollback_failed` e o diagnóstico quando a recuperação não terminar.
 - Ordenar Releases RC do GitHub pela versão semântica, sem depender da ordem retornada pela API; adicionar regressão RC9/RC10.
 - Reconciliar registros de atualização interrompida usando a trava compartilhada do worker, liberando histórico antigo apenas quando o marcador confirma que a instalação já avançou; manter bloqueio quando o destino solicitado ainda não foi instalado.
 - Cobrir em CI a reconciliação de uma execução antiga e a proteção contra interferência em um worker ativo.
