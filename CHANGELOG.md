@@ -1,8 +1,9 @@
 # Changelog
 
-## Em desenvolvimento
+## 0.1.3-rc.14 — 2026-12-10
 
 - Registrar as etapas da atualização no histórico e mostrar o diagnóstico quando uma atualização ou reversão falhar.
+- A migração adiciona a coluna de etapa sem apagar registros anteriores. CI passou e o pacote assinado está na [Release RC14](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.14).
 
 ## 0.1.3-rc.13 — 2026-12-10
 
