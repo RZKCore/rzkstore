@@ -95,6 +95,83 @@ class LicenseEntitlementContractTest extends TestCase
         ]);
     }
 
+    public function test_legacy_api_rejects_expired_suspended_and_revoked_licenses(): void
+    {
+        $product = $this->makeProduct();
+        $cases = [
+            ['EXPIRED', 'active', now()->subDay()],
+            ['SUSPENDED', 'suspended', null],
+            ['REVOKED', 'revoked', null],
+        ];
+
+        foreach ($cases as [$suffix, $status, $expiresAt]) {
+            $plainKey = 'RZK-CONTRACT-' . $suffix;
+            License::create([
+                'product_id' => $product->id,
+                'key_hash' => hash('sha256', $plainKey),
+                'key_prefix' => 'RZK-CONTRACT',
+                'status' => $status,
+                'activation_limit' => 1,
+                'expires_at' => $expiresAt,
+            ]);
+
+            $this->postJson('/license-api', [
+                'action' => 'activate_license',
+                'product' => $product->license_product_slug,
+                'license' => $plainKey,
+                'url' => 'https://invalid-' . strtolower($suffix) . '.example.com',
+            ])->assertOk()
+                ->assertJsonPath('license', 'invalid')
+                ->assertJsonPath('error', 'license_invalid')
+                ->assertHeader('Cache-Control', 'no-store, private');
+        }
+    }
+
+    public function test_legacy_api_rejects_product_mismatch_and_requires_domain_activation_for_checks(): void
+    {
+        $licensedProduct = $this->makeProduct();
+        $otherProduct = Product::create([
+            'slug' => 'another-contract-product',
+            'license_product_slug' => 'another-contract-product',
+            'type' => 'plugin',
+            'name' => 'Another contract product',
+            'status' => 'active',
+        ]);
+        $plainKey = 'RZK-CROSS-PRODUCT';
+        $license = License::create([
+            'product_id' => $licensedProduct->id,
+            'key_hash' => hash('sha256', $plainKey),
+            'key_prefix' => 'RZK-CROSS',
+            'status' => 'active',
+            'activation_limit' => 2,
+        ]);
+
+        $this->postJson('/license-api', [
+            'action' => 'activate_license',
+            'product' => $otherProduct->license_product_slug,
+            'license' => $plainKey,
+            'url' => 'https://wrong-product.example.com',
+        ])->assertOk()->assertJsonPath('license', 'invalid')->assertJsonPath('error', 'license_invalid');
+
+        $this->postJson('/license-api', [
+            'action' => 'check_license',
+            'product' => $licensedProduct->license_product_slug,
+            'license' => $plainKey,
+            'url' => 'https://not-activated.example.com',
+        ])->assertOk()->assertJsonPath('license', 'invalid')->assertJsonPath('error', 'site_not_activated');
+
+        $this->postJson('/license-api', [
+            'action' => 'get_version',
+            'product' => $licensedProduct->license_product_slug,
+            'license' => $plainKey,
+            'url' => 'https://not-activated.example.com',
+            'current_version' => '1.0.0',
+        ])->assertForbidden()->assertJsonPath('error', 'site_not_activated');
+
+        $this->assertDatabaseHas('licenses', ['id' => $license->id, 'status' => 'active']);
+        $this->assertDatabaseCount('license_events', 3);
+    }
+
     private function makeProduct(): Product
     {
         return Product::create([

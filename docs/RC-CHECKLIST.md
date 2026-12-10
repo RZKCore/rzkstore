@@ -2,7 +2,7 @@
 
 ## Estado atual — 10/12/2026
 
-- Última candidata: [`v0.1.3-rc.19`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.19), publicada como pré-lançamento assinado após CI verde. A homologação no DirectAdmin está pendente.
+- Última candidata: [`v0.1.3-rc.19`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.19), publicada como pré-lançamento assinado após CI verde. O operador confirmou sua homologação em 10/12/2026.
 
 - Última candidata: [`v0.1.3-rc.18`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18), publicada como pré-lançamento assinado após CI verde. O operador confirmou a homologação do catálogo RC18 no DirectAdmin em 10/12/2026. RC17 também foi homologada.
 - CI da RC18 passou: auditoria Composer, testes SQLite, smoke test do instalador, migrações MySQL, montagem do ZIP autossuficiente e assinatura Ed25519.
@@ -32,7 +32,7 @@
 - [x] O operador informou que o ensaio de backup/restauração foi validado.
 - [x] RC18 integrada pela PR #10; CI e empacotamento assinado passaram.
 - [x] O operador confirmou a homologação da RC18 no DirectAdmin em 10/12/2026; a edição/arquivamento do catálogo está validada.
-- [ ] Homologar a RC19 no DirectAdmin, incluindo emissão/edição de licença ilimitada (`activation_limit=0`) e ativação em mais de um domínio de teste.
+- [x] O operador confirmou a homologação da RC19 em 10/12/2026, incluindo emissão/edição de licença ilimitada (`activation_limit=0`) e ativação em mais de um domínio de teste.
 
 ## Bloqueadores restantes para fechar a homologação
 
