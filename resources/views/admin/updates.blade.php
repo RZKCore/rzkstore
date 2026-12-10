@@ -81,7 +81,7 @@
                     </label>
                     <button class="button button-primary" type="submit">Colocar atualização na fila</button>
                 </form>
-                <p class="muted">A instalação roda em segundo plano pelo agendador do Laravel, fora do limite de tempo do navegador. O site só entra em manutenção durante a troca dos arquivos. Configure no DirectAdmin uma tarefa cron a cada minuto para executar <code>cd {{ base_path() }} &amp;&amp; php artisan schedule:run</code>. Acompanhe o resultado no histórico abaixo.</p>
+                <p class="muted">A instalação roda em segundo plano fora do limite de tempo do navegador. O site só entra em manutenção durante a troca dos arquivos. Configure no DirectAdmin uma tarefa cron a cada minuto para executar <code>cd {{ base_path() }} &amp;&amp; php artisan rzkstore:update:worker</code>. Esse worker direto também funciona em hospedagens que desativam <code>proc_open</code>. Acompanhe o resultado no histórico abaixo.</p>
             @else
                 <p><button class="button button-secondary" disabled>Instalação desativada pela configuração da hospedagem</button></p>
                 <p class="muted">Ative <code>RZKSTORE_UPDATER_ENABLED=true</code> no <code>.env</code> depois de confirmar os backups e limpar o cache de configuração.</p>
