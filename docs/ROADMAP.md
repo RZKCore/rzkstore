@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata disponível:** `0.1.3-rc.15` (publicada, assinada e validada no DirectAdmin pelo operador)
+**Versão candidata disponível:** `0.1.3-rc.16` (publicada, assinada e CI verde; validação do worker no DirectAdmin pendente)
 
 Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
 
@@ -14,7 +14,8 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 - RC13 (`v0.1.3-rc.13`) adiciona pré-verificação da hospedagem e bloqueia o enfileiramento quando faltam requisitos essenciais; CI passou, pacote assinado foi publicado e o operador confirmou a validação no DirectAdmin em 10/12/2026.
 - RC14 (`v0.1.3-rc.14`) acrescenta etapas detalhadas e diagnóstico de falha ao histórico; inclui migração aditiva de banco, CI passou e pacote assinado foi publicado. Operador confirmou instalação e validação no DirectAdmin em 10/12/2026.
 - RC15 (`v0.1.3-rc.15`) adiciona simulação completa do pacote sem alterar arquivos nem banco; CI passou, o pacote assinado foi publicado e o operador confirmou a validação no DirectAdmin em 10/12/2026.
-- O cron do DirectAdmin executa `schedule:run`, mas o log mostrou que `proc_open` está desativado e os workers não são iniciados. Um worker direto está sendo preparado para processar atualização/simulação sem o scheduler.
+- RC16 (`v0.1.3-rc.16`) adiciona o worker CLI direto para processar atualização ou simulação sem `schedule:run`/`proc_open`; CI passou e pacote assinado foi publicado. Validação no DirectAdmin pendente.
+- O cron do DirectAdmin executa `schedule:run`, mas o log mostrou que `proc_open` está desativado e os workers não são iniciados. A instalação observada agora usa fallback `0.1.0-dev`, sem marcador, e tem histórico de atualizações vazio; reconciliar o ambiente antes de instalar uma RC.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
 - O Key Server legado continua ativo. A migração de licenças só começa depois de uma decisão e um plano de migração com reconciliação e reversão.
@@ -50,7 +51,8 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 - **Incluído na RC13:** pré-verificação de PHP, extensões necessárias, conexão ao banco, pastas graváveis e espaço em disco; bloqueios essenciais impedem enfileirar a atualização. O backup continua sendo uma confirmação manual.
 - **Incluído na RC14:** registrar e exibir a etapa da atualização (download, verificação, backup, aplicação, migrações e health check) e o diagnóstico de falhas no histórico.
-- **Incluído e validado na RC15:** simular a atualização em segundo plano, verificando pacote, assinatura, checksum, arquivos essenciais, destinos seguros e espaço, sem aplicar arquivos, executar migrações nem ativar manutenção.
+- **Incluído e validado na RC15:** simular a atualização em segundo plano, verificando pacote, assinatura, checksum, arquivos essenciais, destinos seguros e espaço, sem aplicar arquivos, executar migrações nem ativar manutenção. O operador confirmou duas simulações aprovadas no DirectAdmin.
+- **Incluído na RC16:** worker CLI direto processa uma atualização pendente ou, se não houver, uma simulação. Evita o `proc_open` exigido por `schedule:run`; validar cron e instalação no DirectAdmin.
 - **Evolução da pré-verificação:** acrescentar detecção de agendador, requisitos específicos por pacote e validação operacional de backup/restore quando a hospedagem permitir.
 - **Atualização com etapas claras:** estados `queued`, `downloading`, `verified`, `backing_up`, `applying`, `migrating`, `health_check`, `success` e `failed`; mostrar horário, versão e ação necessária.
 - **Recuperação de execução interrompida:** detectar atualização antiga presa, oferecer diagnóstico e impedir uma segunda execução concorrente.

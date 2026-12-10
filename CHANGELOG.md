@@ -1,8 +1,9 @@
 # Changelog
 
-## Em desenvolvimento
+## 0.1.3-rc.16 — 2026-12-10
 
-- Adicionar worker CLI direto para atualização e simulação em hospedagens que desativam `proc_open`.
+- Adiciona o worker CLI direto para processar atualizações e simulações sem depender do scheduler Laravel ou de `proc_open`.
+- CI passou; ZIP DirectAdmin, checksum e manifesto assinado publicados na [Release RC16](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.16).
 
 ## 0.1.3-rc.15 — 2026-12-10
 
