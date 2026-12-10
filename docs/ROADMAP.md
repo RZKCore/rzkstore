@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão em homologação:** `0.1.3-rc.11` (aguardando instalação/validação no DirectAdmin)
+**Versão em homologação:** `0.1.3-rc.11` (instalada e validada pelo operador no DirectAdmin em 10/12/2026)
 
 Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
 
@@ -9,7 +9,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 - RC9 foi instalada na hospedagem pelo worker CLI a partir da fila; o operador confirmou `Atualização #11: success` e validou o resultado.
 - RC10 (`v0.1.3-rc.10`) publicada como pré-lançamento assinado após CI verde; inclui reconciliação protegida de atualizações interrompidas. Instalação em staging ainda pendente.
-- RC11 (`v0.1.3-rc.11`) publicada após CI verde; corrige seleção de pré-release pela maior versão semântica. Instalação em staging ainda pendente.
+- RC11 (`v0.1.3-rc.11`) publicada após CI verde; corrige seleção de pré-release pela maior versão semântica. Operador confirmou validação no DirectAdmin em 10/12/2026.
 - O cron do DirectAdmin executa `schedule:run` a cada minuto com PHP 8.3.36; o log mostrou execuções regulares concluídas.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
@@ -34,7 +34,11 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Correção para timeout HTTP (homologada em RC9):** o painel enfileira a atualização e o agendador CLI executa download, verificação e instalação fora da requisição web. O operador confirmou RC8 → RC9 como `success`; o cron do DirectAdmin executa a cada minuto.
 
-**Melhoria implementada na RC10, aguardando homologação em staging:** recuperar registros antigos em `running` somente quando a trava exclusiva confirma que nenhum worker está ativo. A rotina libera registros cujo destino já foi superado pelo marcador instalado; mantém o bloqueio se o destino mais novo puder indicar arquivos parciais que exigem rollback manual. O CI passou com testes de recuperação e proteção contra worker ativo. A [PR #2](https://github.com/RZKCore/rzkstore/pull/2) foi incorporada.
+**Recuperação de execução interrompida, implementada na RC10:** registros antigos em `running` são reconciliados somente quando a trava exclusiva confirma que nenhum worker está ativo. A rotina libera registros cujo destino já foi superado pelo marcador instalado e mantém o bloqueio se o destino mais novo puder indicar arquivos parciais que exigem rollback manual. CI cobre recuperação e proteção contra worker ativo; o ensaio específico no DirectAdmin continua pendente. Implementação na [PR #2](https://github.com/RZKCore/rzkstore/pull/2).
+
+**Seleção de pré-release, validada em RC11:** o cliente escolhe a maior versão semântica entre as Releases RC compatíveis, sem depender da ordem retornada pelo GitHub. Regressão RC9/RC10 passou no CI e o operador confirmou a validação da RC11 no DirectAdmin. Implementação na [PR #3](https://github.com/RZKCore/rzkstore/pull/3).
+
+**Correção de rollback em preparação para RC12:** o histórico só deve marcar a reversão como concluída depois de o site sair do modo de manutenção. Falha durante essa etapa deve ficar registrada como `rollback_failed`, com o site protegido.
 
 ## Fase 1 — Operação segura e previsível
 

@@ -2,7 +2,7 @@
 
 ## Estado atual — 10/12/2026
 
-- Última candidata: `v0.1.3-rc.11`, publicada como pré-lançamento assinado em `RZKCore/rzkstore`; aguarda instalação em staging.
+- Última candidata: `v0.1.3-rc.11`, publicada como pré-lançamento assinado em `RZKCore/rzkstore`; operador confirmou validação no DirectAdmin em 10/12/2026.
 - CI da RC11 passou: auditoria Composer com exceções estreitas e documentadas, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do ZIP DirectAdmin.
 - O operador confirmou instalação manual da RC8 e atualização enfileirada RC8 → RC9 concluída com `Atualização #11: success`; a validação de hospedagem foi confirmada.
 - O log do DirectAdmin mostrou `schedule:run` executando o worker a cada minuto; o operador confirmou PHP CLI 8.3.36.
@@ -12,13 +12,13 @@
 
 - [x] Instalação web em DirectAdmin concluída com sucesso, conforme confirmação do operador.
 - [x] Atualização enfileirada do servidor RC8 → RC9 concluída pelo worker CLI; operador confirmou `success`.
-- [ ] Atualizar staging para RC10 e validar recuperação de registro antigo, proteção de worker ativo e fluxo normal de atualização.
-- [ ] Confirmar que o painel e o worker selecionam RC11 acima da RC9, atualizar staging e conferir o histórico.
+- [ ] Em RC11, homologar recuperação de registro `running` antigo e confirmar que uma trava ativa impede reconciliação.
+- [x] Confirmar a seleção da versão RC mais alta e validar a RC11 no DirectAdmin, conforme confirmação do operador.
 - [x] Cron do DirectAdmin executando o agendador Laravel a cada minuto, conforme log enviado pelo operador.
 - [ ] A melhoria de rollback com pré-validação do backup e manutenção segura está no pacote do servidor, mas o ensaio de reversão ainda precisa ser homologado em staging.
 - [x] Pacote de atualização inclui SHA-256, manifesto Ed25519 assinado, `vendor/` e Release GitHub de pré-lançamento.
 - [x] CI verifica dependências Composer, SQLite, instalador limpo e migrações MySQL.
-- [x] CI cobre reconciliação de atualização interrompida quando a trava está livre e garante que um worker ativo não seja alterado. A mudança está na [PR #2](https://github.com/RZKCore/rzkstore/pull/2), ainda sem pacote RC para homologação.
+- [x] CI cobre reconciliação de atualização interrompida quando a trava está livre e garante que um worker ativo não seja alterado; pacote RC11 validado no DirectAdmin pelo operador. Implementação na [PR #2](https://github.com/RZKCore/rzkstore/pull/2).
 - [x] API EDD-like preserva licença, produto, ativação de domínio e entrega de ZIP assinado por URL temporária.
 - [x] A API escolhe a próxima release de tema após `current_version`; regressão CI cobre `1.4.9 → 1.4.10 → 1.4.11` sem pular versões.
 - [x] O tema ZetaFlix envia `current_version`; uma atualização WordPress anterior foi confirmada pelo operador.
@@ -29,7 +29,7 @@
 - [x] Confirmar no histórico da hospedagem atualização RC8 → RC9 com status `success`.
 - [x] O operador confirmou a atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` sem erro. Confirmar no registro de homologação qual ambiente foi usado e que o pacote corresponde à versão selecionada.
 - [ ] RZK Dooplay Companion não está disponível nesta instalação e fica fora da homologação atual. Não declarar compatibilidade com Companion até validar atualização WordPress e revogação de licença em um ambiente que o tenha instalado.
-- [ ] Homologar rollback em staging: pré-validação, modo de manutenção, restauração dos arquivos, limpeza de cache, histórico final e restauração do banco quando migrações tiverem iniciado.
+- [ ] Homologar rollback em staging: pré-validação, modo de manutenção, restauração dos arquivos, limpeza de cache, saída da manutenção, histórico final e restauração do banco quando migrações tiverem iniciado. Correção de estado `rollback_failed` está em preparação para RC12.
 - [ ] Homologar em staging a recuperação automática de registros `running`: confirmar que uma execução concluída é reconciliada e que uma execução ativa ou com possível aplicação parcial continua protegida.
 - [ ] Confirmar configuração completa no DirectAdmin: extensões PHP, raiz pública `public/`, permissões de `storage/`, limites de upload/tempo e HTTPS. PHP CLI 8.3.36 e cron estão confirmados.
 - [ ] Validar recuperação de senha com SMTP real; a auditoria Composer não valida entrega de e-mail.
@@ -38,6 +38,6 @@
 
 ## Gate para Release estável
 
-Não publicar a RC como estável enquanto algum bloqueador acima estiver pendente. A aprovação exige homologação WordPress dos produtos disponíveis, declaração explícita das integrações suportadas (Companion permanece não validado), instalação RC11, fluxo de falha/recuperação observado na hospedagem e aceite explícito do operador. A loja pública com pedidos e pagamentos é uma fase separada: gateway, moeda, reembolso, regras fiscais e fluxo de compra ainda precisam de decisão e implementação antes de declarar completo o escopo de e-commerce.
+Não publicar a RC como estável enquanto algum bloqueador acima estiver pendente. A aprovação exige homologação WordPress dos produtos disponíveis, declaração explícita das integrações suportadas (Companion permanece não validado), instalação RC11 ou posterior, fluxo de falha/recuperação observado na hospedagem e aceite explícito do operador. A loja pública com pedidos e pagamentos é uma fase separada: gateway, moeda, reembolso, regras fiscais e fluxo de compra ainda precisam de decisão e implementação antes de declarar completo o escopo de e-commerce.
 
 Qualquer correção depois da RC6 exige uma nova tag RC, pacote assinado e nova rodada de homologação. A Release estável deve incluir ZIP instalável, SHA-256, manifesto assinado, notas, requisitos e guia de atualização/rollback.
