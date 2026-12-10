@@ -4,13 +4,14 @@
 
 - Última candidata: `v0.1.3-rc.6`, publicada como pré-lançamento assinado em `RZKCore/rzkstore`.
 - CI da RC6 passou: `composer audit --locked`, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do ZIP DirectAdmin.
-- O operador confirmou instalação web bem-sucedida e atualização até a RC5. A instalação da RC6 na hospedagem ainda precisa ser confirmada.
+- O operador confirmou instalação web bem-sucedida, atualização até a RC5 e, em 10/12/2026, atualização para RC6. Após a limpeza de cache e recuperação do modo de manutenção, o painel voltou a funcionar normalmente.
 - O serviço Key Server legado permanece ativo. Nenhuma migração de licenças em produção foi feita.
 
 ## Validado
 
 - [x] Instalação web em DirectAdmin concluída com sucesso, conforme confirmação do operador.
 - [x] Atualização do servidor RC4 → RC5 concluída, conforme confirmação do operador.
+- [x] Atualização do servidor para RC6 concluída; o operador confirmou que o painel voltou a funcionar normalmente.
 - [x] Pacote de atualização inclui SHA-256, manifesto Ed25519 assinado, `vendor/` e Release GitHub de pré-lançamento.
 - [x] CI verifica dependências Composer, SQLite, instalador limpo e migrações MySQL.
 - [x] API EDD-like preserva licença, produto, ativação de domínio e entrega de ZIP assinado por URL temporária.
@@ -20,7 +21,7 @@
 
 ## Bloqueadores restantes para fechar a homologação
 
-- [ ] Instalar RC6 na hospedagem e confirmar a versão instalada e o estado final do histórico, sem execuções antigas em `running`.
+- [ ] Confirmar no painel da hospedagem que o histórico da atualização RC6 terminou sem execuções antigas em `running`.
 - [ ] Em WordPress de staging, validar ZetaFlix `1.4.10 → 1.4.11`, confirmar que o ZIP baixado é o da versão selecionada e que a atualização termina sem erro.
 - [ ] Validar atualização do RZK Dooplay Companion via WordPress e seu comportamento quando a licença ou ativação do domínio é revogada.
 - [ ] Exercitar falha/rollback do atualizador na hospedagem DirectAdmin; o backup de arquivos e a restauração do banco devem ser observados separadamente.

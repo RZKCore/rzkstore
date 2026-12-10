@@ -8,7 +8,7 @@ Uma loja e plataforma de distribuição de produtos digitais (temas, plugins e o
 
 ## Estado
 
-O projeto está em homologação com a candidata assinada `v0.1.3-rc.6`. A instalação web em DirectAdmin e a atualização até RC5 foram confirmadas pelo operador; a instalação RC6 e os gates WordPress/rollback listados em [docs/RC-CHECKLIST.md](docs/RC-CHECKLIST.md) ainda precisam ser concluídos. O Key Server legado permanece ativo e nenhuma migração de licenças em produção foi feita.
+O projeto está em homologação com a candidata assinada `v0.1.3-rc.6`. O operador confirmou a atualização para RC6 na hospedagem e que o painel voltou a funcionar normalmente. A conferência do histórico da atualização e os gates WordPress/rollback listados em [docs/RC-CHECKLIST.md](docs/RC-CHECKLIST.md) ainda precisam ser concluídos. O Key Server legado permanece ativo e nenhuma migração de licenças em produção foi feita.
 
 Não declarar estável até fechar os bloqueadores da checklist. As releases `-rc` são pré-lançamentos para staging, não versões estáveis.
 
