@@ -1,31 +1,36 @@
-# Checklist de Release Candidate (RC)
+# Gate de homologação e versão estável
 
-## Estado atual: NÃO APTO PARA RC
+## Estado atual — 10/12/2026
 
-RC é uma versão de teste congelada para homologação, não uma garantia de estabilidade. Não criar tag `-rc.1` até todos os bloqueadores abaixo estarem resolvidos.
+- Última candidata: `v0.1.3-rc.6`, publicada como pré-lançamento assinado em `RZKCore/rzkstore`.
+- CI da RC6 passou: `composer audit --locked`, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do ZIP DirectAdmin.
+- O operador confirmou instalação web bem-sucedida e atualização até a RC5. A instalação da RC6 na hospedagem ainda precisa ser confirmada.
+- O serviço Key Server legado permanece ativo. Nenhuma migração de licenças em produção foi feita.
 
-## Bloqueadores para RC
+## Validado
 
-- [ ] Instalação completa exercitada em hospedagem DirectAdmin com MySQL/MariaDB. O CI já cobre smoke test HTTP limpo; falta homologar escrita de `.env`, geração de `APP_KEY`, migrações e primeiro administrador no ambiente alvo.
-- [ ] Reinstalação bloqueada com lock persistente e concorrência. O CI agora cobre bloqueio GET/POST pelo lock e submissão inválida sem gravar arquivos; falta o ensaio concorrente real no DirectAdmin.
-- [ ] Recuperação de senha de administrador implementada com token, limite de tentativas, mensagem sem enumeração de e-mail e troca do remember token; testes automatizados locais passaram. Falta validar entrega e validade do link com SMTP real no DirectAdmin. Autorização limita o painel a `admin`; novas contas usam `customer` por padrão.
-- [ ] Contrato legado validado com fixtures reais anonimizadas do Dooplay, ZetaFlix e Companion. O download EDD agora usa URL temporária assinada sem repetir a chave e revalida a ativação; falta homologar em WordPress staging.
-- [ ] Política de normalização de hostname/URL, domínios de teste, subdomínios e licenças suspensas aprovada.
-- [ ] Atualizador do próprio script implementado com manifesto autenticado, backup real, lock, health check e rollback testado.
-- [x] O manifesto da release tem assinatura de publicação Ed25519, chave privada guardada como secret do GitHub e chave pública para verificação no servidor; ainda falta exercitar o fluxo ponta a ponta em Release de staging.
-- [ ] Aplicação de atualização tem garantia de atomicidade/recuperação demonstrada para o adaptador de hospedagem alvo; caso contrário fica desativada na RC.
-- [ ] Atualizador WordPress nativo para tema/plugin implementado; API atual nova ainda não fala EDD-like.
-- [ ] Upload de ZIP confere estrutura esperada de cada produto e limites reais da hospedagem. A validação agora rejeita ZIP vazio/corrompido, traversal, caminhos absolutos, links simbólicos, duplicatas, mais de 25 mil entradas e conteúdo descompactado acima de 512 MiB; falta validar fixtures reais de tema, plugin e script no DirectAdmin.
-- [ ] Teste de download confirma bytes, cabeçalhos e arquivo ZIP válido em resposta HTTP real.
-- [ ] CI com SQLite e MySQL, análise estática, testes de segurança essenciais e build de pacote.
-- [ ] Verificação de configuração DirectAdmin: PHP 8.3+, extensões, document root `public/`, upload/timeouts, permissões e storage privado.
-- [ ] Nenhuma vulnerabilidade crítica/alta aberta; backup restaurado em ensaio documentado.
-- [ ] Auditoria administrativa validada com política de retenção e acesso operacional. O painel agora registra mutações e seus resultados sem gravar senhas/chaves; revisar exportação e retenção de dados durante homologação.
+- [x] Instalação web em DirectAdmin concluída com sucesso, conforme confirmação do operador.
+- [x] Atualização do servidor RC4 → RC5 concluída, conforme confirmação do operador.
+- [x] Pacote de atualização inclui SHA-256, manifesto Ed25519 assinado, `vendor/` e Release GitHub de pré-lançamento.
+- [x] CI verifica dependências Composer, SQLite, instalador limpo e migrações MySQL.
+- [x] API EDD-like preserva licença, produto, ativação de domínio e entrega de ZIP assinado por URL temporária.
+- [x] A API escolhe a próxima release de tema após `current_version`; regressão CI cobre `1.4.9 → 1.4.10 → 1.4.11` sem pular versões.
+- [x] O tema ZetaFlix envia `current_version`; uma atualização WordPress anterior foi confirmada pelo operador.
+- [x] O operador informou que o ensaio de backup/restauração foi validado.
 
-## Gate para RC
+## Bloqueadores restantes para fechar a homologação
 
-Todos os bloqueadores acima precisam passar. Então criar tag imutável `v0.1.0-rc.1`, gerar pacote instalável incluindo `vendor/`, SHA-256 e notas, e instalar em staging isolado. A homologação deve registrar regressões, upgrades, rollback, API e WordPress. Qualquer correção exige nova tag RC.
+- [ ] Instalar RC6 na hospedagem e confirmar a versão instalada e o estado final do histórico, sem execuções antigas em `running`.
+- [ ] Em WordPress de staging, validar ZetaFlix `1.4.10 → 1.4.11`, confirmar que o ZIP baixado é o da versão selecionada e que a atualização termina sem erro.
+- [ ] Validar atualização do RZK Dooplay Companion via WordPress e seu comportamento quando a licença ou ativação do domínio é revogada.
+- [ ] Exercitar falha/rollback do atualizador na hospedagem DirectAdmin; o backup de arquivos e a restauração do banco devem ser observados separadamente.
+- [ ] Confirmar configuração de produção no DirectAdmin: PHP 8.3+, extensões, raiz pública `public/`, permissões de `storage/`, limites de upload/tempo e HTTPS.
+- [ ] Validar recuperação de senha com SMTP real; a auditoria Composer não valida entrega de e-mail.
+- [ ] Aprovar e documentar normalização de domínio, `www`, subdomínios, staging e limites de ativações.
+- [ ] Concluir a revisão de segurança da aplicação e confirmar ausência de achados críticos/altos. `composer audit` cobre apenas dependências Composer.
 
-## Gate para estável
+## Gate para Release estável
 
-Sem bloqueadores, regressões abertas ou migração de produção pendente; staging validado pelo operador; atualização a partir da RC e restauração de backup comprovadas. Publicar `v1.0.0` somente após aprovação de homologação.
+Não publicar a RC como estável enquanto algum bloqueador acima estiver pendente. A aprovação exige homologação WordPress/Companion, instalação RC6, fluxo de falha/recuperação observado na hospedagem e aceite explícito do operador. A loja pública com pedidos e pagamentos é uma fase separada: gateway, moeda, reembolso, regras fiscais e fluxo de compra ainda precisam de decisão e implementação antes de declarar completo o escopo de e-commerce.
+
+Qualquer correção depois da RC6 exige uma nova tag RC, pacote assinado e nova rodada de homologação. A Release estável deve incluir ZIP instalável, SHA-256, manifesto assinado, notas, requisitos e guia de atualização/rollback.

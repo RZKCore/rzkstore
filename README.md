@@ -8,9 +8,9 @@ Uma loja e plataforma de distribuição de produtos digitais (temas, plugins e o
 
 ## Estado
 
-Fase inicial: base Laravel, instalador web, painel autenticado, modelo multiproduto, cadastro de produtos, publicação de ZIP privado e API inicial de consulta/download licenciados. O bootstrap do instalador cria `.env` e `APP_KEY` na primeira requisição e usa sessão/cache em arquivo antes de conectar ao banco. O fluxo passou por smoke test local; a homologação na hospedagem ainda está pendente. Nenhuma migração ou troca do serviço atual foi feita.
+O projeto está em homologação com a candidata assinada `v0.1.3-rc.6`. A instalação web em DirectAdmin e a atualização até RC5 foram confirmadas pelo operador; a instalação RC6 e os gates WordPress/rollback listados em [docs/RC-CHECKLIST.md](docs/RC-CHECKLIST.md) ainda precisam ser concluídos. O Key Server legado permanece ativo e nenhuma migração de licenças em produção foi feita.
 
-Não está apto para Release Candidate. A lista dos bloqueadores obrigatórios está em [docs/RC-CHECKLIST.md](docs/RC-CHECKLIST.md); não publicar tag RC até passar todos os gates.
+Não declarar estável até fechar os bloqueadores da checklist. As releases `-rc` são pré-lançamentos para staging, não versões estáveis.
 
 ## Requisitos alvo
 
@@ -21,7 +21,7 @@ Não está apto para Release Candidate. A lista dos bloqueadores obrigatórios e
 
 ## GitHub Actions e pacotes
 
-O workflow `Test RZKStore` executa a suíte SQLite, o smoke test HTTP do instalador limpo e as migrações MySQL 8.4 a cada push/PR. Publicar uma tag `v*` constrói o ZIP autossuficiente com `vendor/`, checksum, manifesto, assinatura Ed25519 e GitHub Release. Executar manualmente o workflow cria o mesmo pacote assinado como artefato temporário de staging, sem criar tag ou Release. A chave privada Ed25519 permanente está guardada no secret `RZKSTORE_RELEASE_SIGNING_SECRET` do GitHub. A chave pública correspondente já vem no código e no `.env.example`; a instalação pode sobrescrevê-la com `RZKSTORE_RELEASE_SIGNING_PUBLIC_KEY`. Nunca copie a chave privada para a hospedagem. A Release oficial ainda não foi criada.
+O workflow `Test RZKStore` executa `composer audit --locked`, a suíte SQLite, o smoke test HTTP do instalador limpo e as migrações MySQL 8.4 a cada push/PR. Publicar uma tag `v*` constrói o ZIP autossuficiente com `vendor/`, checksum, manifesto, assinatura Ed25519 e GitHub Release; tags `-rc`, `-beta` e `-alpha` são publicadas como pré-lançamentos. Executar manualmente o workflow cria o mesmo pacote assinado como artefato temporário de staging, sem criar tag ou Release. A chave privada Ed25519 permanente está guardada no secret `RZKSTORE_RELEASE_SIGNING_SECRET` do GitHub. A chave pública correspondente já vem no código e no `.env.example`; a instalação pode sobrescrevê-la com `RZKSTORE_RELEASE_SIGNING_PUBLIC_KEY`. Nunca copie a chave privada para a hospedagem. Ainda não há Release estável.
 
 ## Princípios de arquitetura
 
