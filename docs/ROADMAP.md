@@ -1,13 +1,14 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão em homologação:** `0.1.3-rc.6`
+**Versão em homologação:** `0.1.3-rc.9`
 
 Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
 
 ## Situação e escopo atual
 
-- RC6 está instalada na hospedagem e o operador confirmou que o painel voltou a funcionar normalmente.
+- RC9 foi instalada na hospedagem pelo worker CLI a partir da fila; o operador confirmou `Atualização #11: success` e validou o resultado.
+- O cron do DirectAdmin executa `schedule:run` a cada minuto com PHP 8.3.36; o log mostrou execuções regulares concluídas.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
 - O Key Server legado continua ativo. A migração de licenças só começa depois de uma decisão e um plano de migração com reconciliação e reversão.
@@ -17,9 +18,9 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Prioridade:** bloqueia a versão estável.
 
-1. Confirmar no histórico que a atualização RC6 terminou em `success`, sem execução presa em `running`.
-2. Fazer um ensaio de falha e recuperação do atualizador em staging, com backup de arquivos e banco restaurável. Registrar o resultado separadamente para cada backup.
-3. Fechar a revisão de configuração DirectAdmin: PHP/extensões, raiz `public/`, permissões privadas, HTTPS e limites de execução/upload.
+1. Registrar no histórico a atualização RC8 → RC9 concluída em `success`; validar cron e execução do worker CLI.
+2. Fazer um ensaio controlado de falha e recuperação do atualizador em staging, com backup de arquivos e banco restaurável. Registrar o resultado separadamente para cada backup.
+3. Fechar a revisão de configuração DirectAdmin: PHP/extensões, raiz `public/`, permissões privadas, HTTPS e limites de execução/upload. PHP CLI 8.3.36 e cron já foram confirmados.
 4. Validar recuperação de senha com SMTP real e definir a política de domínio/licença (www, subdomínio, staging e troca de domínio).
 5. Revisar segurança da aplicação além do Composer: autorização, validação, sessão/CSRF, armazenamento de pacotes, downloads, logs e segredos.
 6. Fixar a matriz de suporte da primeira versão: servidor RZKStore e ZetaFlix validados; Companion permanece explicitamente fora do suporte até homologação própria.
@@ -29,7 +30,9 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Correção iniciada após RC6:** o comando de rollback agora valida o backup antes de colocar o site em manutenção, mantém o site fora do ar se a restauração ou limpeza de cache falhar, e só marca a execução como revertida quando conclui o fluxo. Esta correção ainda precisa entrar em uma nova RC e ser homologada em staging.
 
-**Correção para timeout HTTP (implementada no código; aguarda CI e homologação):** o botão do painel apenas enfileira a atualização; o agendador CLI executa download, verificação e instalação fora da requisição web. O DirectAdmin precisa chamar `php artisan schedule:run` a cada minuto. O painel não baixa o ZIP completo ao abrir a tela.
+**Correção para timeout HTTP (homologada em RC9):** o painel enfileira a atualização e o agendador CLI executa download, verificação e instalação fora da requisição web. O operador confirmou RC8 → RC9 como `success`; o cron do DirectAdmin executa a cada minuto.
+
+**Melhoria implementada, aguardando homologação em staging:** recuperar registros antigos em `running` somente quando a trava exclusiva confirma que nenhum worker está ativo. A rotina libera registros cujo destino já foi superado pelo marcador instalado; mantém o bloqueio se o destino mais novo puder indicar arquivos parciais que exigem rollback manual. O CI passou com testes de recuperação e proteção contra worker ativo. A mudança está na [PR #2](https://github.com/RZKCore/rzkstore/pull/2); ainda precisa entrar em uma RC e ser verificada no DirectAdmin.
 
 ## Fase 1 — Operação segura e previsível
 
@@ -101,7 +104,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 | Ordem | Entrega | Bloqueia a versão estável? |
 | --- | --- | --- |
-| 1 | Concluir checklist RC6 e recuperação/rollback em staging | Sim |
+| 1 | Concluir checklist RC9 e recuperação/rollback em staging | Sim |
 | 2 | Publicar versão estável do núcleo de licenças/atualizações | Sim |
 | 3 | Melhorar pré-verificação, estados e recuperação do atualizador | Recomendado antes de escalar |
 | 4 | Evoluir catálogo multiproduto e gestão de releases | Não |
