@@ -19,79 +19,13 @@ final class ReleaseInstaller
     public function install(string $zipPath, array $manifest, Closure $afterFilesApplied, string $updateRunId, ?Closure $onStage = null): array
     {
         if (! preg_match('/^[1-9][0-9]{0,18}$/', $updateRunId)) throw new RuntimeException('Identificador da atualização inválido.');
-        $base = realpath($this->applicationRoot);
-        $private = $this->privateStorage;
-        if (! $base || ! is_dir($private) || ! is_writable($private)) {
-            throw new RuntimeException('A pasta privada de atualização não está disponível.');
-        }
-
-        $archive = new ZipArchive();
-        if ($archive->open($zipPath) !== true || $archive->numFiles < 1 || $archive->numFiles > self::MAX_FILES) {
-            throw new RuntimeException('O pacote de atualização não é um ZIP válido ou contém arquivos demais.');
-        }
+        $inspection = $this->inspectPackage($zipPath, $manifest);
+        $base = $inspection['base'];
+        $private = $inspection['private'];
+        $archive = $inspection['archive'];
+        $names = $inspection['names'];
+        $files = $inspection['files'];
         $archiveOpen = true;
-
-        $names = [];
-        $uncompressedBytes = 0;
-        for ($index = 0; $index < $archive->numFiles; $index++) {
-            $stat = $archive->statIndex($index);
-            $name = is_array($stat) ? ($stat['name'] ?? '') : '';
-            if (! is_string($name) || $name === '' || str_contains($name, '\\') || str_starts_with($name, '/')
-                || preg_match('/^[A-Za-z]:/', $name) || preg_match('#(^|/)\.\.(/|$)#', $name)) {
-                $archive->close();
-                throw new RuntimeException('O pacote contém um caminho não permitido.');
-            }
-            $entryBytes = (int) ($stat['size'] ?? 0);
-            if ($entryBytes < 0 || $entryBytes > 536870912 - $uncompressedBytes) {
-                $archive->close();
-                throw new RuntimeException('O pacote descompactado excede o limite seguro de 512 MiB.');
-            }
-            $uncompressedBytes += $entryBytes;
-            $names[] = $name;
-        }
-
-        $privateFreeBytes = disk_free_space($private);
-        $applicationFreeBytes = disk_free_space($base);
-        $freeBytes = $privateFreeBytes === false || $applicationFreeBytes === false
-            ? false
-            : min($privateFreeBytes, $applicationFreeBytes);
-        $requiredBytes = ($uncompressedBytes * 2) + (int) filesize($zipPath) + 16777216;
-        if ($freeBytes === false || $freeBytes < $requiredBytes) {
-            $archive->close();
-            throw new RuntimeException('Espaço livre insuficiente para preparar os arquivos e o backup da atualização.');
-        }
-
-        $manifestNames = $manifest['files'] ?? null;
-        $sortedNames = $names;
-        $sortedManifestNames = is_array($manifestNames) ? $manifestNames : [];
-        sort($sortedNames, SORT_STRING);
-        sort($sortedManifestNames, SORT_STRING);
-        if (! is_array($manifestNames) || $sortedNames !== $sortedManifestNames) {
-            $archive->close();
-            throw new RuntimeException('A lista de arquivos do pacote não corresponde ao manifesto assinado.');
-        }
-
-        $files = [];
-        foreach ($names as $index => $name) {
-            if (str_ends_with($name, '/')) continue;
-            $normalized = str_replace('\\', '/', $name);
-            if ($normalized === '.env' || str_starts_with($normalized, '.env/')
-                || (str_starts_with($normalized, '.env.') && $normalized !== '.env.example')
-                || str_starts_with($normalized, 'storage/') || $normalized === 'storage'
-                || str_starts_with($normalized, 'bootstrap/cache/') || $normalized === 'bootstrap/cache'
-                || $normalized === 'database/database.sqlite'
-                || $normalized === 'public/storage' || str_starts_with($normalized, 'public/storage/')
-                || str_starts_with($normalized, 'public/uploads/') || str_starts_with($normalized, 'public/user-content/')) {
-                continue;
-            }
-            $files[] = ['index' => $index, 'path' => $normalized];
-        }
-        foreach (['artisan', 'bootstrap/app.php', 'public/index.php', 'vendor/autoload.php'] as $required) {
-            if (! in_array($required, array_column($files, 'path'), true)) {
-                $archive->close();
-                throw new RuntimeException('O pacote não contém os arquivos essenciais do RZKStore.');
-            }
-        }
 
         $runId = 'run-' . $updateRunId;
         $stage = $private . DIRECTORY_SEPARATOR . 'update-staging' . DIRECTORY_SEPARATOR . $runId;
@@ -175,6 +109,110 @@ final class ReleaseInstaller
             throw new RuntimeException($exception->getMessage() . $detail, 0, $exception);
         } finally {
             $this->removeTree($stage);
+        }
+    }
+
+    public function validatePackage(string $zipPath, array $manifest): array
+    {
+        $inspection = $this->inspectPackage($zipPath, $manifest);
+        $inspection['archive']->close();
+        unset($inspection['archive'], $inspection['base'], $inspection['private'], $inspection['names'], $inspection['files']);
+
+        return $inspection;
+    }
+
+    private function inspectPackage(string $zipPath, array $manifest): array
+    {
+        $base = realpath($this->applicationRoot);
+        $private = $this->privateStorage;
+        if (! $base || ! is_dir($private) || ! is_writable($private)) {
+            throw new RuntimeException('A pasta privada de atualização não está disponível.');
+        }
+
+        $archive = new ZipArchive();
+        if ($archive->open($zipPath) !== true || $archive->numFiles < 1 || $archive->numFiles > self::MAX_FILES) {
+            throw new RuntimeException('O pacote de atualização não é um ZIP válido ou contém arquivos demais.');
+        }
+
+        try {
+            $names = [];
+            $uncompressedBytes = 0;
+            for ($index = 0; $index < $archive->numFiles; $index++) {
+                $stat = $archive->statIndex($index);
+                $name = is_array($stat) ? ($stat['name'] ?? '') : '';
+                if (! is_string($name) || $name === '' || str_contains($name, '\\') || str_starts_with($name, '/')
+                    || preg_match('/^[A-Za-z]:/', $name) || preg_match('#(^|/)\.\.(/|$)#', $name)) {
+                    throw new RuntimeException('O pacote contém um caminho não permitido.');
+                }
+                $entryBytes = (int) ($stat['size'] ?? 0);
+                if ($entryBytes < 0 || $entryBytes > 536870912 - $uncompressedBytes) {
+                    throw new RuntimeException('O pacote descompactado excede o limite seguro de 512 MiB.');
+                }
+                $uncompressedBytes += $entryBytes;
+                $names[] = $name;
+            }
+
+            $privateFreeBytes = disk_free_space($private);
+            $applicationFreeBytes = disk_free_space($base);
+            $freeBytes = $privateFreeBytes === false || $applicationFreeBytes === false
+                ? false
+                : min($privateFreeBytes, $applicationFreeBytes);
+            $zipSize = filesize($zipPath);
+            $requiredBytes = ($uncompressedBytes * 2) + (int) $zipSize + 16777216;
+            if ($freeBytes === false || $freeBytes < $requiredBytes) {
+                throw new RuntimeException('Espaço livre insuficiente para preparar os arquivos e o backup da atualização.');
+            }
+
+            $manifestNames = $manifest['files'] ?? null;
+            $sortedNames = $names;
+            $sortedManifestNames = is_array($manifestNames) ? $manifestNames : [];
+            sort($sortedNames, SORT_STRING);
+            sort($sortedManifestNames, SORT_STRING);
+            if (! is_array($manifestNames) || $sortedNames !== $sortedManifestNames) {
+                throw new RuntimeException('A lista de arquivos do pacote não corresponde ao manifesto assinado.');
+            }
+
+            $files = [];
+            foreach ($names as $index => $name) {
+                if (str_ends_with($name, '/')) continue;
+                $normalized = $name;
+                if ($normalized === '.env' || str_starts_with($normalized, '.env/')
+                    || (str_starts_with($normalized, '.env.') && $normalized !== '.env.example')
+                    || str_starts_with($normalized, 'storage/') || $normalized === 'storage'
+                    || str_starts_with($normalized, 'bootstrap/cache/') || $normalized === 'bootstrap/cache'
+                    || $normalized === 'database/database.sqlite'
+                    || $normalized === 'public/storage' || str_starts_with($normalized, 'public/storage/')
+                    || str_starts_with($normalized, 'public/uploads/') || str_starts_with($normalized, 'public/user-content/')) {
+                    continue;
+                }
+                $destination = $this->safeDestination($base, $normalized);
+                if (file_exists($destination) && (! is_file($destination) || is_link($destination))) {
+                    throw new RuntimeException('O destino de um arquivo da aplicação não é seguro.');
+                }
+                $files[] = ['index' => $index, 'path' => $normalized];
+            }
+
+            foreach (['artisan', 'bootstrap/app.php', 'public/index.php', 'vendor/autoload.php'] as $required) {
+                if (! in_array($required, array_column($files, 'path'), true)) {
+                    throw new RuntimeException('O pacote não contém os arquivos essenciais do RZKStore.');
+                }
+            }
+
+            return [
+                'base' => $base,
+                'private' => $private,
+                'archive' => $archive,
+                'names' => $names,
+                'files' => $files,
+                'file_count' => count($files),
+                'package_bytes' => $zipSize,
+                'uncompressed_bytes' => $uncompressedBytes,
+                'free_bytes' => (int) $freeBytes,
+                'required_bytes' => $requiredBytes,
+            ];
+        } catch (\Throwable $exception) {
+            $archive->close();
+            throw $exception;
         }
     }
 

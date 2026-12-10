@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('rzkstore:update:process')->everyMinute()->withoutOverlapping();
+Schedule::command('rzkstore:update:simulate:process')->everyMinute()->withoutOverlapping();

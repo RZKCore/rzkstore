@@ -1,5 +1,9 @@
 # Changelog
 
+## Em desenvolvimento
+
+- Adicionar simulação em segundo plano que verifica o pacote da Release sem substituir arquivos, executar migrações ou ativar modo de manutenção.
+
 ## 0.1.3-rc.14 — 2026-12-10
 
 - Registrar as etapas da atualização no histórico e mostrar o diagnóstico quando uma atualização ou reversão falhar.

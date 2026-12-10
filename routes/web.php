@@ -33,6 +33,7 @@ Route::middleware(['auth', 'admin', 'admin.audit'])->prefix('admin')->name('admi
     Route::post('/licenses/{license}/status', [AdminController::class, 'setLicenseStatus'])->name('licenses.status');
     Route::get('/updates', [AdminController::class, 'updates'])->name('updates');
     Route::post('/updates/install', [AdminController::class, 'installUpdate'])->middleware('throttle:2,10')->name('updates.install');
+    Route::post('/updates/simulate', [AdminController::class, 'simulateUpdate'])->middleware('throttle:2,10')->name('updates.simulate');
     Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
 });
 Route::match(['get', 'post'], '/', function (Request $request) {

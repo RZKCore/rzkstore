@@ -69,24 +69,32 @@
         <p>SHA-256 <code>{{ $preview['sha256'] }}</code></p>
         <p>Assinatura: <strong>{{ $preview['verified'] ? 'Verificada' : 'Rejeitada' }}</strong></p>
         @if($preview['notes'])<div class="card">{{ $preview['notes'] }}</div>@endif
-        @if(! $updateAvailable)
-            <p class="muted">O servidor já está nesta versão ou em uma mais recente.</p>
-        @elseif($preflightFailures)
-            <div class="alert-error" role="alert">Resolva os bloqueios da pré-verificação antes de enfileirar a atualização.</div>
-        @elseif($updaterEnabled)
-            <form method="post" action="{{ route('admin.updates.install') }}" style="margin-top:20px">
-                @csrf
-                <label class="field" style="display:flex;flex-direction:row;align-items:flex-start;margin-bottom:14px">
-                    <input type="checkbox" name="backup_confirmed" value="1" required style="width:auto;min-height:auto;margin-top:4px">
-                    <span>Confirmei que existe um backup recente dos arquivos e do banco e que a restauração foi validada.</span>
-                </label>
-                <button class="button button-primary" type="submit">Colocar atualização na fila</button>
-            </form>
-            <p class="muted">A instalação roda em segundo plano pelo agendador do Laravel, fora do limite de tempo do navegador. O site só entra em manutenção durante a troca dos arquivos. Configure no DirectAdmin uma tarefa cron a cada minuto para executar <code>cd {{ base_path() }} &amp;&amp; php artisan schedule:run</code>. Acompanhe o resultado no histórico abaixo.</p>
+        @if($updateAvailable)
+            @if($preflightFailures)
+                <div class="alert-error" role="alert">Resolva os bloqueios da pré-verificação antes de enfileirar a atualização.</div>
+            @elseif($updaterEnabled)
+                <form method="post" action="{{ route('admin.updates.install') }}" style="margin-top:20px">
+                    @csrf
+                    <label class="field" style="display:flex;flex-direction:row;align-items:flex-start;margin-bottom:14px">
+                        <input type="checkbox" name="backup_confirmed" value="1" required style="width:auto;min-height:auto;margin-top:4px">
+                        <span>Confirmei que existe um backup recente dos arquivos e do banco e que a restauração foi validada.</span>
+                    </label>
+                    <button class="button button-primary" type="submit">Colocar atualização na fila</button>
+                </form>
+                <p class="muted">A instalação roda em segundo plano pelo agendador do Laravel, fora do limite de tempo do navegador. O site só entra em manutenção durante a troca dos arquivos. Configure no DirectAdmin uma tarefa cron a cada minuto para executar <code>cd {{ base_path() }} &amp;&amp; php artisan schedule:run</code>. Acompanhe o resultado no histórico abaixo.</p>
+            @else
+                <p><button class="button button-secondary" disabled>Instalação desativada pela configuração da hospedagem</button></p>
+                <p class="muted">Ative <code>RZKSTORE_UPDATER_ENABLED=true</code> no <code>.env</code> depois de confirmar os backups e limpar o cache de configuração.</p>
+            @endif
         @else
-            <p><button class="button button-secondary" disabled>Instalação desativada pela configuração da hospedagem</button></p>
-            <p class="muted">Ative <code>RZKSTORE_UPDATER_ENABLED=true</code> no <code>.env</code> depois de confirmar os backups e limpar o cache de configuração.</p>
+            <p class="muted">O servidor já está nesta versão ou em uma mais recente.</p>
         @endif
+
+        <form method="post" action="{{ route('admin.updates.simulate') }}" style="margin-top:18px">
+            @csrf
+            <button class="button button-secondary" type="submit">Simular validação completa sem instalar</button>
+        </form>
+        <p class="muted">A simulação baixa o ZIP, confirma assinatura, checksum, estrutura e espaço em disco em segundo plano; não substitui arquivos, não executa migrações e não ativa manutenção.</p>
     @else
         <p class="muted">Nenhum pacote validado disponível.</p>
     @endif
@@ -106,7 +114,7 @@
                 @forelse($updates as $update)
                     <tr>
                         <td>#{{ $update->id }}</td>
-                        <td>{{ $update->product?->name ?? 'Script RZKStore' }}</td>
+                        <td>{{ $update->target_type === 'simulation' ? 'Simulação de atualização' : ($update->product?->name ?? 'Script RZKStore') }}</td>
                         <td>{{ $update->from_version ?? '—' }}</td>
                         <td>{{ $update->to_version ?? 'Aguardando release' }}</td>
                         <td><span class="pill">{{ $update->status }}</span></td>
