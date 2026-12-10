@@ -32,7 +32,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Correção para timeout HTTP (homologada em RC9):** o painel enfileira a atualização e o agendador CLI executa download, verificação e instalação fora da requisição web. O operador confirmou RC8 → RC9 como `success`; o cron do DirectAdmin executa a cada minuto.
 
-**Próxima melhoria em andamento:** recuperar registros antigos em `running` somente quando a trava exclusiva confirma que nenhum worker está ativo. A rotina libera registros cujo destino já foi superado pelo marcador instalado; mantém bloqueio se o destino mais novo puder indicar arquivos parciais que exigem rollback manual.
+**Melhoria implementada, aguardando homologação em staging:** recuperar registros antigos em `running` somente quando a trava exclusiva confirma que nenhum worker está ativo. A rotina libera registros cujo destino já foi superado pelo marcador instalado; mantém o bloqueio se o destino mais novo puder indicar arquivos parciais que exigem rollback manual. O CI passou com testes de recuperação e proteção contra worker ativo. A mudança está na [PR #2](https://github.com/RZKCore/rzkstore/pull/2); ainda precisa entrar em uma RC e ser verificada no DirectAdmin.
 
 ## Fase 1 — Operação segura e previsível
 

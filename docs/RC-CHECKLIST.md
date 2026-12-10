@@ -16,6 +16,7 @@
 - [ ] A melhoria de rollback com pré-validação do backup e manutenção segura está no pacote do servidor, mas o ensaio de reversão ainda precisa ser homologado em staging.
 - [x] Pacote de atualização inclui SHA-256, manifesto Ed25519 assinado, `vendor/` e Release GitHub de pré-lançamento.
 - [x] CI verifica dependências Composer, SQLite, instalador limpo e migrações MySQL.
+- [x] CI cobre reconciliação de atualização interrompida quando a trava está livre e garante que um worker ativo não seja alterado. A mudança está na [PR #2](https://github.com/RZKCore/rzkstore/pull/2), ainda sem pacote RC para homologação.
 - [x] API EDD-like preserva licença, produto, ativação de domínio e entrega de ZIP assinado por URL temporária.
 - [x] A API escolhe a próxima release de tema após `current_version`; regressão CI cobre `1.4.9 → 1.4.10 → 1.4.11` sem pular versões.
 - [x] O tema ZetaFlix envia `current_version`; uma atualização WordPress anterior foi confirmada pelo operador.
@@ -27,6 +28,7 @@
 - [x] O operador confirmou a atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` sem erro. Confirmar no registro de homologação qual ambiente foi usado e que o pacote corresponde à versão selecionada.
 - [ ] RZK Dooplay Companion não está disponível nesta instalação e fica fora da homologação atual. Não declarar compatibilidade com Companion até validar atualização WordPress e revogação de licença em um ambiente que o tenha instalado.
 - [ ] Homologar rollback em staging: pré-validação, modo de manutenção, restauração dos arquivos, limpeza de cache, histórico final e restauração do banco quando migrações tiverem iniciado.
+- [ ] Homologar em staging a recuperação automática de registros `running`: confirmar que uma execução concluída é reconciliada e que uma execução ativa ou com possível aplicação parcial continua protegida.
 - [ ] Confirmar configuração completa no DirectAdmin: extensões PHP, raiz pública `public/`, permissões de `storage/`, limites de upload/tempo e HTTPS. PHP CLI 8.3.36 e cron estão confirmados.
 - [ ] Validar recuperação de senha com SMTP real; a auditoria Composer não valida entrega de e-mail.
 - [ ] Aprovar e documentar normalização de domínio, `www`, subdomínios, staging e limites de ativações.
