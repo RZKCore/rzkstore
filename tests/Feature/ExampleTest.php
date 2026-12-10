@@ -109,6 +109,51 @@ class ExampleTest extends TestCase
         $this->get('/?' . http_build_query(['edd_action'=>'get_version','license'=>$plainKey,'url'=>'https://other.example.com']))->assertForbidden();
     }
 
+    public function test_legacy_theme_updates_return_each_next_release_in_order(): void
+    {
+        Storage::fake('local');
+        $product = Product::create(['slug' => 'zetaflix', 'license_product_slug' => 'zetaflix', 'type' => 'theme', 'name' => 'ZetaFlix', 'status' => 'active']);
+        $plainKey = 'RZK-ZETA-SEQUENCE';
+        $license = License::create(['product_id' => $product->id, 'key_hash' => hash('sha256', $plainKey), 'key_prefix' => 'RZK-ZETA', 'status' => 'active', 'activation_limit' => 1]);
+        LicenseActivation::create(['license_id' => $license->id, 'site_hash' => hash('sha256', 'zetaflix.example.com'), 'site_host' => 'zetaflix.example.com', 'environment' => 'production', 'activated_at' => now()]);
+
+        foreach (['1.4.9', '1.4.10', '1.4.11'] as $version) {
+            $bytes = 'zetaflix-package-' . $version;
+            $path = 'product-packages/zetaflix/' . $version . '.zip';
+            Storage::disk('local')->put($path, $bytes);
+            ProductRelease::create([
+                'product_id' => $product->id,
+                'version' => $version,
+                'channel' => 'stable',
+                'package_disk' => 'local',
+                'package_path' => $path,
+                'sha256' => hash('sha256', $bytes),
+                'package_size' => strlen($bytes),
+                'published_at' => now(),
+            ]);
+        }
+
+        $nextVersion = function (string $currentVersion) use ($plainKey): string {
+            return $this->postJson('/', [
+                'edd_action' => 'get_version',
+                'license' => $plainKey,
+                'product' => 'zetaflix',
+                'current_version' => $currentVersion,
+                'url' => 'https://zetaflix.example.com',
+            ])->assertOk()->json('new_version');
+        };
+
+        $this->assertSame('1.4.10', $nextVersion('1.4.9'));
+        $this->assertSame('1.4.11', $nextVersion('1.4.10'));
+        $this->postJson('/', [
+            'edd_action' => 'get_version',
+            'license' => $plainKey,
+            'product' => 'zetaflix',
+            'current_version' => '1.4.11',
+            'url' => 'https://zetaflix.example.com',
+        ])->assertNotFound()->assertJsonPath('error', 'release_not_found');
+    }
+
     public function test_companion_legacy_actions_return_metadata_and_verified_zip(): void
     {
         $product = Product::create(['slug'=>'dooplay','license_product_slug'=>'dooplay','type'=>'theme','name'=>'Dooplay','status'=>'active']);
