@@ -68,11 +68,28 @@ class ReleaseInstallerTest extends TestCase
         self::assertSame('1.0.1', trim((string) file_get_contents($this->private . '/rzkstore-version')));
         self::assertSame('run-17', $result['backup_id']);
 
+        $installer->assertRollbackAvailable('17');
         $rollback = $installer->rollback('17');
         self::assertSame('old code', file_get_contents($this->root . '/app/example.php'));
         self::assertFileDoesNotExist($this->root . '/app/new.php');
         self::assertFileDoesNotExist($this->private . '/rzkstore-version');
         self::assertSame(6, $rollback['restored_files']);
+    }
+
+    public function test_rollback_preflight_rejects_an_incomplete_backup_before_changing_files(): void
+    {
+        $installer = new ReleaseInstaller($this->root, $this->private);
+        $installer->install($this->zipPath, $this->manifest, static function (): void {}, '19');
+        unlink($this->private . '/update-backups/run-19/app/example.php');
+
+        try {
+            $installer->assertRollbackAvailable('19');
+            self::fail('Expected incomplete backup to be rejected.');
+        } catch (RuntimeException $exception) {
+            self::assertStringContainsString('incompleto', $exception->getMessage());
+        }
+
+        self::assertSame('new code', file_get_contents($this->root . '/app/example.php'));
     }
 
     public function test_failed_post_install_step_restores_application_files(): void

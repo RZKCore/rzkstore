@@ -178,18 +178,11 @@ final class ReleaseInstaller
 
     public function rollback(string $updateRunId): array
     {
-        if (! preg_match('/^[1-9][0-9]{0,18}$/', $updateRunId)) throw new RuntimeException('Identificador da atualização inválido.');
-        $backup = $this->privateStorage . DIRECTORY_SEPARATOR . 'update-backups' . DIRECTORY_SEPARATOR . 'run-' . $updateRunId;
-        $journalPath = $backup . DIRECTORY_SEPARATOR . 'journal.json';
-        $versionPath = $backup . DIRECTORY_SEPARATOR . 'version.json';
-        if (! is_file($journalPath) || ! is_file($versionPath)) throw new RuntimeException('Backup interno não encontrado ou incompleto.');
-        $journal = json_decode((string) file_get_contents($journalPath), true);
-        $version = json_decode((string) file_get_contents($versionPath), true);
-        if (! is_array($journal) || ! is_array($version) || ! is_bool($version['existed'] ?? null)) {
-            throw new RuntimeException('O registro do backup interno está inválido.');
-        }
-        $base = realpath($this->applicationRoot);
-        if (! $base) throw new RuntimeException('A raiz da aplicação não está disponível.');
+        $state = $this->rollbackState($updateRunId);
+        $base = $state['base'];
+        $backup = $state['backup'];
+        $journal = $state['journal'];
+        $version = $state['version'];
         $errors = $this->restore($base, $backup, $journal);
         $marker = $this->privateStorage . DIRECTORY_SEPARATOR . 'rzkstore-version';
         if ($version['existed']) {
@@ -199,6 +192,56 @@ final class ReleaseInstaller
         }
         if ($errors !== []) throw new RuntimeException('A reversão encontrou arquivos que não puderam ser restaurados: ' . implode(', ', array_unique($errors)) . '.');
         return ['restored_files' => count($journal), 'backup_id' => 'run-' . $updateRunId];
+    }
+
+    public function assertRollbackAvailable(string $updateRunId): void
+    {
+        $this->rollbackState($updateRunId);
+    }
+
+    private function rollbackState(string $updateRunId): array
+    {
+        if (! preg_match('/^[1-9][0-9]{0,18}$/', $updateRunId)) throw new RuntimeException('Identificador da atualização inválido.');
+        $backup = $this->privateStorage . DIRECTORY_SEPARATOR . 'update-backups' . DIRECTORY_SEPARATOR . 'run-' . $updateRunId;
+        $journalPath = $backup . DIRECTORY_SEPARATOR . 'journal.json';
+        $versionPath = $backup . DIRECTORY_SEPARATOR . 'version.json';
+        if (! is_file($journalPath) || ! is_file($versionPath)) throw new RuntimeException('Backup interno não encontrado ou incompleto.');
+        $journal = json_decode((string) file_get_contents($journalPath), true);
+        $version = json_decode((string) file_get_contents($versionPath), true);
+        if (! is_array($journal) || ! array_is_list($journal) || $journal === []
+            || ! is_array($version) || ! is_bool($version['existed'] ?? null)
+            || ($version['existed'] && ! is_string($version['value'] ?? null))) {
+            throw new RuntimeException('O registro do backup interno está inválido.');
+        }
+        $base = realpath($this->applicationRoot);
+        if (! $base) throw new RuntimeException('A raiz da aplicação não está disponível.');
+
+        $seen = [];
+        foreach ($journal as $entry) {
+            $relative = is_array($entry) ? ($entry['path'] ?? null) : null;
+            if (! is_array($entry) || ! is_string($relative) || $relative === '' || str_contains($relative, '\\')
+                || str_contains($relative, "\0")
+                || str_starts_with($relative, '/') || preg_match('/^[A-Za-z]:/', $relative)
+                || preg_match('#(^|/)\.\.(/|$)#', $relative) || ! is_bool($entry['existed'] ?? null)
+                || isset($seen[$relative])) {
+                throw new RuntimeException('O registro do backup interno está inválido.');
+            }
+            foreach (explode('/', $relative) as $segment) {
+                if ($segment === '' || $segment === '.') {
+                    throw new RuntimeException('O registro do backup interno está inválido.');
+                }
+            }
+            $seen[$relative] = true;
+            $this->safeDestination($base, $relative);
+            if ($entry['existed']) {
+                $backupPath = $backup . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+                if (! is_file($backupPath) || is_link($backupPath)) {
+                    throw new RuntimeException('O backup interno está incompleto ou contém um caminho inválido.');
+                }
+            }
+        }
+
+        return ['base' => $base, 'backup' => $backup, 'journal' => $journal, 'version' => $version];
     }
 
     private function safeDestination(string $base, string $relative): string

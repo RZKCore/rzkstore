@@ -12,6 +12,7 @@
 - [x] Instalação web em DirectAdmin concluída com sucesso, conforme confirmação do operador.
 - [x] Atualização do servidor RC4 → RC5 concluída, conforme confirmação do operador.
 - [x] Atualização do servidor para RC6 concluída; o operador confirmou que o painel voltou a funcionar normalmente.
+- [ ] Uma melhoria posterior à RC6 protege o rollback com pré-validação do backup e modo de manutenção; publicar em uma nova RC e homologar antes de considerar esse fluxo pronto.
 - [x] Pacote de atualização inclui SHA-256, manifesto Ed25519 assinado, `vendor/` e Release GitHub de pré-lançamento.
 - [x] CI verifica dependências Composer, SQLite, instalador limpo e migrações MySQL.
 - [x] API EDD-like preserva licença, produto, ativação de domínio e entrega de ZIP assinado por URL temporária.
@@ -24,7 +25,7 @@
 - [ ] Confirmar no painel da hospedagem que o histórico da atualização RC6 terminou sem execuções antigas em `running`.
 - [x] O operador confirmou a atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` sem erro. Confirmar no registro de homologação qual ambiente foi usado e que o pacote corresponde à versão selecionada.
 - [ ] RZK Dooplay Companion não está disponível nesta instalação e fica fora da homologação atual. Não declarar compatibilidade com Companion até validar atualização WordPress e revogação de licença em um ambiente que o tenha instalado.
-- [ ] Exercitar falha/rollback do atualizador na hospedagem DirectAdmin; o backup de arquivos e a restauração do banco devem ser observados separadamente.
+- [ ] Em uma nova RC, homologar rollback em staging: pré-validação, modo de manutenção, restauração dos arquivos, limpeza de cache, histórico final e restauração do banco quando migrações tiverem iniciado.
 - [ ] Confirmar configuração de produção no DirectAdmin: PHP 8.3+, extensões, raiz pública `public/`, permissões de `storage/`, limites de upload/tempo e HTTPS.
 - [ ] Validar recuperação de senha com SMTP real; a auditoria Composer não valida entrega de e-mail.
 - [ ] Aprovar e documentar normalização de domínio, `www`, subdomínios, staging e limites de ativações.

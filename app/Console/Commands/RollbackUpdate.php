@@ -6,6 +6,7 @@ use App\Models\UpdateRun;
 use App\Support\ReleaseInstaller;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use RuntimeException;
 use Throwable;
 
 class RollbackUpdate extends Command
@@ -24,16 +25,32 @@ class RollbackUpdate extends Command
             return self::FAILURE;
         }
 
+        $maintenanceEnabled = false;
         try {
+            $installer->assertRollbackAvailable((string) $run->id);
+            if (Artisan::call('down', ['--retry' => 60]) !== 0) {
+                throw new RuntimeException('Não foi possível ativar o modo de manutenção antes da reversão.');
+            }
+            $maintenanceEnabled = true;
+
             $result = $installer->rollback((string) $run->id);
-            Artisan::call('optimize:clear');
-            Artisan::call('up');
+            if (Artisan::call('optimize:clear') !== 0) {
+                throw new RuntimeException('Os arquivos foram restaurados, mas não foi possível limpar os caches. O site continuará em manutenção.');
+            }
             $run->update(['status' => 'rolled_back', 'finished_at' => now()]);
+            if (Artisan::call('up') !== 0) {
+                throw new RuntimeException('Os arquivos foram restaurados, mas não foi possível sair do modo de manutenção.');
+            }
+            $maintenanceEnabled = false;
+
             $this->info("Arquivos restaurados: {$result['restored_files']}. Backup: {$result['backup_id']}.");
             $this->warn('Se as migrações de banco foram iniciadas, restaure também o backup do banco pelo DirectAdmin.');
             return self::SUCCESS;
         } catch (Throwable $exception) {
             $this->error($exception->getMessage());
+            if ($maintenanceEnabled) {
+                $this->error('O site foi mantido em modo de manutenção para evitar atender solicitações com arquivos parcialmente restaurados. Corrija a causa e confirme os arquivos e o banco antes de executar php artisan up.');
+            }
             return self::FAILURE;
         }
     }

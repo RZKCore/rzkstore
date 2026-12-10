@@ -27,6 +27,8 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 **Aceite:** todos os gates aplicáveis da [checklist RC](RC-CHECKLIST.md) registrados como concluídos; nenhuma falha crítica/alta aberta; atualização e restauração comprovadas em staging; versão e pacote estáveis reproduzíveis pelo GitHub Actions.
 
+**Correção iniciada após RC6:** o comando de rollback agora valida o backup antes de colocar o site em manutenção, mantém o site fora do ar se a restauração ou limpeza de cache falhar, e só marca a execução como revertida quando conclui o fluxo. Esta correção ainda precisa entrar em uma nova RC e ser homologada em staging.
+
 ## Fase 1 — Operação segura e previsível
 
 **Prioridade:** primeira linha de melhorias após o lançamento estável.
