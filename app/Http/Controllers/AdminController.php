@@ -249,7 +249,7 @@ class AdminController
         $data = $request->validate([
             'customer_name' => ['nullable', 'string', 'max:190'],
             'customer_email' => ['nullable', 'email', 'max:190'],
-            'activation_limit' => ['required', 'integer', 'between:1,1000'],
+            'activation_limit' => ['required', 'integer', 'between:0,1000'],
             'expires_at' => ['nullable', 'date'],
             'reason' => ['required', 'string', 'min:8', 'max:500'],
         ]);
@@ -257,7 +257,7 @@ class AdminController
         $updated = DB::transaction(function () use ($license, $data, &$activeCount): bool {
             $locked = License::whereKey($license->id)->lockForUpdate()->firstOrFail();
             $activeCount = $locked->activations()->count();
-            if ((int) $data['activation_limit'] < $activeCount) return false;
+            if ((int) $data['activation_limit'] !== 0 && (int) $data['activation_limit'] < $activeCount) return false;
             $locked->update(collect($data)->except('reason')->all());
 
             return true;
@@ -275,7 +275,7 @@ class AdminController
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'customer_name' => ['nullable', 'string', 'max:190'],
             'customer_email' => ['nullable', 'email', 'max:190'],
-            'activation_limit' => ['required', 'integer', 'between:1,1000'],
+            'activation_limit' => ['required', 'integer', 'between:0,1000'],
             'expires_at' => ['nullable', 'date', 'after:today'],
         ]);
         $plainKey = 'RZK-' . strtoupper(Str::random(4)) . '-' . strtoupper(Str::random(4)) . '-' . strtoupper(Str::random(4)) . '-' . strtoupper(Str::random(4));

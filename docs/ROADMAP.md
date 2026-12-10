@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata disponível:** `0.1.3-rc.18` ([pacote assinado publicado](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18); CI verde; homologação no DirectAdmin pendente)
+**Versão candidata disponível:** `0.1.3-rc.18` ([pacote assinado publicado](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18); CI verde; homologada no DirectAdmin em 10/12/2026)
 
 O plano oficial abaixo cobre o caminho até a versão estável, incluindo loja e pagamentos. A fase comercial precisa de decisões do responsável antes da implementação; nenhuma fase pode ser declarada concluída sem seus critérios de saída.
 
@@ -11,21 +11,21 @@ Cada fase só fecha quando seu critério de saída tem evidência no CI ou em st
 
 | Fase | Entrega verificável | Situação em 10/12/2026 | Critério para fechar |
 |---|---|---|---|
-| 0. Especificação e inventário dos contratos atuais | Matriz dos endpoints, ações, campos, respostas, autenticação e consumidores Dooplay/ZetaFlix/Companion | Parcial; `API-COMPATIBILITY.md` existe, mas faltam fixtures e decisões de domínio | Fixtures sanitizadas e contratos legados aprovados, inclusive os limites de suporte do Companion |
+| 0. Especificação e inventário dos contratos atuais | Matriz dos endpoints, ações, campos, respostas, autenticação e consumidores Dooplay/ZetaFlix/Companion | Inventário do contrato implementado registrado; comparação com servidor legado, fixtures de referência e decisões de domínio pendentes | Fixtures sanitizadas do servidor legado comparadas ao RZKStore e contratos aprovados, inclusive os limites de suporte do Companion |
 | 1. Base Laravel, ambientes, CI e segurança | Aplicação Laravel, configuração por ambiente, CI e proteções essenciais | Base e CI presentes; auditoria completa de segurança pendente | CI verde, segredos fora do código, autorização/CSRF/sessões/logs revisados e sem achados críticos/altos |
 | 2. Instalador web e verificador de requisitos | Instalação pelo navegador e bloqueio claro de requisitos ausentes | Implementado; smoke test de instalador e instalação DirectAdmin já confirmados | Instalação limpa reproduzível pelo pacote autossuficiente e verificação no PHP web da hospedagem |
 | 3. Autenticação, autorização e painel multilíngue | Papéis e permissões corretos, fluxos de acesso e painel com idioma selecionável | Autenticação/autorização e painel em português existem; multilíngue pendente | Testes de acesso por papel, login/recuperação por SMTP real e idiomas suportados revisados |
-| 4. Catálogo multiproduto, versões e canais | Cadastro, ciclo de vida, histórico imutável e seleção independente de canal | Implementado e publicado na RC18; homologação no DirectAdmin pendente | Homologar editar/arquivar/reativar, manter histórico e confirmar que não há promoção automática de canal |
-| 5. Licenças, entitlements, ativações e auditoria | Licenças por produto, estado/validade, limites, domínios e trilha administrativa | Gestão administrativa homologada na RC17; fechar matriz de entitlement por endpoint | Testes de licença válida/inválida/expirada/suspensa/revogada e de isolamento por produto e domínio |
+| 4. Catálogo multiproduto, versões e canais | Cadastro, ciclo de vida, histórico imutável e seleção independente de canal | Implementado e homologado na RC18 em 10/12/2026 | Preservar o histórico e confirmar que não há promoção automática de canal em regressões futuras |
+| 5. Licenças, entitlements, ativações e auditoria | Licenças por produto, estado/validade, limites, domínios e trilha administrativa | Gestão administrativa homologada na RC17; contrato de limite zero alinhado nesta etapa | Testes de licença válida/inválida/expirada/suspensa/revogada e de isolamento por produto e domínio |
 | 6. API compatível e testes de contrato | Preservar API EDD-like e documentar/testar API versionada | Endpoints existem; fixtures de contrato e regressão de todas as integrações pendentes | Fixtures de sucesso e erro passam; regressão em staging de cada integração declarada suportada |
 | 7. Distribuição segura de ZIPs de temas/plugins | Armazenamento privado, autenticação, integridade e entrega autorizada | ZIP privado, SHA-256 e URL temporária implementados; homologação ponta a ponta pendente | ZIP adulterado é recusado; licença e domínio são revalidados; atualização WordPress instala pacote correto |
 | 8. Atualizador do servidor via GitHub | Verificação de release/assinatura, backup, migração, health check e rollback | Atualizador e RCs existem; falha de worker/rollback ainda precisa ser ensaiada no DirectAdmin | Em staging, validar sucesso e falha induzida, restaurar arquivos e banco e confirmar estado/saúde final |
 | 9. Atualizador WordPress e endpoints de temas/plugins | Atualização no fluxo nativo do WordPress com versão, changelog e download privado | ZetaFlix `1.4.10 → 1.4.11` validado; teste repetível do fluxo e Companion pendentes | Atualizar tema de uma versão escolhida, sem pular, e validar falha, retry e licença; Companion fica fora do suporte se indisponível |
 | 10. Loja, pedidos e pagamentos | Checkout, confirmação idempotente, emissão pós-pagamento e reconciliação | Não iniciada; depende de decisão comercial sobre gateway, moeda, planos, impostos, reembolso e chargeback | Decisões registradas e webhooks repetidos/fora de ordem não duplicam pedido ou licença; se checkout for adiado, aprovar formalmente o corte de escopo antes da estabilidade |
 | 11. Segurança, testes funcionais e carga | Revisão independente do fluxo de risco, regressões e carga compatível com hospedagem | CI cobre dependências, SQLite, instalador e MySQL; auditoria geral e carga pendentes | Nenhum achado crítico/alto aberto; cenários de abuso/falha e carga-alvo aprovados e documentados |
-| 12. DirectAdmin, documentação e Release estável | ZIP instalável, guia, backup/rollback, suporte declarado e release reproduzível | RC18 publicada para staging; estável bloqueada | Checklist integral assinado pelo operador, restauração comprovada e release estável com ZIP, SHA-256 e manifesto assinado |
+| 12. DirectAdmin, documentação e Release estável | ZIP instalável, guia, backup/rollback, suporte declarado e release reproduzível | RC18 publicada e homologada; estável bloqueada | Checklist integral assinado pelo operador, restauração comprovada e release estável com ZIP, SHA-256 e manifesto assinado |
 
-**Próximo passo imediato:** instalar a RC18 em staging e homologar edição/arquivamento e continuidade das licenças/releases. Depois, fechar as lacunas das fases 0, 3, 5 e 6 antes de avançar para a homologação ponta a ponta das fases 7–9. A fase 10 precisa de decisão explícita sobre gateway e regras comerciais; as fases 11–12 são gates finais e não podem ser substituídas por CI verde isoladamente.
+**Próximo passo imediato:** fechar a fase 0 comparando o inventário dos contratos com fixtures sanitizadas do servidor legado. O inventário também identificou e corrigiu a divergência de ativações ilimitadas (`0`); agora concluir fixtures/testes das respostas expirada, suspensa, revogada, produto incompatível e domínio. Em seguida, implementar idioma selecionável e recuperação por SMTP na fase 3 e fechar a matriz restante de entitlement nas fases 5–6; então avançar para a homologação ponta a ponta das fases 7–9. A fase 10 precisa de decisão explícita sobre gateway e regras comerciais; as fases 11–12 são gates finais e não podem ser substituídas por CI verde isoladamente.
 
 ## Situação e escopo atual
 
@@ -38,7 +38,7 @@ Cada fase só fecha quando seu critério de saída tem evidência no CI ou em st
 - RC15 (`v0.1.3-rc.15`) adiciona simulação completa do pacote sem alterar arquivos nem banco; CI passou, o pacote assinado foi publicado e o operador confirmou a validação no DirectAdmin em 10/12/2026.
 - RC16 (`v0.1.3-rc.16`) adiciona o worker CLI direto para processar atualização ou simulação sem `schedule:run`/`proc_open`; CI passou, pacote assinado foi publicado e o operador confirmou instalação via atualização #3 `success` com marcador `0.1.3-rc.16`. Validação do novo worker/cron permanece pendente.
 - RC17 (`v0.1.3-rc.17`) acrescenta gestão detalhada de licenças, liberação de domínio individual e auditoria; PR #9, CI, pacote assinado e homologação no DirectAdmin foram confirmados em 10/12/2026.
-- RC18 (`v0.1.3-rc.18`) acrescenta gestão do ciclo de vida do catálogo, filtro por canal RC e metadados de compatibilidade; PR #10 integrado; CI, pacote DirectAdmin, SHA-256, manifesto e assinatura Ed25519 publicados na [Release RC18](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18). Homologação no DirectAdmin ainda pendente.
+- RC18 (`v0.1.3-rc.18`) acrescenta gestão do ciclo de vida do catálogo, filtro por canal RC e metadados de compatibilidade; PR #10 integrado; CI, pacote DirectAdmin, SHA-256, manifesto e assinatura Ed25519 publicados na [Release RC18](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18). O operador confirmou a homologação no DirectAdmin em 10/12/2026.
 - O cron do DirectAdmin executa `schedule:run`, mas o log mostrou que `proc_open` está desativado e os workers não são iniciados. A instalação observada agora usa fallback `0.1.0-dev`, sem marcador, e tem histórico de atualizações vazio; reconciliar o ambiente antes de instalar uma RC.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
@@ -47,7 +47,7 @@ Cada fase só fecha quando seu critério de saída tem evidência no CI ou em st
 
 ## Escopo funcional relacionado às fases e backlog posterior
 
-As entregas preservam licenças, ativações e releases existentes. Gestão de licenças foi homologada na RC17; gestão do catálogo está integrada na RC18 e aguarda homologação. Este backlog não altera a sequência oficial das fases acima.
+As entregas preservam licenças, ativações e releases existentes. Gestão de licenças foi homologada na RC17; gestão do catálogo foi homologada na RC18 em 10/12/2026. Este backlog não altera a sequência oficial das fases acima.
 
 ### 1. Gestão completa de licença — concluída e homologada na RC17
 
@@ -61,7 +61,7 @@ As entregas preservam licenças, ativações e releases existentes. Gestão de l
 
 **Aceite:** um administrador consegue resolver uma troca de domínio sem apagar as outras ativações; cada mudança aparece no histórico; uma licença suspensa ou revogada é recusada pela API; titular e limites continuam consistentes.
 
-### 2. Gestão do catálogo e ciclo de vida das versões — implementada na RC18; homologação pendente
+### 2. Gestão do catálogo e ciclo de vida das versões — implementada e homologada na RC18
 
 **Fluxo no painel:** abrir produto → editar metadados permitidos → consultar releases → arquivar/reativar produto. Publicar versão continua sendo uma ação separada e cada release publicada permanece imutável.
 

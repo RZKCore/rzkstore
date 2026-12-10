@@ -1,11 +1,17 @@
 # Changelog
 
+## Em preparação — Contrato de licença e ativações
+
+- Registra a matriz observada dos endpoints EDD-like e da API v1, distinguindo comportamento implementado de compatibilidade legada ainda não verificada.
+- Corrige a semântica de limite `0`: o painel agora pode emitir/editar licenças ilimitadas e a API aceita múltiplos domínios, conforme o campo `activations_left="unlimited"` já prometia.
+- Inclui regressões para ativação ilimitada e alteração auditável do limite; aguardando CI antes de atribuir uma nova RC.
+
 ## 0.1.3-rc.18 — 2026-12-10
 
 - Adiciona edição segura e arquivamento de produtos, filtros de catálogo e página de detalhes das releases com requisitos de compatibilidade.
 - Produtos arquivados preservam licenças, versões e downloads existentes; slugs e identificadores permanecem fixos.
 - Exige progressão de versão por produto e canal, aceita o canal RC e registra as alterações do catálogo na auditoria.
-- PR #10 integrado; auditoria Composer, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do pacote passaram. ZIP, SHA-256, manifesto e assinatura estão na [Release RC18](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18). É candidata para homologação, não uma versão estável.
+- PR #10 integrado; auditoria Composer, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do pacote passaram. O operador confirmou homologação da RC18 em 10/12/2026. ZIP, SHA-256, manifesto e assinatura estão na [Release RC18](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18). Continua candidata, não uma versão estável.
 
 ## 0.1.3-rc.17 — 2026-12-10
 

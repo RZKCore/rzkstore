@@ -2,7 +2,7 @@
 
 ## Estado atual — 10/12/2026
 
-- Última candidata: [`v0.1.3-rc.18`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18), publicada como pré-lançamento assinado após CI verde. A homologação RC18 do catálogo no DirectAdmin ainda está pendente. RC17 foi homologada pelo operador.
+- Última candidata: [`v0.1.3-rc.18`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18), publicada como pré-lançamento assinado após CI verde. O operador confirmou a homologação do catálogo RC18 no DirectAdmin em 10/12/2026. RC17 também foi homologada.
 - CI da RC18 passou: auditoria Composer, testes SQLite, smoke test do instalador, migrações MySQL, montagem do ZIP autossuficiente e assinatura Ed25519.
 - O operador confirmou instalação manual da RC8 e atualização enfileirada RC8 → RC9 concluída com `Atualização #11: success`; a validação de hospedagem foi confirmada.
 - O DirectAdmin executa `schedule:run`, mas a hospedagem desativou `proc_open`; a RC16 adiciona `rzkstore:update:worker` para evitar essa dependência. PHP CLI 8.3.36 confirmado.
@@ -29,7 +29,7 @@
 - [x] O tema ZetaFlix envia `current_version`; uma atualização WordPress anterior foi confirmada pelo operador.
 - [x] O operador informou que o ensaio de backup/restauração foi validado.
 - [x] RC18 integrada pela PR #10; CI e empacotamento assinado passaram.
-- [ ] Instalar RC18 em staging e validar edição, arquivamento/reativação, preservação de licenças e acesso a releases existentes.
+- [x] O operador confirmou a homologação da RC18 no DirectAdmin em 10/12/2026; a edição/arquivamento do catálogo está validada.
 
 ## Bloqueadores restantes para fechar a homologação
 
