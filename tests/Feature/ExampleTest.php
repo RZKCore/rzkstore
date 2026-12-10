@@ -206,8 +206,12 @@ class ExampleTest extends TestCase
         $license = License::firstOrFail();
         $this->assertSame(64, strlen($license->key_hash));
 
-        $this->actingAs($admin)->post("/admin/licenses/{$license->id}/status", ['status' => 'revoked'])
-            ->assertRedirect('/admin/licenses');
+        $this->actingAs($admin)->post("/admin/licenses/{$license->id}/status", ['status' => 'revoked', 'reason' => 'Encerramento solicitado pelo cliente'])
+            ->assertRedirect(route('admin.licenses.show', $license));
+        $this->assertDatabaseHas('licenses', ['id' => $license->id, 'status' => 'revoked']);
+
+        $this->actingAs($admin)->post("/admin/licenses/{$license->id}/status", ['status' => 'active', 'reason' => 'Tentativa de reativar licença revogada'])
+            ->assertSessionHasErrors('status');
         $this->assertDatabaseHas('licenses', ['id' => $license->id, 'status' => 'revoked']);
     }
 

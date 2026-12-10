@@ -30,7 +30,10 @@ Route::middleware(['auth', 'admin', 'admin.audit'])->prefix('admin')->name('admi
     Route::post('/products/{product}/releases', [AdminController::class, 'publishRelease'])->middleware('throttle:10,1')->name('products.releases.store');
     Route::get('/licenses', [AdminController::class, 'licenses'])->name('licenses');
     Route::post('/licenses', [AdminController::class, 'createLicense'])->middleware('throttle:20,1')->name('licenses.store');
+    Route::get('/licenses/{license}', [AdminController::class, 'showLicense'])->name('licenses.show');
+    Route::post('/licenses/{license}', [AdminController::class, 'updateLicense'])->middleware('throttle:20,1')->name('licenses.update');
     Route::post('/licenses/{license}/status', [AdminController::class, 'setLicenseStatus'])->name('licenses.status');
+    Route::post('/licenses/{license}/activations/{activation}/release', [AdminController::class, 'releaseLicenseActivation'])->scopeBindings()->name('licenses.activations.release');
     Route::get('/updates', [AdminController::class, 'updates'])->name('updates');
     Route::post('/updates/install', [AdminController::class, 'installUpdate'])->middleware('throttle:2,10')->name('updates.install');
     Route::post('/updates/simulate', [AdminController::class, 'simulateUpdate'])->middleware('throttle:2,10')->name('updates.simulate');
