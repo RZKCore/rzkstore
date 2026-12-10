@@ -22,7 +22,7 @@
 ## Bloqueadores restantes para fechar a homologação
 
 - [ ] Confirmar no painel da hospedagem que o histórico da atualização RC6 terminou sem execuções antigas em `running`.
-- [ ] Em WordPress de staging, validar ZetaFlix `1.4.10 → 1.4.11`, confirmar que o ZIP baixado é o da versão selecionada e que a atualização termina sem erro.
+- [x] O operador confirmou a atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` sem erro. Confirmar no registro de homologação qual ambiente foi usado e que o pacote corresponde à versão selecionada.
 - [ ] Validar atualização do RZK Dooplay Companion via WordPress e seu comportamento quando a licença ou ativação do domínio é revogada.
 - [ ] Exercitar falha/rollback do atualizador na hospedagem DirectAdmin; o backup de arquivos e a restauração do banco devem ser observados separadamente.
 - [ ] Confirmar configuração de produção no DirectAdmin: PHP 8.3+, extensões, raiz pública `public/`, permissões de `storage/`, limites de upload/tempo e HTTPS.
