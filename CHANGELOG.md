@@ -5,7 +5,7 @@
 - Registra a matriz observada dos endpoints EDD-like e da API v1, distinguindo comportamento implementado de compatibilidade legada ainda não verificada.
 - Corrige a semântica de limite `0`: o painel agora pode emitir/editar licenças ilimitadas e a API aceita múltiplos domínios, conforme o campo `activations_left="unlimited"` já prometia.
 - Inclui regressões para ativação ilimitada e alteração auditável do limite.
-- PR #11 integrada; auditoria Composer, testes SQLite, smoke test do instalador e migrações MySQL passaram. Pacote assinado aguardando publicação automática da tag. Esta é uma candidata para homologação, não uma versão estável.
+- PR #11 integrada; auditoria Composer, testes SQLite, smoke test do instalador, migrações MySQL e empacotamento/assinatura passaram no CI. ZIP, SHA-256, manifesto e assinatura foram publicados na [Release RC19](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.19). Candidata para homologação, não uma versão estável.
 
 ## 0.1.3-rc.18 — 2026-12-10
 

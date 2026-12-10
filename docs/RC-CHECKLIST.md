@@ -2,7 +2,7 @@
 
 ## Estado atual — 10/12/2026
 
-- Próxima candidata: `v0.1.3-rc.19`; PR #11 integrada e CI principal verde. Aguardando workflow de tag/assinatura e homologação desta RC.
+- Última candidata: [`v0.1.3-rc.19`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.19), publicada como pré-lançamento assinado após CI verde. A homologação no DirectAdmin está pendente.
 
 - Última candidata: [`v0.1.3-rc.18`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18), publicada como pré-lançamento assinado após CI verde. O operador confirmou a homologação do catálogo RC18 no DirectAdmin em 10/12/2026. RC17 também foi homologada.
 - CI da RC18 passou: auditoria Composer, testes SQLite, smoke test do instalador, migrações MySQL, montagem do ZIP autossuficiente e assinatura Ed25519.

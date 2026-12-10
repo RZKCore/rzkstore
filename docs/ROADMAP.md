@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata em preparação:** `0.1.3-rc.19` (PR #11 integrada; CI principal verde; aguardando empacotamento/assinatura da tag)
+**Versão candidata disponível:** `0.1.3-rc.19` ([pacote assinado publicado](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.19); CI verde; homologação pendente)
 
 O plano oficial abaixo cobre o caminho até a versão estável, incluindo loja e pagamentos. A fase comercial precisa de decisões do responsável antes da implementação; nenhuma fase pode ser declarada concluída sem seus critérios de saída.
 
@@ -23,7 +23,7 @@ Cada fase só fecha quando seu critério de saída tem evidência no CI ou em st
 | 9. Atualizador WordPress e endpoints de temas/plugins | Atualização no fluxo nativo do WordPress com versão, changelog e download privado | ZetaFlix `1.4.10 → 1.4.11` validado; teste repetível do fluxo e Companion pendentes | Atualizar tema de uma versão escolhida, sem pular, e validar falha, retry e licença; Companion fica fora do suporte se indisponível |
 | 10. Loja, pedidos e pagamentos | Checkout, confirmação idempotente, emissão pós-pagamento e reconciliação | Não iniciada; depende de decisão comercial sobre gateway, moeda, planos, impostos, reembolso e chargeback | Decisões registradas e webhooks repetidos/fora de ordem não duplicam pedido ou licença; se checkout for adiado, aprovar formalmente o corte de escopo antes da estabilidade |
 | 11. Segurança, testes funcionais e carga | Revisão independente do fluxo de risco, regressões e carga compatível com hospedagem | CI cobre dependências, SQLite, instalador e MySQL; auditoria geral e carga pendentes | Nenhum achado crítico/alto aberto; cenários de abuso/falha e carga-alvo aprovados e documentados |
-| 12. DirectAdmin, documentação e Release estável | ZIP instalável, guia, backup/rollback, suporte declarado e release reproduzível | RC18 publicada e homologada; estável bloqueada | Checklist integral assinado pelo operador, restauração comprovada e release estável com ZIP, SHA-256 e manifesto assinado |
+| 12. DirectAdmin, documentação e Release estável | ZIP instalável, guia, backup/rollback, suporte declarado e release reproduzível | RC19 publicada; homologação desta candidata pendente; estável bloqueada | Checklist integral assinado pelo operador, restauração comprovada e release estável com ZIP, SHA-256 e manifesto assinado |
 
 **Próximo passo imediato:** publicar e homologar a RC19 em staging. Em paralelo, fechar a fase 0 comparando o inventário dos contratos com fixtures sanitizadas do servidor legado. O inventário também identificou e corrigiu a divergência de ativações ilimitadas (`0`); concluir fixtures/testes das respostas expirada, suspensa, revogada, produto incompatível e domínio. Em seguida, implementar idioma selecionável e recuperação por SMTP na fase 3 e fechar a matriz restante de entitlement nas fases 5–6; então avançar para a homologação ponta a ponta das fases 7–9. A fase 10 precisa de decisão explícita sobre gateway e regras comerciais; as fases 11–12 são gates finais e não podem ser substituídas por CI verde isoladamente.
 
@@ -39,6 +39,7 @@ Cada fase só fecha quando seu critério de saída tem evidência no CI ou em st
 - RC16 (`v0.1.3-rc.16`) adiciona o worker CLI direto para processar atualização ou simulação sem `schedule:run`/`proc_open`; CI passou, pacote assinado foi publicado e o operador confirmou instalação via atualização #3 `success` com marcador `0.1.3-rc.16`. Validação do novo worker/cron permanece pendente.
 - RC17 (`v0.1.3-rc.17`) acrescenta gestão detalhada de licenças, liberação de domínio individual e auditoria; PR #9, CI, pacote assinado e homologação no DirectAdmin foram confirmados em 10/12/2026.
 - RC18 (`v0.1.3-rc.18`) acrescenta gestão do ciclo de vida do catálogo, filtro por canal RC e metadados de compatibilidade; PR #10 integrado; CI, pacote DirectAdmin, SHA-256, manifesto e assinatura Ed25519 publicados na [Release RC18](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18). O operador confirmou a homologação no DirectAdmin em 10/12/2026.
+- RC19 (`v0.1.3-rc.19`) documenta os contratos observados e corrige ativações ilimitadas (`activation_limit=0`); CI e pacote assinado passaram e a homologação no DirectAdmin está pendente.
 - O cron do DirectAdmin executa `schedule:run`, mas o log mostrou que `proc_open` está desativado e os workers não são iniciados. A instalação observada agora usa fallback `0.1.0-dev`, sem marcador, e tem histórico de atualizações vazio; reconciliar o ambiente antes de instalar uma RC.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
