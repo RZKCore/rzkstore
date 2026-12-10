@@ -242,49 +242,65 @@ class AdminController
 
     private function reconcileInterruptedScriptUpdates(): void
     {
-        $staleBefore = now()->subHours(6);
-        $runs = UpdateRun::query()
-            ->where('target_type', 'script')
-            ->where('status', 'running')
-            ->where('started_at', '<', $staleBefore)
-            ->orderBy('started_at')
-            ->orderBy('id')
-            ->get();
+        $lockPath = storage_path('app/rzkstore-update.lock');
+        $lock = @fopen($lockPath, 'c+');
+        if (! is_resource($lock) || ! flock($lock, LOCK_EX | LOCK_NB)) {
+            if (is_resource($lock)) fclose($lock);
+            return;
+        }
 
-        if ($runs->isEmpty()) return;
-
-        $installed = $this->installedVersion();
-        DB::transaction(function () use ($runs, $installed): void {
-            $successfulTargetAlreadyRecorded = UpdateRun::query()
+        try {
+            // The worker holds this same lock for its complete lifetime. Therefore
+            // an old running row can be reconciled promptly without racing a live update.
+            $staleBefore = now()->subMinutes(2);
+            $runs = UpdateRun::query()
                 ->where('target_type', 'script')
-                ->where('status', 'success')
-                ->where('to_version', $installed)
-                ->exists();
-            $targetSuccessAssigned = $successfulTargetAlreadyRecorded;
+                ->where('status', 'running')
+                ->where('started_at', '<', $staleBefore)
+                ->orderBy('started_at')
+                ->orderBy('id')
+                ->get();
+            if ($runs->isEmpty()) return;
 
-            foreach ($runs as $run) {
-                $lockedRun = UpdateRun::query()->lockForUpdate()->find($run->id);
-                if (! $lockedRun || $lockedRun->status !== 'running') continue;
+            $installed = $this->installedVersion();
+            DB::transaction(function () use ($runs, $installed): void {
+                $successfulTargetAlreadyRecorded = UpdateRun::query()
+                    ->where('target_type', 'script')
+                    ->where('status', 'success')
+                    ->where('to_version', $installed)
+                    ->exists();
 
-                if ($lockedRun->to_version === $installed && ! $targetSuccessAssigned) {
-                    $lockedRun->update([
-                        'status' => 'success',
-                        'failure_summary' => null,
-                        'finished_at' => now(),
-                    ]);
-                    $targetSuccessAssigned = true;
-                    continue;
+                foreach ($runs as $run) {
+                    $lockedRun = UpdateRun::query()->lockForUpdate()->find($run->id);
+                    if (! $lockedRun || $lockedRun->status !== 'running') continue;
+
+                    if ($lockedRun->to_version === $installed && ! $successfulTargetAlreadyRecorded) {
+                        $lockedRun->update([
+                            'status' => 'success',
+                            'failure_summary' => null,
+                            'finished_at' => now(),
+                        ]);
+                        $successfulTargetAlreadyRecorded = true;
+                        continue;
+                    }
+
+                    if ($lockedRun->to_version === $installed || version_compare($installed, (string) $lockedRun->to_version, '>')) {
+                        $summary = $lockedRun->to_version === $installed
+                            ? "Execução antiga reconciliada; a versão {$installed} já consta em outro registro de sucesso."
+                            : "Execução antiga encerrada; a instalação atual já avançou para {$installed}. Nenhum arquivo foi revertido.";
+                        $lockedRun->update([
+                            'status' => 'failed',
+                            'failure_summary' => $summary,
+                            'finished_at' => now(),
+                        ]);
+                    }
+                    // If the requested target is newer than the installed marker, keep
+                    // the run blocking new updates; partial files may need manual rollback.
                 }
-
-                $summary = $lockedRun->to_version === $installed
-                    ? "Tentativa interrompida; a versão {$installed} já foi registrada por outra execução."
-                    : "Tentativa interrompida sem confirmação da versão {$lockedRun->to_version}; versão atual identificada: {$installed}.";
-                $lockedRun->update([
-                    'status' => 'failed',
-                    'failure_summary' => $summary,
-                    'finished_at' => now(),
-                ]);
-            }
-        });
+            });
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
     }
 }
