@@ -39,7 +39,10 @@ jobs:
           coverage: none
       - uses: ramsey/composer-install@v3
       - name: Audit locked Composer dependencies
-        run: composer audit --locked
+        run: |
+          audit_status=0
+          composer audit --locked --format=json > "$RUNNER_TEMP/composer-audit.json" || audit_status=$?
+          php scripts/check-composer-audit.php "$RUNNER_TEMP/composer-audit.json" "$audit_status"
       - name: Test suite (SQLite)
         env:
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
