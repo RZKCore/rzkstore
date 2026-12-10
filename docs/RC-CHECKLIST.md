@@ -23,7 +23,7 @@
 
 - [ ] Confirmar no painel da hospedagem que o histórico da atualização RC6 terminou sem execuções antigas em `running`.
 - [x] O operador confirmou a atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` sem erro. Confirmar no registro de homologação qual ambiente foi usado e que o pacote corresponde à versão selecionada.
-- [ ] Validar atualização do RZK Dooplay Companion via WordPress e seu comportamento quando a licença ou ativação do domínio é revogada.
+- [ ] RZK Dooplay Companion não está disponível nesta instalação e fica fora da homologação atual. Não declarar compatibilidade com Companion até validar atualização WordPress e revogação de licença em um ambiente que o tenha instalado.
 - [ ] Exercitar falha/rollback do atualizador na hospedagem DirectAdmin; o backup de arquivos e a restauração do banco devem ser observados separadamente.
 - [ ] Confirmar configuração de produção no DirectAdmin: PHP 8.3+, extensões, raiz pública `public/`, permissões de `storage/`, limites de upload/tempo e HTTPS.
 - [ ] Validar recuperação de senha com SMTP real; a auditoria Composer não valida entrega de e-mail.
@@ -32,6 +32,6 @@
 
 ## Gate para Release estável
 
-Não publicar a RC como estável enquanto algum bloqueador acima estiver pendente. A aprovação exige homologação WordPress/Companion, instalação RC6, fluxo de falha/recuperação observado na hospedagem e aceite explícito do operador. A loja pública com pedidos e pagamentos é uma fase separada: gateway, moeda, reembolso, regras fiscais e fluxo de compra ainda precisam de decisão e implementação antes de declarar completo o escopo de e-commerce.
+Não publicar a RC como estável enquanto algum bloqueador acima estiver pendente. A aprovação exige homologação WordPress dos produtos disponíveis, declaração explícita das integrações suportadas (Companion permanece não validado), instalação RC6, fluxo de falha/recuperação observado na hospedagem e aceite explícito do operador. A loja pública com pedidos e pagamentos é uma fase separada: gateway, moeda, reembolso, regras fiscais e fluxo de compra ainda precisam de decisão e implementação antes de declarar completo o escopo de e-commerce.
 
 Qualquer correção depois da RC6 exige uma nova tag RC, pacote assinado e nova rodada de homologação. A Release estável deve incluir ZIP instalável, SHA-256, manifesto assinado, notas, requisitos e guia de atualização/rollback.

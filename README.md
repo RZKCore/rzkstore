@@ -8,7 +8,7 @@ Uma loja e plataforma de distribuição de produtos digitais (temas, plugins e o
 
 ## Estado
 
-O projeto está em homologação com a candidata assinada `v0.1.3-rc.6`. O operador confirmou a atualização para RC6 na hospedagem, o retorno normal do painel e a atualização do ZetaFlix de `1.4.10` para `1.4.11`. Os gates restantes de WordPress e rollback estão listados em [docs/RC-CHECKLIST.md](docs/RC-CHECKLIST.md). O Key Server legado permanece ativo e nenhuma migração de licenças em produção foi feita.
+O projeto está em homologação com a candidata assinada `v0.1.3-rc.6`. O operador confirmou a atualização para RC6 na hospedagem, o retorno normal do painel e a atualização do ZetaFlix de `1.4.10` para `1.4.11`. O Companion não está disponível nesta instalação e sua compatibilidade não está validada. Os gates restantes de WordPress e rollback estão listados em [docs/RC-CHECKLIST.md](docs/RC-CHECKLIST.md). O Key Server legado permanece ativo e nenhuma migração de licenças em produção foi feita.
 
 Não declarar estável até fechar os bloqueadores da checklist. As releases `-rc` são pré-lançamentos para staging, não versões estáveis.
 
