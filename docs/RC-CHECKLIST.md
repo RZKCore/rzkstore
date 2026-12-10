@@ -2,7 +2,7 @@
 
 ## Estado atual — 10/12/2026
 
-- Última candidata: `v0.1.3-rc.16`, publicada como pré-lançamento assinado após CI verde. RC15 teve duas simulações sem escrita aprovadas no DirectAdmin; a validação do worker direto da RC16 ainda está pendente. RC14, RC13 e RC11 também foram validadas; RC12 aguarda ensaio de rollback.
+- Última candidata: `v0.1.3-rc.16`, publicada como pré-lançamento assinado após CI verde e instalada no DirectAdmin. O operador confirmou atualização #3 `success` e marcador `0.1.3-rc.16`; teste do worker direto e cron ainda pendente. RC15 teve duas simulações aprovadas; RC14, RC13 e RC11 também foram validadas; RC12 aguarda ensaio de rollback.
 - CI da RC11 passou: auditoria Composer com exceções estreitas e documentadas, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do ZIP DirectAdmin.
 - O operador confirmou instalação manual da RC8 e atualização enfileirada RC8 → RC9 concluída com `Atualização #11: success`; a validação de hospedagem foi confirmada.
 - O DirectAdmin executa `schedule:run`, mas a hospedagem desativou `proc_open`; a RC16 adiciona `rzkstore:update:worker` para evitar essa dependência. PHP CLI 8.3.36 confirmado.
@@ -18,7 +18,8 @@
 - [x] Validar a pré-verificação de hospedagem da RC13 no DirectAdmin, conforme confirmação do operador.
 - [x] Instalar e validar a RC14 no DirectAdmin, conforme confirmação do operador em 10/12/2026.
 - [x] Homologar duas simulações sem escrita do pacote RC15 no DirectAdmin, conforme histórico enviado pelo operador em 10/12/2026; a instalação base identificou-se como `0.1.0-dev`.
-- [ ] Instalar a RC16 em staging e validar `rzkstore:update:worker` pelo cron direto; `schedule:run` não consegue iniciar seus processos porque `proc_open` está desativado.
+- [x] Instalar a RC16 via worker CLI anterior no DirectAdmin; operador confirmou atualização #3 `success` e marcador `0.1.3-rc.16`.
+- [ ] Executar `rzkstore:update:worker` manualmente e validar o cron direto no DirectAdmin; `schedule:run` não consegue iniciar seus processos porque `proc_open` está desativado.
 - [ ] RC12: homologar reversão em staging, verificando backup validado, manutenção, restauração de arquivos, limpeza de cache, saída de manutenção e estado final `rolled_back`; restaurar também o banco quando a atualização tiver iniciado migrações.
 - [x] Pacote de atualização inclui SHA-256, manifesto Ed25519 assinado, `vendor/` e Release GitHub de pré-lançamento.
 - [x] CI verifica dependências Composer, SQLite, instalador limpo e migrações MySQL.
