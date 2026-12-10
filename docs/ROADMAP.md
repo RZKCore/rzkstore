@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata disponível:** `0.1.3-rc.17` (publicada, assinada, CI verde e homologada no DirectAdmin em 10/12/2026)
+**Versão candidata disponível:** `0.1.3-rc.18` (código integrado e CI verde; pacote assinado será publicado pela tag; homologação no DirectAdmin pendente)
 
 Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
 
@@ -16,6 +16,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 - RC15 (`v0.1.3-rc.15`) adiciona simulação completa do pacote sem alterar arquivos nem banco; CI passou, o pacote assinado foi publicado e o operador confirmou a validação no DirectAdmin em 10/12/2026.
 - RC16 (`v0.1.3-rc.16`) adiciona o worker CLI direto para processar atualização ou simulação sem `schedule:run`/`proc_open`; CI passou, pacote assinado foi publicado e o operador confirmou instalação via atualização #3 `success` com marcador `0.1.3-rc.16`. Validação do novo worker/cron permanece pendente.
 - RC17 (`v0.1.3-rc.17`) acrescenta gestão detalhada de licenças, liberação de domínio individual e auditoria; PR #9, CI, pacote assinado e homologação no DirectAdmin foram confirmados em 10/12/2026.
+- RC18 (`v0.1.3-rc.18`) acrescenta gestão do ciclo de vida do catálogo, filtro por canal RC e metadados de compatibilidade; PR #10 integrado e suíte SQLite, smoke test do instalador, auditoria Composer e migrações MySQL passaram. Pacote assinado e homologação ainda pendentes.
 - O cron do DirectAdmin executa `schedule:run`, mas o log mostrou que `proc_open` está desativado e os workers não são iniciados. A instalação observada agora usa fallback `0.1.0-dev`, sem marcador, e tem histórico de atualizações vazio; reconciliar o ambiente antes de instalar uma RC.
 - A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
 - O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
@@ -24,7 +25,7 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 ## Próximas funções concretas
 
-As entregas são independentes e preservam licenças, ativações e releases existentes. O primeiro fluxo está homologado na RC17; agora começa a gestão do catálogo.
+As entregas são independentes e preservam licenças, ativações e releases existentes. Gestão de licenças foi homologada na RC17; gestão do catálogo está integrada na RC18 e aguarda homologação.
 
 ### 1. Gestão completa de licença — concluída e homologada na RC17
 
@@ -38,7 +39,7 @@ As entregas são independentes e preservam licenças, ativações e releases exi
 
 **Aceite:** um administrador consegue resolver uma troca de domínio sem apagar as outras ativações; cada mudança aparece no histórico; uma licença suspensa ou revogada é recusada pela API; titular e limites continuam consistentes.
 
-### 2. Gestão do catálogo e ciclo de vida das versões — em implementação
+### 2. Gestão do catálogo e ciclo de vida das versões — implementada na RC18; homologação pendente
 
 **Fluxo no painel:** abrir produto → editar metadados permitidos → consultar releases → arquivar/reativar produto. Publicar versão continua sendo uma ação separada e cada release publicada permanece imutável.
 
