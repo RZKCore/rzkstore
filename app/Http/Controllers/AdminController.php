@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\License;
+use App\Models\LicenseActivation;
 use App\Models\AdminAuditEvent;
 use App\Models\Product;
 use App\Models\UpdateRun;
@@ -128,7 +129,66 @@ class AdminController
 
     public function licenses()
     {
-        return view('admin.licenses', ['licenses' => License::with('product')->latest()->paginate(25)]);
+        $filters = request()->validate([
+            'q' => ['nullable', 'string', 'max:190'],
+            'status' => ['nullable', Rule::in(['active', 'suspended', 'revoked'])],
+            'product_id' => ['nullable', 'integer', 'exists:products,id'],
+        ]);
+        $query = License::with('product')->withCount('activations')->latest();
+        if ($search = trim((string) ($filters['q'] ?? ''))) {
+            $query->where(function ($query) use ($search): void {
+                $query->where('key_prefix', 'like', '%' . $search . '%')
+                    ->orWhere('customer_name', 'like', '%' . $search . '%')
+                    ->orWhere('customer_email', 'like', '%' . $search . '%')
+                    ->orWhereHas('activations', fn ($activations) => $activations->where('site_host', 'like', '%' . $search . '%'));
+            });
+        }
+        if (! empty($filters['status'])) $query->where('status', $filters['status']);
+        if (! empty($filters['product_id'])) $query->where('product_id', $filters['product_id']);
+
+        return view('admin.licenses', [
+            'licenses' => $query->paginate(25)->withQueryString(),
+            'products' => Product::orderBy('name')->get(),
+            'activeProducts' => Product::where('status', 'active')->orderBy('name')->get(),
+            'filters' => $filters,
+        ]);
+    }
+
+    public function showLicense(License $license)
+    {
+        $license->load(['product', 'activations' => fn ($query) => $query->orderByDesc('activated_at')]);
+
+        return view('admin.license-detail', [
+            'license' => $license,
+            'adminEvents' => AdminAuditEvent::with('user')
+                ->where('subject_type', 'License')->where('subject_id', $license->id)->latest()->limit(50)->get(),
+            'licenseEvents' => $license->events()->latest('created_at')->limit(50)->get(),
+        ]);
+    }
+
+    public function updateLicense(Request $request, License $license)
+    {
+        $data = $request->validate([
+            'customer_name' => ['nullable', 'string', 'max:190'],
+            'customer_email' => ['nullable', 'email', 'max:190'],
+            'activation_limit' => ['required', 'integer', 'between:1,1000'],
+            'expires_at' => ['nullable', 'date'],
+            'reason' => ['required', 'string', 'min:8', 'max:500'],
+        ]);
+        $activeCount = 0;
+        $updated = DB::transaction(function () use ($license, $data, &$activeCount): bool {
+            $locked = License::whereKey($license->id)->lockForUpdate()->firstOrFail();
+            $activeCount = $locked->activations()->count();
+            if ((int) $data['activation_limit'] < $activeCount) return false;
+            $locked->update(collect($data)->except('reason')->all());
+
+            return true;
+        }, 3);
+        if (! $updated) {
+            return back()->withInput()->withErrors(['activation_limit' => "O limite não pode ficar abaixo das {$activeCount} ativações atuais. Libere domínios específicos antes de reduzir o limite."]);
+        }
+
+        return redirect()->route('admin.licenses.show', $license)->with('status', 'Dados da licença atualizados.');
     }
 
     public function createLicense(Request $request)
@@ -153,12 +213,37 @@ class AdminController
 
     public function setLicenseStatus(Request $request, License $license)
     {
-        $data = $request->validate(['status' => ['required', Rule::in(['active', 'suspended', 'revoked'])]]);
-        DB::transaction(function () use ($license, $data): void {
-            $license->update(['status' => $data['status']]);
-            if ($data['status'] !== 'active') $license->activations()->delete();
-        });
-        return redirect()->route('admin.licenses')->with('status', 'Status da licença atualizado.');
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['active', 'suspended', 'revoked'])],
+            'reason' => ['required', 'string', 'min:8', 'max:500'],
+        ]);
+        $permanentlyRevoked = false;
+        $updated = DB::transaction(function () use ($license, $data, &$permanentlyRevoked): bool {
+            $locked = License::whereKey($license->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status === 'revoked' && $data['status'] !== 'revoked') {
+                $permanentlyRevoked = true;
+                return false;
+            }
+            $locked->update(['status' => $data['status']]);
+
+            return true;
+        }, 3);
+        if (! $updated && $permanentlyRevoked) {
+            return back()->withInput()->withErrors(['status' => 'Uma licença revogada não pode ser reativada. Emita uma nova licença se o acesso precisar ser restaurado.']);
+        }
+
+        return redirect()->route('admin.licenses.show', $license)->with('status', 'Status atualizado; as ativações foram preservadas.');
+    }
+
+    public function releaseLicenseActivation(Request $request, License $license, LicenseActivation $activation)
+    {
+        $request->validate(['reason' => ['required', 'string', 'min:8', 'max:500']]);
+        DB::transaction(function () use ($license, $activation): void {
+            $locked = License::whereKey($license->id)->lockForUpdate()->firstOrFail();
+            $locked->activations()->whereKey($activation->id)->firstOrFail()->delete();
+        }, 3);
+
+        return redirect()->route('admin.licenses.show', $license)->with('status', 'Domínio liberado da licença.');
     }
 
     public function updates(GitHubReleaseClient $github, ReleaseManifest $verifier, UpdatePreflight $preflight)

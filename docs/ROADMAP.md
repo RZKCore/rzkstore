@@ -21,6 +21,72 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 - O Key Server legado continua ativo. A migração de licenças só começa depois de uma decisão e um plano de migração com reconciliação e reversão.
 - O produto inicial é o servidor de licenças e atualizações. Checkout/pagamentos não entram na declaração de estabilidade até que sejam implementados e homologados.
 
+## Próximas funções concretas
+
+Estas entregas acrescentam fluxos que ainda não existem no painel. Cada uma deve sair em uma versão própria, com migração aditiva quando necessária e sem apagar licenças, ativações ou releases existentes.
+
+### 1. Gestão completa de licença
+
+**Fluxo no painel:** abrir uma licença → ver produto, cliente, validade, limite e domínios ativos → suspender/reativar ou revogar com motivo → liberar um domínio específico, também com motivo.
+
+- Criar tela individual da licença com eventos e alterações em ordem cronológica.
+- Permitir editar nome/e-mail do titular, validade e limite de ativações; registrar valor anterior, novo valor, administrador e motivo na auditoria.
+- Trocar a ação atual de status por ações explícitas. Suspender preserva ativações; revogar bloqueia validações; liberar domínio remove somente a ativação escolhida.
+- Mostrar apenas prefixo da chave. A chave completa não pode ser recuperada porque o sistema armazena somente o hash.
+- Adicionar busca por prefixo, cliente/e-mail, produto, domínio e estado.
+
+**Aceite:** um administrador consegue resolver uma troca de domínio sem apagar as outras ativações; cada mudança aparece no histórico; uma licença suspensa ou revogada é recusada pela API; titular e limites continuam consistentes.
+
+### 2. Gestão do catálogo e ciclo de vida das versões
+
+**Fluxo no painel:** abrir produto → editar metadados permitidos → consultar releases → arquivar/reativar produto. Publicar versão continua sendo uma ação separada e cada release publicada permanece imutável.
+
+- Adicionar edição de nome, descrição e status do produto, preservando `slug` e identificador legado depois que houver licença ou release associado.
+- Adicionar página de produto com releases, canal, data, tamanho, checksum, assinatura, compatibilidade e notas completas.
+- Permitir arquivar e reativar produto; bloquear exclusão quando existirem licenças ou releases.
+- Validar sequência semântica por produto e canal; impedir promoção automática entre `rc`, `beta` e `stable`.
+- Adicionar busca e filtros por tipo, status e canal.
+
+**Aceite:** arquivar não invalida licenças nem remove versões; uma versão publicada não pode ser sobrescrita; o endpoint de atualização entrega somente o produto e canal solicitados.
+
+### 3. Portal do cliente
+
+**Fluxo do cliente:** entrar → consultar licenças e validade → ver domínios usados → pedir liberação/troca de domínio → consultar downloads e changelog autorizados.
+
+- Associar conta e licença por e-mail verificado, com aprovação administrativa para vínculos ambíguos.
+- Mostrar status, produto, validade, limite e domínios; nunca exibir chave completa já emitida.
+- Criar solicitação de troca de domínio com motivo e estado (aberta, aprovada, recusada), sem alteração automática até aprovação.
+- Exibir apenas downloads de produtos/releases para os quais o cliente tenha licença válida.
+- Aplicar autorização por titular, proteção contra enumeração e registro de auditoria.
+
+**Aceite:** um cliente nunca vê licença de outra pessoa; solicitação não muda ativações até ser aprovada; downloads e decisões ficam auditáveis.
+
+### 4. Saúde operacional e alertas
+
+**Fluxo no painel:** ver se o worker rodou recentemente → identificar execuções paradas/falhas → abrir diagnóstico e ação recomendada.
+
+- Registrar batimento do worker e mostrar última execução, duração e resultado.
+- Alertar no painel para cron sem atividade, atualização falha ou fila parada; oferecer instrução de recuperação baseada no estado, sem botão de repetição cega.
+- Adicionar filtros no histórico por versão, status e período e permitir exportar relatório operacional sem segredos.
+
+**Aceite:** ausência de batimento fica visível após o intervalo configurado; alertas não expõem tokens, chaves ou dados pessoais; repetir uma execução exige que não exista worker/trava ativos.
+
+### 5. Pedidos e pagamentos — etapa comercial separada
+
+Antes de implementar checkout, decidir gateway, moeda, planos, impostos, reembolso e chargeback. Depois: catálogo público → pedido → confirmação assinada/idempotente do gateway → emissão automática da licença → recibo e reconciliação. Não iniciar esta etapa até a decisão comercial.
+
+**Aceite:** webhook repetido não duplica pedido nem licença; cancelamento/reembolso atualiza o estado conforme política e mantém trilha financeira.
+
+### Ordem de entrega recomendada
+
+1. Gestão completa de licença — maior ganho imediato para atendimento e suporte ao ZetaFlix.
+2. Gestão de catálogo e ciclo de vida das versões.
+3. Portal do cliente e solicitações de troca de domínio.
+4. Saúde operacional e alertas, após validar o worker/cron na hospedagem.
+5. Pedidos e pagamentos, depois de definir regras comerciais.
+
+Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima e publicação independente. O fechamento da versão estável do núcleo continua sendo um trilho separado e não fica implicitamente aprovado por este roadmap.
+
 ## Fase 0 — Fechar a homologação e liberar a versão estável
 
 **Prioridade:** bloqueia a versão estável.
@@ -78,7 +144,9 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 
 ## Fase 3 — Licenças e atendimento
 
-**Prioridade:** depois de catalogação e políticas comerciais definidas.
+**Prioridade:** primeira evolução funcional após a estabilização do núcleo; pode preceder a gestão avançada do catálogo.
+
+- **Implementação local iniciada, ainda não publicada nem homologada:** ficha de licença com busca, edição auditada, preservação das ativações ao suspender/revogar e liberação de domínio individual. A revogação é definitiva; uma nova licença deve ser emitida para restaurar acesso.
 
 - Página de detalhes da licença com produto, titular, situação, validade, limite e sites ativados.
 - Ações auditadas para suspender, reativar, revogar, renovar e transferir uma licença.

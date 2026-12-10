@@ -1,5 +1,12 @@
 # Changelog
 
+## Em preparação — Gestão de licenças
+
+- Adiciona ficha detalhada de licença, busca por titular/domínio e edição auditada de titular, validade e limite.
+- Suspensão preserva ativações; liberação remove apenas o domínio escolhido; revogação é definitiva.
+- Registra motivo e antes/depois das alterações na auditoria administrativa.
+- Esta alteração ainda não foi validada em CI nem publicada como Release.
+
 ## 0.1.3-rc.16 — 2026-12-10
 
 - Adiciona o worker CLI direto para processar atualizações e simulações sem depender do scheduler Laravel ou de `proc_open`.
