@@ -5,7 +5,7 @@
 - Adiciona ficha detalhada de licença, busca por titular/domínio e edição auditada de titular, validade e limite.
 - Suspensão preserva ativações; liberação remove apenas o domínio escolhido; revogação é definitiva.
 - Registra motivo e antes/depois das alterações na auditoria administrativa.
-- PR #9 integrado ao `main`; auditoria Composer, testes SQLite, smoke test do instalador e migrações MySQL passaram. O ZIP assinado será publicado pelo workflow da tag RC17.
+- PR #9 integrado ao `main`; auditoria Composer, testes SQLite, smoke test do instalador e migrações MySQL passaram. ZIP, SHA-256, manifesto e assinatura foram publicados na [Release RC17](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.17). Homologação no DirectAdmin ainda pendente.
 
 ## 0.1.3-rc.16 — 2026-12-10
 

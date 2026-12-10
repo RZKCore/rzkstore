@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata em geração:** `0.1.3-rc.17` (PR #9 integrado; CI verde; tag e pacote assinado pendentes)
+**Versão candidata disponível:** `0.1.3-rc.17` (publicada, assinada e CI verde; homologação no DirectAdmin pendente)
 
 Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
 
@@ -146,7 +146,7 @@ Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima 
 
 **Prioridade:** primeira evolução funcional após a estabilização do núcleo; pode preceder a gestão avançada do catálogo.
 
-- **Integrada no `main`, aguardando pacote RC17 e homologação:** ficha de licença com busca, edição auditada, preservação das ativações ao suspender/revogar e liberação de domínio individual. A revogação é definitiva; uma nova licença deve ser emitida para restaurar acesso.
+- **Incluída na RC17, aguardando homologação em staging:** ficha de licença com busca, edição auditada, preservação das ativações ao suspender/revogar e liberação de domínio individual. A revogação é definitiva; uma nova licença deve ser emitida para restaurar acesso.
 
 - Página de detalhes da licença com produto, titular, situação, validade, limite e sites ativados.
 - Ações auditadas para suspender, reativar, revogar, renovar e transferir uma licença.
