@@ -14,9 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // WordPress theme/plugin clients call the public EDD-compatible
-        // licensing API without browser CSRF cookies or tokens. Keep the
-        // exemption limited to the root API dispatcher; admin routes retain CSRF.
-        $middleware->validateCsrfTokens(except: ['/']);
+        // licensing API without browser CSRF cookies or tokens. These two
+        // public dispatch paths remain rate limited; admin routes retain CSRF.
+        $middleware->validateCsrfTokens(except: ['/', '/license-api']);
 
         $middleware->alias([
             'admin' => EnsureAdmin::class,

@@ -38,6 +38,8 @@ jobs:
           extensions: ctype, curl, dom, fileinfo, mbstring, openssl, pdo_mysql, sodium, zip, xml
           coverage: none
       - uses: ramsey/composer-install@v3
+      - name: Audit locked Composer dependencies
+        run: composer audit --locked
       - name: Test suite (SQLite)
         env:
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
