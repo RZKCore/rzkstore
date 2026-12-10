@@ -1,8 +1,12 @@
 # Changelog
 
+## Em desenvolvimento
+
+- Registrar as etapas da atualização no histórico e mostrar o diagnóstico quando uma atualização ou reversão falhar.
+
 ## 0.1.3-rc.13 — 2026-12-10
 
-- Adicionar pré-verificação antes da atualização: versão PHP, extensões, conexão ao banco, permissões de diretório e espaço livre; impedir enfileiramento quando houver bloqueios essenciais.
+- Adiciona pré-verificação antes da atualização: versão PHP, extensões, conexão ao banco, permissões de diretório e espaço livre; impede enfileiramento quando houver bloqueios essenciais.
 - CI passou; ZIP DirectAdmin e manifesto assinado publicados na [Release RC13](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.13).
 
 ## 0.1.3-rc.12 — 2026-12-10

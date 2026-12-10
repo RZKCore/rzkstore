@@ -236,6 +236,7 @@ class AdminController
             'from_version' => $this->installedVersion(),
             'to_version' => null,
             'status' => 'queued',
+            'stage' => 'queued',
             'started_by' => auth()->id(),
             'started_at' => now(),
         ]);
@@ -286,6 +287,7 @@ class AdminController
                     if ($lockedRun->to_version === $installed && ! $successfulTargetAlreadyRecorded) {
                         $lockedRun->update([
                             'status' => 'success',
+                            'stage' => 'completed',
                             'failure_summary' => null,
                             'finished_at' => now(),
                         ]);
@@ -299,6 +301,7 @@ class AdminController
                             : "Execução antiga encerrada; a instalação atual já avançou para {$installed}. Nenhum arquivo foi revertido.";
                         $lockedRun->update([
                             'status' => 'failed',
+                            'stage' => 'failed',
                             'failure_summary' => $summary,
                             'finished_at' => now(),
                         ]);

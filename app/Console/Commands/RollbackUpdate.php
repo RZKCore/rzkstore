@@ -29,11 +29,13 @@ class RollbackUpdate extends Command
         $rollbackStarted = false;
         try {
             $installer->assertRollbackAvailable((string) $run->id);
+            $run->update(['stage' => 'preparing_rollback']);
             if (Artisan::call('down', ['--retry' => 60]) !== 0) {
                 throw new RuntimeException('Não foi possível ativar o modo de manutenção antes da reversão.');
             }
             $maintenanceEnabled = true;
             $rollbackStarted = true;
+            $run->update(['stage' => 'restoring_files']);
 
             $result = $installer->rollback((string) $run->id);
             if (Artisan::call('optimize:clear') !== 0) {
@@ -43,7 +45,7 @@ class RollbackUpdate extends Command
                 throw new RuntimeException('Os arquivos foram restaurados, mas não foi possível sair do modo de manutenção.');
             }
             $maintenanceEnabled = false;
-            $run->update(['status' => 'rolled_back', 'failure_summary' => null, 'finished_at' => now()]);
+            $run->update(['status' => 'rolled_back', 'stage' => 'rolled_back', 'failure_summary' => null, 'finished_at' => now()]);
 
             $this->info("Arquivos restaurados: {$result['restored_files']}. Backup: {$result['backup_id']}.");
             $this->warn('Se as migrações de banco foram iniciadas, restaure também o backup do banco pelo DirectAdmin.');
@@ -52,6 +54,7 @@ class RollbackUpdate extends Command
             if ($rollbackStarted) {
                 $run->update([
                     'status' => 'rollback_failed',
+                    'stage' => 'rollback_failed',
                     'failure_summary' => mb_substr($exception->getMessage(), 0, 2000),
                     'finished_at' => now(),
                 ]);

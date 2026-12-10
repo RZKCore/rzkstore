@@ -21,7 +21,7 @@ final class ScriptUpdateProcessor
         try {
             $run = UpdateRun::query()->where('target_type', 'script')->where('status', 'queued')->orderBy('id')->first();
             if (! $run) return null;
-            $run->update(['status' => 'running', 'started_at' => now()]);
+            $run->update(['status' => 'running', 'stage' => 'checking_release', 'started_at' => now()]);
             return $this->process($run);
         } finally {
             flock($lock, LOCK_UN);
@@ -39,7 +39,7 @@ final class ScriptUpdateProcessor
             $github = app(GitHubReleaseClient::class);
             $verifier = app(ReleaseManifest::class);
             $candidate = $github->latest();
-            $download = app(ReleasePackageDownloader::class)->downloadVerified($candidate, $verifier);
+            $download = app(ReleasePackageDownloader::class)->downloadVerified($candidate, $verifier, fn (string $stage) => $run->update(['stage' => $stage]));
             $packagePath = $download['path'];
             $manifest = $download['manifest'];
             $archiveError = app(PackageArchiveValidator::class)->errorFor($packagePath);
@@ -52,18 +52,22 @@ final class ScriptUpdateProcessor
             }
             $run->update(['from_version' => $fromVersion, 'to_version' => $toVersion, 'package_sha256' => $manifest['sha256']]);
 
+            $run->update(['stage' => 'starting_maintenance']);
             if (Artisan::call('down', ['--retry' => 60]) !== 0) throw new RuntimeException('Não foi possível ativar o modo de manutenção.');
             $maintenanceEnabled = true;
-            app(ReleaseInstaller::class)->install($packagePath, $manifest, function (): void {
+            app(ReleaseInstaller::class)->install($packagePath, $manifest, function () use ($run): void {
+                $run->update(['stage' => 'clearing_caches']);
                 if (Artisan::call('optimize:clear') !== 0) throw new RuntimeException('Não foi possível limpar os caches da aplicação.');
+                $run->update(['stage' => 'running_migrations']);
                 if (Artisan::call('migrate', ['--force' => true]) !== 0) throw new RuntimeException('As migrações do banco não foram concluídas.');
+                $run->update(['stage' => 'health_check']);
                 if (Artisan::call('route:list') !== 0) throw new RuntimeException('A verificação de inicialização do aplicativo falhou.');
-            }, (string) $run->id);
+            }, (string) $run->id, fn (string $stage) => $run->update(['stage' => $stage]));
 
-            $run->update(['status' => 'success', 'failure_summary' => null, 'finished_at' => now()]);
+            $run->update(['status' => 'success', 'stage' => 'completed', 'failure_summary' => null, 'finished_at' => now()]);
         } catch (Throwable $exception) {
             $keepMaintenance = str_contains($exception->getMessage(), 'a migração do banco foi iniciada');
-            $run->update(['status' => 'failed', 'failure_summary' => mb_substr($exception->getMessage(), 0, 2000), 'finished_at' => now()]);
+            $run->update(['status' => 'failed', 'stage' => 'failed', 'failure_summary' => mb_substr($exception->getMessage(), 0, 2000), 'finished_at' => now()]);
         } finally {
             if ($maintenanceEnabled && ! $keepMaintenance) {
                 try { Artisan::call('up'); } catch (Throwable) {}

@@ -16,7 +16,7 @@ final class ReleaseInstaller
         $this->privateStorage ??= storage_path('app');
     }
 
-    public function install(string $zipPath, array $manifest, Closure $afterFilesApplied, string $updateRunId): array
+    public function install(string $zipPath, array $manifest, Closure $afterFilesApplied, string $updateRunId, ?Closure $onStage = null): array
     {
         if (! preg_match('/^[1-9][0-9]{0,18}$/', $updateRunId)) throw new RuntimeException('Identificador da atualização inválido.');
         $base = realpath($this->applicationRoot);
@@ -99,6 +99,7 @@ final class ReleaseInstaller
         $journal = [];
         $migrationStarted = false;
         try {
+            $onStage?->__invoke('preparing_backup');
             if (! mkdir($stage, 0700, true) && ! is_dir($stage)) throw new RuntimeException('Não foi possível preparar o pacote temporário.');
             if (! mkdir($backup, 0700, true) && ! is_dir($backup)) throw new RuntimeException('Não foi possível preparar o backup local.');
             $versionMarker = $private . DIRECTORY_SEPARATOR . 'rzkstore-version';
@@ -140,6 +141,7 @@ final class ReleaseInstaller
                 throw new RuntimeException('Não foi possível registrar o backup privado.');
             }
 
+            $onStage?->__invoke('applying_files');
             foreach ($files as $file) {
                 $relative = $file['path'];
                 $destination = $this->safeDestination($base, $relative);
