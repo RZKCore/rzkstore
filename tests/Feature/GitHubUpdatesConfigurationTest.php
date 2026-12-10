@@ -64,4 +64,46 @@ class GitHubUpdatesConfigurationTest extends TestCase
         $this->assertSame('0.1.0-rc.2', $candidate['manifest']['version']);
         Http::assertSent(fn ($request) => str_contains($request->url(), '/releases?per_page=50'));
     }
+
+    public function test_rc_channel_chooses_the_highest_semantic_version_when_github_returns_an_unsorted_list(): void
+    {
+        config([
+            'services.rzkstore.repository' => '',
+            'services.rzkstore.update_channel' => 'rc',
+        ]);
+        $manifest = [
+            'schema' => 1,
+            'version' => '0.1.3-rc.10',
+            'channel' => 'rc',
+            'asset' => 'rzkstore-0.1.3-rc.10.zip',
+            'sha256' => str_repeat('b', 64),
+            'size' => 1,
+            'files' => [],
+        ];
+        $release = static function (string $version): array {
+            $tag = 'v'.$version;
+            return [
+                'tag_name' => $tag,
+                'draft' => false,
+                'prerelease' => true,
+                'assets' => [
+                    ['name' => 'rzkstore.manifest.json', 'browser_download_url' => "https://github.com/RZKCore/rzkstore/releases/download/{$tag}/rzkstore.manifest.json"],
+                    ['name' => 'rzkstore.manifest.json.sig', 'browser_download_url' => "https://github.com/RZKCore/rzkstore/releases/download/{$tag}/rzkstore.manifest.json.sig"],
+                ],
+            ];
+        };
+        Http::fake([
+            'api.github.com/repos/RZKCore/rzkstore/releases?per_page=50' => Http::response([
+                $release('0.1.3-rc.9'),
+                $release('0.1.3-rc.10'),
+            ]),
+            '*/v0.1.3-rc.10/rzkstore.manifest.json' => Http::response($manifest),
+            '*/v0.1.3-rc.10/rzkstore.manifest.json.sig' => Http::response('test-signature'),
+        ]);
+
+        $candidate = app(GitHubReleaseClient::class)->latest();
+
+        $this->assertSame('v0.1.3-rc.10', $candidate['release']['tag_name']);
+        $this->assertSame('0.1.3-rc.10', $candidate['manifest']['version']);
+    }
 }

@@ -35,11 +35,16 @@ final class GitHubReleaseClient
             $response = $request->get("{$apiBase}/releases", ['per_page' => 50]);
             $releaseList = $response->json();
             if ($response->successful() && is_array($releaseList)) {
-                $release = collect($releaseList)
-                    ->first(fn ($item) => is_array($item)
+                $candidates = collect($releaseList)
+                    ->filter(fn ($item) => is_array($item)
                         && ! ($item['draft'] ?? true)
                         && ($item['prerelease'] ?? false)
-                        && preg_match('/-' . preg_quote($channel, '/') . '(?:[.-]|\\d|$)/i', (string) ($item['tag_name'] ?? '')));
+                        && preg_match('/-' . preg_quote($channel, '/') . '(?:[.-]|\\d|$)/i', (string) ($item['tag_name'] ?? '')))
+                    ->sort(fn (array $left, array $right) => version_compare(
+                        ltrim((string) ($right['tag_name'] ?? ''), 'v'),
+                        ltrim((string) ($left['tag_name'] ?? ''), 'v'),
+                    ));
+                $release = $candidates->first();
             } else {
                 $release = null;
             }
