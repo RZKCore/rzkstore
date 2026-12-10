@@ -12,6 +12,8 @@ O projeto está em homologação com a candidata assinada `v0.1.3-rc.6`. O opera
 
 Não declarar estável até fechar os bloqueadores da checklist. As releases `-rc` são pré-lançamentos para staging, não versões estáveis.
 
+O plano priorizado de estabilidade e novas funções está em [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Requisitos alvo
 
 - PHP 8.3+ e extensões exigidas pelo Laravel 13.

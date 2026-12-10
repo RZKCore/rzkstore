@@ -1,0 +1,114 @@
+# Roadmap de melhorias e novas funções do RZKStore
+
+**Atualizado em:** 10/12/2026  
+**Versão em homologação:** `0.1.3-rc.6`
+
+Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
+
+## Situação e escopo atual
+
+- RC6 está instalada na hospedagem e o operador confirmou que o painel voltou a funcionar normalmente.
+- A atualização WordPress do ZetaFlix `1.4.10 → 1.4.11` foi validada pelo operador.
+- O RZK Dooplay Companion não está disponível para este ciclo de homologação. Sua compatibilidade permanece não validada e não deve ser anunciada como suportada.
+- O Key Server legado continua ativo. A migração de licenças só começa depois de uma decisão e um plano de migração com reconciliação e reversão.
+- O produto inicial é o servidor de licenças e atualizações. Checkout/pagamentos não entram na declaração de estabilidade até que sejam implementados e homologados.
+
+## Fase 0 — Fechar a homologação e liberar a versão estável
+
+**Prioridade:** bloqueia a versão estável.
+
+1. Confirmar no histórico que a atualização RC6 terminou em `success`, sem execução presa em `running`.
+2. Fazer um ensaio de falha e recuperação do atualizador em staging, com backup de arquivos e banco restaurável. Registrar o resultado separadamente para cada backup.
+3. Fechar a revisão de configuração DirectAdmin: PHP/extensões, raiz `public/`, permissões privadas, HTTPS e limites de execução/upload.
+4. Validar recuperação de senha com SMTP real e definir a política de domínio/licença (www, subdomínio, staging e troca de domínio).
+5. Revisar segurança da aplicação além do Composer: autorização, validação, sessão/CSRF, armazenamento de pacotes, downloads, logs e segredos.
+6. Fixar a matriz de suporte da primeira versão: servidor RZKStore e ZetaFlix validados; Companion permanece explicitamente fora do suporte até homologação própria.
+7. Atualizar o checklist, criar uma última RC se houver correções, e só então publicar a tag estável assinada com ZIP, SHA-256, notas e instruções de atualização/reversão.
+
+**Aceite:** todos os gates aplicáveis da [checklist RC](RC-CHECKLIST.md) registrados como concluídos; nenhuma falha crítica/alta aberta; atualização e restauração comprovadas em staging; versão e pacote estáveis reproduzíveis pelo GitHub Actions.
+
+## Fase 1 — Operação segura e previsível
+
+**Prioridade:** primeira linha de melhorias após o lançamento estável.
+
+- **Pré-verificação do servidor:** mostrar espaço em disco, permissões, extensões PHP, conexão ao banco, backup e compatibilidade antes de habilitar instalação.
+- **Atualização com etapas claras:** estados `queued`, `downloading`, `verified`, `backing_up`, `applying`, `migrating`, `health_check`, `success` e `failed`; mostrar horário, versão e ação necessária.
+- **Recuperação de execução interrompida:** detectar atualização antiga presa, oferecer diagnóstico e impedir uma segunda execução concorrente.
+- **Simulação sem escrita:** botão de prévia que valida Release, assinatura, checksum, arquivos e espaço, sem colocar o site em manutenção.
+- **Health check pós-atualização:** conferir rota de saúde, banco e versão antes de finalizar; manter instruções explícitas quando uma migração exigir restaurar o banco.
+- **Backups visíveis:** mostrar identificador, data, destino e validade do backup de arquivos; exigir confirmação separada do backup do banco.
+- **Observabilidade:** logs filtráveis por período, ação, produto, resultado e identificador de execução; ocultar tokens, senhas, chaves e dados pessoais desnecessários.
+
+**Aceite:** uma falha simulada em staging deixa o histórico compreensível, impede atualização concorrente e permite restaurar arquivos e banco seguindo o procedimento documentado.
+
+## Fase 2 — Catálogo e distribuição multiproduto
+
+**Prioridade:** após a operação básica estável.
+
+- Melhorar cadastro de temas, plugins e scripts, com edição, arquivamento e identificador imutável.
+- Manter releases independentes por produto e por canal (`stable`, `rc`, `beta`, `alpha`), com histórico que não apaga versões anteriores.
+- Exibir changelog, compatibilidade WordPress/PHP, tamanho, checksum, assinatura, data e origem do pacote.
+- Permitir selecionar uma versão específica para publicação, impedir duplicatas e validar que a nova versão é maior que a anterior no mesmo canal.
+- Adicionar rascunho, pré-visualização e publicação; não promover automaticamente uma RC para stable.
+- Adicionar busca, filtros e paginação para produtos e versões.
+
+**Aceite:** tema/plugin consome somente a versão do seu produto e canal; histórico preserva todas as releases; pacote entregue corresponde à versão selecionada e tem assinatura/checksum verificados.
+
+## Fase 3 — Licenças e atendimento
+
+**Prioridade:** depois de catalogação e políticas comerciais definidas.
+
+- Página de detalhes da licença com produto, titular, situação, validade, limite e sites ativados.
+- Ações auditadas para suspender, reativar, revogar, renovar e transferir uma licença.
+- Liberação controlada de ativação por domínio, com motivo e trilha de auditoria.
+- Política de período de tolerância para falha temporária de conexão, sem transformar indisponibilidade em licença inválida permanente.
+- Busca e filtros por cliente, licença, produto, domínio, expiração e estado.
+- Exportação CSV com campos mínimos e registro de quem exportou.
+- Portal do cliente para consultar licenças e sites, somente após autenticação e autorização por titular.
+
+**Aceite:** toda mudança de licença é autorizada, auditada e testada para não afetar outra licença/produto; suporte consegue explicar por que uma validação foi aceita ou negada.
+
+## Fase 4 — Loja e pedidos
+
+**Prioridade:** fase comercial separada; depende de decisão do responsável pelo negócio.
+
+1. Definir gateway, moeda, pagamento único/recorrente, impostos, reembolso e tratamento de chargeback.
+2. Criar catálogo público, páginas de produto, preços, planos e termos.
+3. Implementar carrinho/checkout com webhooks idempotentes e validação da assinatura do gateway.
+4. Emitir pedido e conceder licença apenas após confirmação segura do pagamento.
+5. Implementar cancelamento, reembolso, comprovantes/e-mails e trilha financeira.
+
+**Aceite:** eventos repetidos ou fora de ordem do gateway não criam cobranças/licenças duplicadas; pagamentos, cancelamentos e reembolsos ficam reconciliáveis.
+
+## Fase 5 — Integrações e escala
+
+**Prioridade:** conforme produtos e demanda confirmados.
+
+- Documentar API com exemplos de validação, ativação, consulta de versão e download autenticado.
+- Criar ambiente de testes e chaves/licenças de sandbox para integradores.
+- Homologar Companion quando o pacote estiver disponível; manter explícito o suporte por produto/versão.
+- Adicionar notificações administrativas para falhas de atualização, licenças próximas do vencimento e erros de entrega de e-mail.
+- Criar métricas agregadas de versões instaladas, downloads e ativações, com retenção e privacidade configuráveis.
+- Planejar importação do Key Server legado com relatório de diferenças, execução de ensaio, reconciliação e opção de interromper antes da gravação definitiva.
+
+**Aceite:** cada integração tem contrato e versão documentados, sandbox funcional, limites de uso e procedimento para revogação de credenciais.
+
+## Ordem sugerida de execução
+
+| Ordem | Entrega | Bloqueia a versão estável? |
+| --- | --- | --- |
+| 1 | Concluir checklist RC6 e recuperação/rollback em staging | Sim |
+| 2 | Publicar versão estável do núcleo de licenças/atualizações | Sim |
+| 3 | Melhorar pré-verificação, estados e recuperação do atualizador | Recomendado antes de escalar |
+| 4 | Evoluir catálogo multiproduto e gestão de releases | Não |
+| 5 | Portal e administração ampliada de licenças | Não |
+| 6 | Loja, checkout e pagamentos | Escopo comercial separado |
+| 7 | Companion, novas integrações e importação do legado | Por integração |
+
+## Regras para manter o plano confiável
+
+- Fazer cada entrega em branch/PR, manter CI verde e atualizar `CHANGELOG`/documentação junto com o código.
+- Releases assinadas e imutáveis; qualquer correção após uma RC gera uma nova tag RC.
+- Não alterar licença, banco ou instalação de produção para “testar” um fluxo destrutivo.
+- Não marcar uma validação como concluída sem evidência do ambiente, versão, resultado e data.
+- Não promover automaticamente pré-lançamentos, não pular a versão selecionada e preservar a sequência independente de cada produto.
