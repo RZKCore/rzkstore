@@ -1,13 +1,13 @@
 # Changelog
 
-## Em desenvolvimento
+## 0.1.3-rc.13 — 2026-12-10
 
 - Adicionar pré-verificação antes da atualização: versão PHP, extensões, conexão ao banco, permissões de diretório e espaço livre; impedir enfileiramento quando houver bloqueios essenciais.
+- CI passou; ZIP DirectAdmin e manifesto assinado publicados na [Release RC13](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.13).
 
 ## 0.1.3-rc.12 — 2026-12-10
 
 - Corrige o histórico do rollback: só registra `rolled_back` depois que o site sai do modo de manutenção; falhas nessa etapa ficam como `rollback_failed`.
-- CI passou com testes SQLite, smoke test do instalador, migrações MySQL e auditoria Composer; pacote DirectAdmin e manifesto assinado publicados na [Release RC12](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.12).
 - Ensaio de rollback no DirectAdmin/staging ainda pendente.
 
 ## Histórico consolidado das RCs anteriores

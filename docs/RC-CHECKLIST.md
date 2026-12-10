@@ -2,8 +2,7 @@
 
 ## Estado atual — 10/12/2026
 
-- A próxima melhoria de operação está em desenvolvimento para a RC13: pré-verificação da hospedagem na tela de Atualizações; ainda precisa de CI e homologação no DirectAdmin.
-- Última candidata: `v0.1.3-rc.12`, publicada como pré-lançamento assinado após CI verde. RC11 foi validada no DirectAdmin em 10/12/2026; RC12 aguarda ensaio de rollback no DirectAdmin.
+- Última candidata: `v0.1.3-rc.13`, publicada como pré-lançamento assinado após CI verde; inclui pré-verificação da hospedagem, ainda pendente de homologação no DirectAdmin. RC11 foi validada no DirectAdmin em 10/12/2026; RC12 aguarda ensaio de rollback no DirectAdmin.
 - CI da RC11 passou: auditoria Composer com exceções estreitas e documentadas, testes SQLite, smoke test do instalador, migrações MySQL e montagem/assinatura do ZIP DirectAdmin.
 - O operador confirmou instalação manual da RC8 e atualização enfileirada RC8 → RC9 concluída com `Atualização #11: success`; a validação de hospedagem foi confirmada.
 - O log do DirectAdmin mostrou `schedule:run` executando o worker a cada minuto; o operador confirmou PHP CLI 8.3.36.
