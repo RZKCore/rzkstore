@@ -11,7 +11,7 @@
 
 <div class="grid">
     <article class="card"><span class="muted">Status</span><div class="value" style="font-size:22px">{{ ['active' => 'Ativa', 'suspended' => 'Suspensa', 'revoked' => 'Revogada'][$license->status] ?? $license->status }}</div></article>
-    <article class="card"><span class="muted">Ativações</span><div class="value">{{ $license->activations->count() }} / {{ $license->activation_limit }}</div></article>
+    <article class="card"><span class="muted">Ativações</span><div class="value">{{ $license->activations->count() }} / {{ $license->activation_limit === 0 ? 'Ilimitado' : $license->activation_limit }}</div></article>
     <article class="card"><span class="muted">Validade</span><div class="value" style="font-size:22px">{{ $license->expires_at?->format('d/m/Y') ?? 'Vitalícia' }}</div></article>
 </div>
 
@@ -21,7 +21,7 @@
         @csrf
         <label class="field">Nome do cliente<input name="customer_name" maxlength="190" value="{{ old('customer_name', $license->customer_name) }}"></label>
         <label class="field">E-mail do cliente<input name="customer_email" type="email" maxlength="190" value="{{ old('customer_email', $license->customer_email) }}"></label>
-        <label class="field">Limite de ativações<input name="activation_limit" type="number" min="1" max="1000" required value="{{ old('activation_limit', $license->activation_limit) }}"><small>Para reduzir, libere domínios até o total ficar dentro do novo limite.</small></label>
+        <label class="field">Limite de ativações<input name="activation_limit" type="number" min="0" max="1000" required value="{{ old('activation_limit', $license->activation_limit) }}"><small>Use 0 para ativações ilimitadas. Para reduzir o limite, libere domínios até o total ficar dentro dele.</small></label>
         <label class="field">Validade<input name="expires_at" type="date" value="{{ old('expires_at', $license->expires_at?->format('Y-m-d')) }}"><small>Deixe vazio para validade vitalícia.</small></label>
         <label class="field field-wide">Motivo da alteração<textarea name="reason" minlength="8" maxlength="500" required>{{ old('reason') }}</textarea></label>
         <div class="form-actions field-wide"><button class="button button-primary">Salvar dados</button></div>

@@ -140,7 +140,7 @@ class LicenseController extends Controller
                     $existing->update(['last_checked_at' => now(), 'site_host' => $site['host'], 'environment' => $site['environment']]);
                     return 'valid';
                 }
-                if ($locked->activations()->count() >= $locked->activation_limit) return 'no_activations_left';
+                if ($locked->activation_limit > 0 && $locked->activations()->count() >= $locked->activation_limit) return 'no_activations_left';
                 $locked->activations()->create(['site_hash' => $siteHash, 'site_host' => $site['host'], 'environment' => $site['environment'], 'activated_at' => now(), 'last_checked_at' => now()]);
                 return 'valid';
             }, 3);

@@ -16,7 +16,7 @@
     <form method="post" action="{{ route('admin.licenses.store') }}" class="form-grid" style="margin-top:18px">
         @csrf
         <label class="field">Produto<select name="product_id" required><option value="">Selecione</option>@foreach($activeProducts as $product)<option value="{{ $product->id }}">{{ $product->name }}</option>@endforeach</select></label>
-        <label class="field">Limite de ativações<input name="activation_limit" type="number" min="1" max="1000" value="1" required></label>
+        <label class="field">Limite de ativações<input name="activation_limit" type="number" min="0" max="1000" value="1" required><small>Use 0 para ativações ilimitadas.</small></label>
         <label class="field">Nome do cliente<input name="customer_name" maxlength="190"></label>
         <label class="field">E-mail do cliente<input name="customer_email" type="email" maxlength="190"></label>
         <label class="field">Validade<input name="expires_at" type="date"></label>
@@ -34,7 +34,7 @@
     </form>
     <div class="table-scroll"><table><thead><tr><th>Prefixo</th><th>Cliente</th><th>Produto</th><th>Status</th><th>Ativações</th><th>Validade</th><th>Detalhes</th></tr></thead><tbody>
         @forelse($licenses as $license)
-            <tr><td>{{ $license->key_prefix }}…</td><td>{{ $license->customer_name ?? '—' }}<br><small class="muted">{{ $license->customer_email }}</small></td><td>{{ $license->product->name }}</td><td><span class="status-pill">{{ ['active' => 'Ativa', 'suspended' => 'Suspensa', 'revoked' => 'Revogada'][$license->status] ?? $license->status }}</span></td><td>{{ $license->activations_count }} / {{ $license->activation_limit }}</td><td>{{ $license->expires_at?->format('d/m/Y') ?? 'Vitalícia' }}</td><td><a class="button button-secondary button-small" href="{{ route('admin.licenses.show', $license) }}">Abrir licença</a></td></tr>
+            <tr><td>{{ $license->key_prefix }}…</td><td>{{ $license->customer_name ?? '—' }}<br><small class="muted">{{ $license->customer_email }}</small></td><td>{{ $license->product->name }}</td><td><span class="status-pill">{{ ['active' => 'Ativa', 'suspended' => 'Suspensa', 'revoked' => 'Revogada'][$license->status] ?? $license->status }}</span></td><td>{{ $license->activations_count }} / {{ $license->activation_limit === 0 ? 'Ilimitado' : $license->activation_limit }}</td><td>{{ $license->expires_at?->format('d/m/Y') ?? 'Vitalícia' }}</td><td><a class="button button-secondary button-small" href="{{ route('admin.licenses.show', $license) }}">Abrir licença</a></td></tr>
         @empty<tr><td colspan="7" class="empty-state">Nenhuma licença encontrada.</td></tr>@endforelse
     </tbody></table></div><div class="pagination">{{ $licenses->links() }}</div>
 </article>
