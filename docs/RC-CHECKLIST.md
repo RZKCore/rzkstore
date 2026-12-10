@@ -2,6 +2,8 @@
 
 ## Estado atual — 10/12/2026
 
+- Próxima candidata: `v0.1.3-rc.20`; PR #12 integrada e CI de PR verde. Aguardando CI principal, empacotamento/assinatura e homologação.
+
 - Última candidata: [`v0.1.3-rc.19`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.19), publicada como pré-lançamento assinado após CI verde. O operador confirmou sua homologação em 10/12/2026.
 
 - Última candidata: [`v0.1.3-rc.18`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.18), publicada como pré-lançamento assinado após CI verde. O operador confirmou a homologação do catálogo RC18 no DirectAdmin em 10/12/2026. RC17 também foi homologada.
@@ -33,6 +35,7 @@
 - [x] RC18 integrada pela PR #10; CI e empacotamento assinado passaram.
 - [x] O operador confirmou a homologação da RC18 no DirectAdmin em 10/12/2026; a edição/arquivamento do catálogo está validada.
 - [x] O operador confirmou a homologação da RC19 em 10/12/2026, incluindo emissão/edição de licença ilimitada (`activation_limit=0`) e ativação em mais de um domínio de teste.
+- [ ] Homologar a RC20: licença expirada, suspensa e revogada devem ser rejeitadas; chave não pode ser usada em outro produto; consulta/atualização deve exigir domínio ativado.
 
 ## Bloqueadores restantes para fechar a homologação
 
