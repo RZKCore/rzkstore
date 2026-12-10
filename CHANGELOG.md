@@ -1,11 +1,17 @@
 # Changelog
 
+## Em preparação — Ciclo de vida do catálogo
+
+- Adiciona edição segura e arquivamento de produtos, filtros de catálogo e página de detalhes das releases com requisitos de compatibilidade.
+- Produtos arquivados preservam licenças, versões e downloads existentes; slugs e identificadores permanecem fixos.
+- Esta etapa ainda não foi publicada; aguardando CI e homologação.
+
 ## 0.1.3-rc.17 — 2026-12-10
 
 - Adiciona ficha detalhada de licença, busca por titular/domínio e edição auditada de titular, validade e limite.
 - Suspensão preserva ativações; liberação remove apenas o domínio escolhido; revogação é definitiva.
 - Registra motivo e antes/depois das alterações na auditoria administrativa.
-- PR #9 integrado ao `main`; auditoria Composer, testes SQLite, smoke test do instalador e migrações MySQL passaram. ZIP, SHA-256, manifesto e assinatura foram publicados na [Release RC17](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.17). Homologação no DirectAdmin ainda pendente.
+- PR #9 integrado ao `main`; auditoria Composer, testes SQLite, smoke test do instalador e migrações MySQL passaram. ZIP, SHA-256, manifesto e assinatura foram publicados na [Release RC17](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.17). O operador confirmou a homologação no DirectAdmin em 10/12/2026.
 
 ## 0.1.3-rc.16 — 2026-12-10
 

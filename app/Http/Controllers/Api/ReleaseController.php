@@ -16,10 +16,10 @@ class ReleaseController extends Controller
         $input = $request->validate([
             'license' => ['required', 'string', 'max:190'],
             'site' => ['required', 'url:http,https', 'max:2048'],
-            'channel' => ['sometimes', 'in:stable,beta,alpha'],
+            'channel' => ['sometimes', 'in:stable,rc,beta,alpha'],
             'current_version' => ['sometimes', 'string', 'max:64'],
         ]);
-        $product = Product::where('license_product_slug', $productSlug)->where('status', 'active')->first();
+        $product = Product::where('license_product_slug', $productSlug)->whereIn('status', ['active', 'archived'])->first();
         $license = $product ? License::where('product_id', $product->id)
             ->where('key_hash', hash('sha256', $input['license']))
             ->where('status', 'active')
@@ -65,7 +65,7 @@ class ReleaseController extends Controller
             'license' => ['required', 'string', 'max:190'],
             'site' => ['required', 'url:http,https', 'max:2048'],
         ]);
-        $product = Product::where('license_product_slug', $productSlug)->where('status', 'active')->firstOrFail();
+        $product = Product::where('license_product_slug', $productSlug)->whereIn('status', ['active', 'archived'])->firstOrFail();
         $license = License::where('product_id', $product->id)->where('key_hash', hash('sha256', $input['license']))
             ->where('status', 'active')->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))->first();

@@ -52,11 +52,12 @@ class ExampleTest extends TestCase
         $zip->close();
 
         $this->actingAs($admin)->post("/admin/products/{$product->id}/releases", [
-            'version' => '1.0.0', 'channel' => 'stable', 'package' => new UploadedFile($temp, 'product.zip', 'application/zip', null, true),
+            'version' => '1.0.0', 'channel' => 'stable', 'requirements' => '{"php":">=8.3"}', 'package' => new UploadedFile($temp, 'product.zip', 'application/zip', null, true),
         ])->assertRedirect('/admin/products');
 
         $release = ProductRelease::firstOrFail();
         $this->assertSame(64, strlen($release->sha256));
+        $this->assertSame('>=8.3', $release->requirements['php']);
         Storage::disk('local')->assertExists($release->package_path);
         @unlink($temp);
     }

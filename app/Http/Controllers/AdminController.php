@@ -39,7 +39,67 @@ class AdminController
 
     public function products()
     {
-        return view('admin.products', ['products' => Product::with(['releases' => fn ($query) => $query->orderByDesc('published_at')->orderByDesc('id')])->withCount(['releases', 'licenses'])->orderBy('name')->paginate(20)]);
+        $filters = request()->validate([
+            'q' => ['nullable', 'string', 'max:190'],
+            'type' => ['nullable', Rule::in(['theme', 'plugin', 'script', 'other'])],
+            'status' => ['nullable', Rule::in(['draft', 'active', 'archived'])],
+            'channel' => ['nullable', Rule::in(['stable', 'rc', 'beta', 'alpha'])],
+        ]);
+        $query = Product::with(['releases' => fn ($releases) => $releases->orderByDesc('published_at')->orderByDesc('id')])
+            ->withCount(['releases', 'licenses'])->orderBy('name');
+        if ($search = trim((string) ($filters['q'] ?? ''))) {
+            $query->where(fn ($products) => $products->where('name', 'like', '%' . $search . '%')
+                ->orWhere('slug', 'like', '%' . $search . '%')
+                ->orWhere('license_product_slug', 'like', '%' . $search . '%'));
+        }
+        if (! empty($filters['type'])) $query->where('type', $filters['type']);
+        if (! empty($filters['status'])) $query->where('status', $filters['status']);
+        if (! empty($filters['channel'])) $query->whereHas('releases', fn ($releases) => $releases->where('channel', $filters['channel']));
+
+        return view('admin.products', ['products' => $query->paginate(20)->withQueryString(), 'filters' => $filters]);
+    }
+
+    public function showProduct(Product $product)
+    {
+        $product->load(['releases' => fn ($query) => $query->orderByDesc('published_at')->orderByDesc('id')]);
+
+        return view('admin.product-detail', [
+            'product' => $product,
+            'adminEvents' => AdminAuditEvent::with('user')->where('subject_type', 'Product')->where('subject_id', $product->id)->latest()->limit(50)->get(),
+        ]);
+    }
+
+    public function editProduct(Product $product)
+    {
+        $product->loadCount(['licenses', 'releases']);
+
+        return view('admin.product-edit', compact('product'));
+    }
+
+    public function updateProduct(Request $request, Product $product)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:190'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'status' => ['required', Rule::in(['draft', 'active', 'archived'])],
+            'reason' => ['required', 'string', 'min:8', 'max:500'],
+        ]);
+        $blockedByLicenses = false;
+        $updated = DB::transaction(function () use ($product, $data, &$blockedByLicenses): bool {
+            $locked = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+            if ($data['status'] === 'draft' && $locked->licenses()->exists()) {
+                $blockedByLicenses = true;
+                return false;
+            }
+            $locked->update(collect($data)->except('reason')->all());
+
+            return true;
+        }, 3);
+        if (! $updated && $blockedByLicenses) {
+            return back()->withInput()->withErrors(['status' => 'Este produto já possui licenças; use Arquivado para ocultá-lo sem interromper clientes existentes.']);
+        }
+
+        return redirect()->route('admin.products.show', $product)->with('status', 'Produto atualizado. Identificadores e histórico de versões foram preservados.');
     }
 
     public function createProduct()
@@ -49,6 +109,8 @@ class AdminController
 
     public function createRelease(Product $product)
     {
+        abort_if($product->status === 'archived', 404);
+
         return view('admin.release-form', compact('product'));
     }
 
@@ -77,19 +139,34 @@ class AdminController
 
     public function publishRelease(Request $request, Product $product)
     {
+        abort_if($product->status === 'archived', 404);
         $data = $request->validate([
             'version' => [
                 'required',
-                'regex:/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$/',
+                'regex:/^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/',
                 Rule::unique('product_releases', 'version')->where('product_id', $product->id),
             ],
-            'channel' => ['required', Rule::in(['stable', 'beta', 'alpha'])],
+            'channel' => ['required', Rule::in(['stable', 'rc', 'beta', 'alpha'])],
             'release_notes' => ['nullable', 'string', 'max:20000'],
+            'requirements' => ['nullable', 'string', 'json', 'max:5000'],
             'source_url' => ['nullable', 'url:https'],
             'source_tag' => ['nullable', 'string', 'max:190'],
             'package' => ['required', 'file', 'mimes:zip', 'max:102400'],
         ]);
+        $latestInChannel = null;
+        foreach ($product->releases()->where('channel', $data['channel'])->whereNotNull('published_at')->pluck('version') as $existingVersion) {
+            if ($latestInChannel === null || version_compare($existingVersion, $latestInChannel, '>')) {
+                $latestInChannel = $existingVersion;
+            }
+        }
+        if ($latestInChannel !== null && ! version_compare($data['version'], $latestInChannel, '>')) {
+            return back()->withInput()->withErrors(['version' => "A nova versão precisa ser maior que {$latestInChannel} no canal {$data['channel']}. Releases antigas são mantidas no histórico."]);
+        }
         $file = $data['package'];
+        $requirements = isset($data['requirements']) ? json_decode($data['requirements'], true) : null;
+        if (isset($data['requirements']) && ! is_array($requirements)) {
+            return back()->withInput()->withErrors(['requirements' => 'Informe os requisitos como um objeto ou lista JSON.']);
+        }
         if (strtolower($file->getClientOriginalExtension()) !== 'zip') {
             return back()->withErrors(['package' => 'Envie um arquivo ZIP.']);
         }
@@ -110,6 +187,7 @@ class AdminController
             'sha256' => hash_file('sha256', Storage::disk('local')->path($path)),
             'package_size' => Storage::disk('local')->size($path),
             'release_notes' => $data['release_notes'] ?? null,
+            'requirements' => $requirements,
             'source_url' => $data['source_url'] ?? null,
             'source_tag' => $data['source_tag'] ?? null,
             'published_at' => now(),
