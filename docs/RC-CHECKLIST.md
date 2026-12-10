@@ -2,7 +2,7 @@
 
 ## Estado atual — 10/12/2026
 
-- Próxima candidata: `v0.1.3-rc.20`; PR #12 integrada e CI de PR verde. Aguardando CI principal, empacotamento/assinatura e homologação.
+- Próxima candidata: [`v0.1.3-rc.20`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20), publicada após CI e assinatura Ed25519. A homologação no DirectAdmin está pendente.
 
 - Última candidata: [`v0.1.3-rc.19`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.19), publicada como pré-lançamento assinado após CI verde. O operador confirmou sua homologação em 10/12/2026.
 

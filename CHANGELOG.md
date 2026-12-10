@@ -1,9 +1,9 @@
 # Changelog
 
-## Em preparação — 0.1.3-rc.20
+## 0.1.3-rc.20 — 2026-12-10
 
 - Amplia regressões do contrato EDD-like para licenças expiradas, suspensas, revogadas, incompatibilidade de produto e domínio ainda não ativado.
-- PR #12 integrada; suíte SQLite, auditoria Composer, smoke test do instalador e migrações MySQL passaram. Aguardando publicação do pacote assinado.
+- PR #12 integrada; suíte SQLite, auditoria Composer, smoke test do instalador, migrações MySQL e empacotamento/assinatura passaram. ZIP, SHA-256, manifesto e assinatura estão na [Release RC20](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20). Homologação desta RC pendente.
 
 ## 0.1.3-rc.19 — 2026-12-10
 

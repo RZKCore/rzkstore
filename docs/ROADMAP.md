@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata em preparação:** `0.1.3-rc.20` (PR #12 integrada; homologação da RC19 confirmada; publicação da nova candidata pendente)
+**Versão candidata disponível:** `0.1.3-rc.20` ([pacote assinado publicado](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20); CI verde; homologação pendente)
 
 O plano oficial abaixo cobre o caminho até a versão estável, incluindo loja e pagamentos. A fase comercial precisa de decisões do responsável antes da implementação; nenhuma fase pode ser declarada concluída sem seus critérios de saída.
 
@@ -16,7 +16,7 @@ Cada fase só fecha quando seu critério de saída tem evidência no CI ou em st
 | 2. Instalador web e verificador de requisitos | Instalação pelo navegador e bloqueio claro de requisitos ausentes | Implementado; smoke test de instalador e instalação DirectAdmin já confirmados | Instalação limpa reproduzível pelo pacote autossuficiente e verificação no PHP web da hospedagem |
 | 3. Autenticação, autorização e painel multilíngue | Papéis e permissões corretos, fluxos de acesso e painel com idioma selecionável | Autenticação/autorização e painel em português existem; multilíngue pendente | Testes de acesso por papel, login/recuperação por SMTP real e idiomas suportados revisados |
 | 4. Catálogo multiproduto, versões e canais | Cadastro, ciclo de vida, histórico imutável e seleção independente de canal | Implementado e homologado na RC18 em 10/12/2026 | Preservar o histórico e confirmar que não há promoção automática de canal em regressões futuras |
-| 5. Licenças, entitlements, ativações e auditoria | Licenças por produto, estado/validade, limites, domínios e trilha administrativa | Gestão administrativa homologada na RC17; limite zero homologado na RC19; regressões de expiração, suspensão, revogação, produto e domínio incluídas na RC20 | Testes de licença válida/inválida/expirada/suspensa/revogada e de isolamento por produto e domínio |
+| 5. Licenças, entitlements, ativações e auditoria | Licenças por produto, estado/validade, limites, domínios e trilha administrativa | Gestão administrativa homologada na RC17; limite zero homologado na RC19; regressões adicionais incluídas e CI verde na RC20; homologação pendente | Testes de licença válida/inválida/expirada/suspensa/revogada e de isolamento por produto e domínio |
 | 6. API compatível e testes de contrato | Preservar API EDD-like e documentar/testar API versionada | Endpoints existem; fixtures de contrato e regressão de todas as integrações pendentes | Fixtures de sucesso e erro passam; regressão em staging de cada integração declarada suportada |
 | 7. Distribuição segura de ZIPs de temas/plugins | Armazenamento privado, autenticação, integridade e entrega autorizada | ZIP privado, SHA-256 e URL temporária implementados; homologação ponta a ponta pendente | ZIP adulterado é recusado; licença e domínio são revalidados; atualização WordPress instala pacote correto |
 | 8. Atualizador do servidor via GitHub | Verificação de release/assinatura, backup, migração, health check e rollback | Atualizador e RCs existem; falha de worker/rollback ainda precisa ser ensaiada no DirectAdmin | Em staging, validar sucesso e falha induzida, restaurar arquivos e banco e confirmar estado/saúde final |
