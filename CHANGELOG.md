@@ -1,11 +1,11 @@
 # Changelog
 
-## Em preparação — Gestão de licenças
+## 0.1.3-rc.17 — 2026-12-10
 
 - Adiciona ficha detalhada de licença, busca por titular/domínio e edição auditada de titular, validade e limite.
 - Suspensão preserva ativações; liberação remove apenas o domínio escolhido; revogação é definitiva.
 - Registra motivo e antes/depois das alterações na auditoria administrativa.
-- Esta alteração ainda não foi validada em CI nem publicada como Release.
+- PR #9 integrado ao `main`; auditoria Composer, testes SQLite, smoke test do instalador e migrações MySQL passaram. O ZIP assinado será publicado pelo workflow da tag RC17.
 
 ## 0.1.3-rc.16 — 2026-12-10
 
