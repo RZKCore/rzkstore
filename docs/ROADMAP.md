@@ -3,7 +3,29 @@
 **Atualizado em:** 10/12/2026  
 **Versão candidata disponível:** `0.1.3-rc.18` (código integrado e CI verde; pacote assinado será publicado pela tag; homologação no DirectAdmin pendente)
 
-Este plano separa o fechamento da versão estável das evoluções posteriores. A prioridade é proteger instalações e licenças existentes; funções comerciais e integrações novas entram depois da aprovação dos gates de estabilidade.
+O plano oficial abaixo cobre o caminho até a versão estável, incluindo loja e pagamentos. A fase comercial precisa de decisões do responsável antes da implementação; nenhuma fase pode ser declarada concluída sem seus critérios de saída.
+
+## Plano objetivo até a versão estável — sequência oficial
+
+Cada fase só fecha quando seu critério de saída tem evidência no CI ou em staging. A versão estável só sai depois da fase 12 e da revisão de escopo comercial da fase 10.
+
+| Fase | Entrega verificável | Situação em 10/12/2026 | Critério para fechar |
+|---|---|---|---|
+| 0. Especificação e inventário dos contratos atuais | Matriz dos endpoints, ações, campos, respostas, autenticação e consumidores Dooplay/ZetaFlix/Companion | Parcial; `API-COMPATIBILITY.md` existe, mas faltam fixtures e decisões de domínio | Fixtures sanitizadas e contratos legados aprovados, inclusive os limites de suporte do Companion |
+| 1. Base Laravel, ambientes, CI e segurança | Aplicação Laravel, configuração por ambiente, CI e proteções essenciais | Base e CI presentes; auditoria completa de segurança pendente | CI verde, segredos fora do código, autorização/CSRF/sessões/logs revisados e sem achados críticos/altos |
+| 2. Instalador web e verificador de requisitos | Instalação pelo navegador e bloqueio claro de requisitos ausentes | Implementado; smoke test de instalador e instalação DirectAdmin já confirmados | Instalação limpa reproduzível pelo pacote autossuficiente e verificação no PHP web da hospedagem |
+| 3. Autenticação, autorização e painel multilíngue | Papéis e permissões corretos, fluxos de acesso e painel com idioma selecionável | Autenticação/autorização e painel em português existem; multilíngue pendente | Testes de acesso por papel, login/recuperação por SMTP real e idiomas suportados revisados |
+| 4. Catálogo multiproduto, versões e canais | Cadastro, ciclo de vida, histórico imutável e seleção independente de canal | Implementado na RC18; assinatura do pacote e staging pendentes | Homologar editar/arquivar/reativar, manter histórico e confirmar que não há promoção automática de canal |
+| 5. Licenças, entitlements, ativações e auditoria | Licenças por produto, estado/validade, limites, domínios e trilha administrativa | Gestão administrativa homologada na RC17; fechar matriz de entitlement por endpoint | Testes de licença válida/inválida/expirada/suspensa/revogada e de isolamento por produto e domínio |
+| 6. API compatível e testes de contrato | Preservar API EDD-like e documentar/testar API versionada | Endpoints existem; fixtures de contrato e regressão de todas as integrações pendentes | Fixtures de sucesso e erro passam; regressão em staging de cada integração declarada suportada |
+| 7. Distribuição segura de ZIPs de temas/plugins | Armazenamento privado, autenticação, integridade e entrega autorizada | ZIP privado, SHA-256 e URL temporária implementados; homologação ponta a ponta pendente | ZIP adulterado é recusado; licença e domínio são revalidados; atualização WordPress instala pacote correto |
+| 8. Atualizador do servidor via GitHub | Verificação de release/assinatura, backup, migração, health check e rollback | Atualizador e RCs existem; falha de worker/rollback ainda precisa ser ensaiada no DirectAdmin | Em staging, validar sucesso e falha induzida, restaurar arquivos e banco e confirmar estado/saúde final |
+| 9. Atualizador WordPress e endpoints de temas/plugins | Atualização no fluxo nativo do WordPress com versão, changelog e download privado | ZetaFlix `1.4.10 → 1.4.11` validado; teste repetível do fluxo e Companion pendentes | Atualizar tema de uma versão escolhida, sem pular, e validar falha, retry e licença; Companion fica fora do suporte se indisponível |
+| 10. Loja, pedidos e pagamentos | Checkout, confirmação idempotente, emissão pós-pagamento e reconciliação | Não iniciada; depende de decisão comercial sobre gateway, moeda, planos, impostos, reembolso e chargeback | Decisões registradas e webhooks repetidos/fora de ordem não duplicam pedido ou licença; se checkout for adiado, aprovar formalmente o corte de escopo antes da estabilidade |
+| 11. Segurança, testes funcionais e carga | Revisão independente do fluxo de risco, regressões e carga compatível com hospedagem | CI cobre dependências, SQLite, instalador e MySQL; auditoria geral e carga pendentes | Nenhum achado crítico/alto aberto; cenários de abuso/falha e carga-alvo aprovados e documentados |
+| 12. DirectAdmin, documentação e Release estável | ZIP instalável, guia, backup/rollback, suporte declarado e release reproduzível | RC18 em preparação para staging; estável bloqueada | Checklist integral assinado pelo operador, restauração comprovada e release estável com ZIP, SHA-256 e manifesto assinado |
+
+**Próximo passo imediato:** terminar a publicação assinada da RC18 e homologar o ciclo do catálogo em staging. Depois, fechar as lacunas das fases 0, 3, 5 e 6 antes de avançar para a homologação ponta a ponta das fases 7–9. A fase 10 precisa de decisão explícita sobre gateway e regras comerciais; as fases 11–12 são gates finais e não podem ser substituídas por CI verde isoladamente.
 
 ## Situação e escopo atual
 
@@ -23,9 +45,9 @@ Este plano separa o fechamento da versão estável das evoluções posteriores. 
 - O Key Server legado continua ativo. A migração de licenças só começa depois de uma decisão e um plano de migração com reconciliação e reversão.
 - O produto inicial é o servidor de licenças e atualizações. Checkout/pagamentos não entram na declaração de estabilidade até que sejam implementados e homologados.
 
-## Próximas funções concretas
+## Escopo funcional relacionado às fases e backlog posterior
 
-As entregas são independentes e preservam licenças, ativações e releases existentes. Gestão de licenças foi homologada na RC17; gestão do catálogo está integrada na RC18 e aguarda homologação.
+As entregas preservam licenças, ativações e releases existentes. Gestão de licenças foi homologada na RC17; gestão do catálogo está integrada na RC18 e aguarda homologação. Este backlog não altera a sequência oficial das fases acima.
 
 ### 1. Gestão completa de licença — concluída e homologada na RC17
 
@@ -73,13 +95,13 @@ As entregas são independentes e preservam licenças, ativações e releases exi
 
 **Aceite:** ausência de batimento fica visível após o intervalo configurado; alertas não expõem tokens, chaves ou dados pessoais; repetir uma execução exige que não exista worker/trava ativos.
 
-### 5. Pedidos e pagamentos — etapa comercial separada
+### 5. Pedidos e pagamentos — corresponde à fase 10 do plano oficial
 
 Antes de implementar checkout, decidir gateway, moeda, planos, impostos, reembolso e chargeback. Depois: catálogo público → pedido → confirmação assinada/idempotente do gateway → emissão automática da licença → recibo e reconciliação. Não iniciar esta etapa até a decisão comercial.
 
 **Aceite:** webhook repetido não duplica pedido nem licença; cancelamento/reembolso atualiza o estado conforme política e mantém trilha financeira.
 
-### Ordem de entrega recomendada
+### Backlog complementar após os gates principais
 
 1. Gestão completa de licença — maior ganho imediato para atendimento e suporte ao ZetaFlix.
 2. Gestão de catálogo e ciclo de vida das versões.
@@ -87,9 +109,9 @@ Antes de implementar checkout, decidir gateway, moeda, planos, impostos, reembol
 4. Saúde operacional e alertas, após validar o worker/cron na hospedagem.
 5. Pedidos e pagamentos, depois de definir regras comerciais.
 
-Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima e publicação independente. O fechamento da versão estável do núcleo continua sendo um trilho separado e não fica implicitamente aprovado por este roadmap.
+Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima e publicação independente. Este backlog é complementar; a estabilidade continua bloqueada pelos critérios da sequência oficial e pelo gate final da fase 12.
 
-## Fase 0 — Fechar a homologação e liberar a versão estável
+## Detalhe de operação — fechar a homologação do atualizador
 
 **Prioridade:** bloqueia a versão estável.
 
@@ -113,7 +135,7 @@ Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima 
 
 **Correção de estado do rollback na RC12:** o histórico só marca a reversão como concluída depois de o site sair do modo de manutenção. Falha nessa etapa fica registrada como `rollback_failed`, com o site protegido. Implementação na [PR #4](https://github.com/RZKCore/rzkstore/pull/4).
 
-## Fase 1 — Operação segura e previsível
+## Detalhe da fase 8 — operação segura e previsível do servidor
 
 **Prioridade:** primeira linha de melhorias após o lançamento estável.
 
@@ -131,7 +153,7 @@ Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima 
 
 **Aceite:** uma falha simulada em staging deixa o histórico compreensível, impede atualização concorrente e permite restaurar arquivos e banco seguindo o procedimento documentado.
 
-## Fase 2 — Catálogo e distribuição multiproduto
+## Detalhe das fases 4, 7 e 9 — catálogo e distribuição multiproduto
 
 **Prioridade:** após a operação básica estável.
 
@@ -144,7 +166,7 @@ Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima 
 
 **Aceite:** tema/plugin consome somente a versão do seu produto e canal; histórico preserva todas as releases; pacote entregue corresponde à versão selecionada e tem assinatura/checksum verificados.
 
-## Fase 3 — Licenças e atendimento
+## Detalhe das fases 5 e 6 — licenças, atendimento e API
 
 **Prioridade:** primeira evolução funcional após a estabilização do núcleo; pode preceder a gestão avançada do catálogo.
 
@@ -160,7 +182,7 @@ Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima 
 
 **Aceite:** toda mudança de licença é autorizada, auditada e testada para não afetar outra licença/produto; suporte consegue explicar por que uma validação foi aceita ou negada.
 
-## Fase 4 — Loja e pedidos
+## Detalhe da fase 10 — loja e pedidos
 
 **Prioridade:** fase comercial separada; depende de decisão do responsável pelo negócio.
 
@@ -172,7 +194,7 @@ Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima 
 
 **Aceite:** eventos repetidos ou fora de ordem do gateway não criam cobranças/licenças duplicadas; pagamentos, cancelamentos e reembolsos ficam reconciliáveis.
 
-## Fase 5 — Integrações e escala
+## Backlog adicional — integrações e escala
 
 **Prioridade:** conforme produtos e demanda confirmados.
 
@@ -185,7 +207,9 @@ Cada entrega deve ter fluxo demonstrável no painel, critérios de aceite acima 
 
 **Aceite:** cada integração tem contrato e versão documentados, sandbox funcional, limites de uso e procedimento para revogação de credenciais.
 
-## Ordem sugerida de execução
+## Ordem sugerida do backlog complementar
+
+Esta lista é posterior ou paralela ao plano oficial acima e não redefine os gates para a versão estável.
 
 | Ordem | Entrega | Bloqueia a versão estável? |
 | --- | --- | --- |
