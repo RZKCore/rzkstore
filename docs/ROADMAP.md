@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata em preparação:** `0.1.3-rc.21` (localização inicial do painel pt-BR/inglês em CI; homologação RC20 confirmada)
+**Versão candidata disponível:** `0.1.3-rc.21` ([pacote assinado publicado](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.21); CI verde; homologação pendente)
 
 O plano oficial abaixo cobre o caminho até a versão estável, incluindo loja e pagamentos. A fase comercial precisa de decisões do responsável antes da implementação; nenhuma fase pode ser declarada concluída sem seus critérios de saída.
 
@@ -23,7 +23,7 @@ Cada fase só fecha quando seu critério de saída tem evidência no CI ou em st
 | 9. Atualizador WordPress e endpoints de temas/plugins | Atualização no fluxo nativo do WordPress com versão, changelog e download privado | ZetaFlix `1.4.10 → 1.4.11` validado; teste repetível do fluxo e Companion pendentes | Atualizar tema de uma versão escolhida, sem pular, e validar falha, retry e licença; Companion fica fora do suporte se indisponível |
 | 10. Loja, pedidos e pagamentos | Checkout, confirmação idempotente, emissão pós-pagamento e reconciliação | Não iniciada; depende de decisão comercial sobre gateway, moeda, planos, impostos, reembolso e chargeback | Decisões registradas e webhooks repetidos/fora de ordem não duplicam pedido ou licença; se checkout for adiado, aprovar formalmente o corte de escopo antes da estabilidade |
 | 11. Segurança, testes funcionais e carga | Revisão independente do fluxo de risco, regressões e carga compatível com hospedagem | CI cobre dependências, SQLite, instalador e MySQL; auditoria geral e carga pendentes | Nenhum achado crítico/alto aberto; cenários de abuso/falha e carga-alvo aprovados e documentados |
-| 12. DirectAdmin, documentação e Release estável | ZIP instalável, guia, backup/rollback, suporte declarado e release reproduzível | RC20 publicada e homologada; estável bloqueada | Checklist integral assinado pelo operador, restauração comprovada e release estável com ZIP, SHA-256 e manifesto assinado |
+| 12. DirectAdmin, documentação e Release estável | ZIP instalável, guia, backup/rollback, suporte declarado e release reproduzível | RC21 publicada; homologação pendente; estável bloqueada | Checklist integral assinado pelo operador, restauração comprovada e release estável com ZIP, SHA-256 e manifesto assinado |
 
 **Próximo passo imediato:** concluir CI, publicar e homologar a RC21; completar a localização das telas de produto/licença restantes, auditoria, atualizações e formulários, e validar recuperação por SMTP na fase 3. Em paralelo, comparar os contratos com fixtures sanitizadas do servidor legado, sobretudo respostas de sucesso e política de domínio (`www`/staging), e avançar na homologação ponta a ponta das fases 7–9. A fase 10 precisa de decisão explícita sobre gateway e regras comerciais; as fases 11–12 são gates finais e não podem ser substituídas por CI verde isoladamente.
 

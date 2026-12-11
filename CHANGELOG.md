@@ -1,9 +1,10 @@
 # Changelog
 
-## Em preparação — 0.1.3-rc.21
+## 0.1.3-rc.21 — 2026-12-11
 
 - Inicia a localização do painel administrativo em português e inglês, com escolha persistida na sessão do administrador e traduções para navegação, visão geral, catálogo e licenças.
-- Adiciona testes para troca de idioma, persistência entre telas, locale não suportado e bloqueio para contas sem papel de admin; aguardando CI e publicação assinada.
+- Adiciona testes para troca de idioma, persistência entre telas, locale não suportado e bloqueio para contas sem papel de admin.
+- PR #13 integrada; auditoria Composer, testes SQLite, smoke test do instalador, migrações MySQL e assinatura passaram. ZIP, SHA-256, manifesto e assinatura estão na [Release RC21](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.21). Homologação pendente.
 
 ## 0.1.3-rc.20 — 2026-12-10
 

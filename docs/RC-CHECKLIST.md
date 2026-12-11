@@ -2,8 +2,8 @@
 
 ## Estado atual — 10/12/2026
 
-- Próxima candidata: `v0.1.3-rc.21`, com localização inicial do painel pt-BR/inglês; aguardando CI, pacote assinado e homologação.
-- Última candidata publicada: [`v0.1.3-rc.20`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20), publicada após CI e assinatura Ed25519. O operador confirmou sua homologação em 11/12/2026.
+- Última candidata: [`v0.1.3-rc.21`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.21), publicada após CI e assinatura Ed25519. Homologação pendente.
+- Candidata anterior: [`v0.1.3-rc.20`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20), publicada após CI e assinatura Ed25519. O operador confirmou sua homologação em 11/12/2026.
 
 - Última candidata: [`v0.1.3-rc.19`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.19), publicada como pré-lançamento assinado após CI verde. O operador confirmou sua homologação em 10/12/2026.
 
