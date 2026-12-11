@@ -1,5 +1,10 @@
 # Changelog
 
+## Em preparação — 0.1.3-rc.22
+
+- Expande as traduções do painel para auditoria e atualizações; complementa as telas de licença e produto iniciadas na RC21.
+- Inclui regressão para auditoria em inglês; aguardando CI, publicação assinada e homologação.
+
 ## 0.1.3-rc.21 — 2026-12-11
 
 - Inicia a localização do painel administrativo em português e inglês, com escolha persistida na sessão do administrador e traduções para navegação, visão geral, catálogo e licenças.
