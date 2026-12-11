@@ -87,6 +87,26 @@ class AuditAdminMutation
     private function safeMetadata(Request $request): array
     {
         $metadata = [];
+        if ($request->route()?->getName() === 'admin.settings.update') {
+            $metadata['settings_changed'] = array_values(array_filter([
+                'app.name' => $request->filled('application_name'),
+                'app.url' => $request->filled('application_url'),
+                'app.timezone' => $request->filled('timezone'),
+                'app.admin_locale' => $request->filled('admin_locale'),
+                'updates.repository' => $request->filled('repository'),
+                'updates.channel' => $request->filled('channel'),
+                'updates.enabled' => true,
+                'updates.github_token' => $request->filled('github_token') || $request->boolean('clear_github_token'),
+                'mail.mailer' => $request->filled('mailer'),
+                'mail.host' => $request->filled('mail_host'),
+                'mail.port' => $request->filled('mail_port'),
+                'mail.username' => $request->filled('mail_username'),
+                'mail.password' => $request->filled('mail_password') || $request->boolean('clear_mail_password'),
+                'mail.security' => $request->filled('mail_security'),
+                'mail.from_address' => $request->filled('mail_from_address'),
+                'mail.from_name' => $request->filled('mail_from_name'),
+            ], static fn (bool $changed): bool => $changed));
+        }
         foreach (['type', 'status', 'channel', 'expires_at'] as $key) {
             $value = $request->input($key);
             if (is_string($value)) {

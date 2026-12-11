@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3-rc.24 — em preparação
+
+- Adiciona Configurações do sistema para nome/URL pública/fuso/idioma padrão, repositório/canal GitHub e SMTP, sem editar arquivos da aplicação; a chave pública de confiança permanece somente leitura.
+- Guarda segredos GitHub/SMTP cifrados no banco, oferece envio de teste ao administrador autenticado e registra na auditoria somente os nomes dos campos alterados.
+- Chaves de aplicação, banco, caminhos e chave privada de assinatura permanecem protegidas; aguardar CI, publicação assinada e homologação em staging.
+
 ## 0.1.3-rc.23 — 2026-12-11
 
 - Completa a localização pt-BR/inglês das telas de cadastro/edição de produto, publicação de versão, detalhes do produto e ficha da licença.

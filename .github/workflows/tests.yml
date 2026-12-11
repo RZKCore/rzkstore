@@ -97,7 +97,7 @@ jobs:
             exit 1
           fi
           mkdir -p dist/package
-          rsync -a app bootstrap config database public resources routes storage vendor artisan composer.json composer.lock .env.example dist/package/
+          rsync -a app bootstrap config database lang public resources routes storage vendor artisan composer.json composer.lock .env.example dist/package/
           rm -f dist/package/.env
           rm -f dist/package/database/database.sqlite
           find dist/package/storage -type f ! -name '.gitignore' -delete

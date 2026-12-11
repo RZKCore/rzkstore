@@ -26,7 +26,7 @@
                     <tr>
                         <td>{{ $event->created_at->format(app()->getLocale() === 'en' ? 'm/d/Y H:i:s' : 'd/m/Y H:i:s') }}</td>
                         <td>{{ $event->user?->name ?? __('admin.deleted_account') }}</td>
-                        <td><code>{{ $event->action }}</code></td>
+                        <td><code>{{ $event->action }}</code>@if(!empty($event->metadata['settings_changed']))<br><small class="muted">{{ trans_choice('admin.settings_change_summary', count($event->metadata['settings_changed']), ['count' => count($event->metadata['settings_changed'])]) }}</small>@endif</td>
                         <td>{{ $event->subject_type ? $event->subject_type . ' #' . $event->subject_id : '—' }}</td>
                         <td><span class="pill">{{ $event->outcome }}</span></td>
                         <td>{{ $event->http_status ?? __('admin.in_progress') }}</td>
