@@ -8,9 +8,11 @@ use App\Models\LicenseActivation;
 use App\Models\LicenseEvent;
 use App\Models\Product;
 use App\Models\ProductRelease;
+use App\Models\SystemSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -101,6 +103,9 @@ class LicenseController extends Controller
                 ->filter(fn (ProductRelease $candidate): bool => ! $currentVersion || version_compare($candidate->version, $currentVersion, '>'))
                 ->sort(fn (ProductRelease $left, ProductRelease $right): int => version_compare($left->version, $right->version))
                 ->first();
+            if (! $release) {
+                $release = $this->syncLatestFromGitHub($product, $slug, $channel, $currentVersion);
+            }
             if (! $release) return $this->privateJson(['error' => 'release_not_found'], 404);
             if ($action === 'get_version') {
                 $packageUrl = URL::temporarySignedRoute('api.legacy-package.download', now()->addDays(30), [
@@ -269,6 +274,80 @@ class LicenseController extends Controller
             'result' => $result,
             'ip_hash' => request()->ip() ? hash('sha256', request()->ip()) : null,
         ]);
+    }
+
+    private function syncLatestFromGitHub(Product $product, string $slug, string $channel, ?string $currentVersion): ?ProductRelease
+    {
+        $repoMap = [
+            'zetaflix' => 'RZKCore/zetaflix_by_rzkcore',
+            'dooplay'  => 'RZKCore/dooplay',
+        ];
+        $repo = (string) SystemSetting::read("updates.github_repo.{$slug}", $repoMap[$slug] ?? '');
+        if ($repo === '' || ! str_contains($repo, '/')) {
+            return null;
+        }
+
+        $token = (string) SystemSetting::read('updates.github_token', '');
+        $headers = [
+            'Accept'     => 'application/vnd.github+json',
+            'User-Agent' => 'RZKStore-Updater',
+        ];
+        if ($token !== '') {
+            $headers['Authorization'] = 'Bearer ' . $token;
+        }
+
+        $response = Http::withHeaders($headers)->timeout(15)->get("https://api.github.com/repos/{$repo}/releases", [
+            'per_page' => 10,
+        ]);
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $wantPrerelease = ($channel === 'rc');
+        $matched = collect($response->json())->first(function (array $item) use ($wantPrerelease, $currentVersion): bool {
+            if (! empty($item['draft'])) return false;
+            if ((bool) ($item['prerelease'] ?? false) !== $wantPrerelease) return false;
+            $ver = ltrim((string) ($item['tag_name'] ?? ''), 'vV');
+            if ($ver === '') return false;
+            return ! $currentVersion || version_compare($ver, $currentVersion, '>');
+        });
+
+        if (! $matched) {
+            return null;
+        }
+
+        $version = ltrim((string) $matched['tag_name'], 'vV');
+        $zipAsset = collect($matched['assets'] ?? [])->first(
+            fn (array $asset): bool => str_ends_with(strtolower((string) ($asset['name'] ?? '')), '.zip')
+        );
+        if (! $zipAsset || empty($zipAsset['browser_download_url'])) {
+            return null;
+        }
+
+        $download = Http::withHeaders($headers)->timeout(60)->get((string) $zipAsset['browser_download_url']);
+        if (! $download->successful()) {
+            return null;
+        }
+
+        $disk = 'local';
+        $relativePath = "releases/{$slug}/{$slug}-{$version}.zip";
+        Storage::disk($disk)->put($relativePath, $download->body());
+        $sha256 = hash_file('sha256', Storage::disk($disk)->path($relativePath));
+
+        return ProductRelease::updateOrCreate(
+            [
+                'product_id' => $product->id,
+                'version'    => $version,
+                'channel'    => $channel,
+            ],
+            [
+                'package_disk'  => $disk,
+                'package_path'  => $relativePath,
+                'sha256'        => $sha256,
+                'release_notes' => (string) ($matched['body'] ?? ''),
+                'published_at'  => now(),
+            ]
+        );
     }
 
     private function privateJson(array $data, int $status = 200): JsonResponse
