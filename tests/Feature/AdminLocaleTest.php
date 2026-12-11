@@ -37,6 +37,11 @@ class AdminLocaleTest extends TestCase
             ->assertOk()
             ->assertSee('Issue license')
             ->assertSee('unlimited activations');
+
+        $this->get(route('admin.audit'))
+            ->assertOk()
+            ->assertSee('Admin audit log')
+            ->assertSee('Recent actions');
     }
 
     public function test_admin_locale_rejects_unsupported_language(): void
