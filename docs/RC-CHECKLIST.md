@@ -2,7 +2,8 @@
 
 ## Estado atual — 10/12/2026
 
-- Próxima candidata: [`v0.1.3-rc.20`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20), publicada após CI e assinatura Ed25519. A homologação no DirectAdmin está pendente.
+- Próxima candidata: `v0.1.3-rc.21`, com localização inicial do painel pt-BR/inglês; aguardando CI, pacote assinado e homologação.
+- Última candidata publicada: [`v0.1.3-rc.20`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20), publicada após CI e assinatura Ed25519. O operador confirmou sua homologação em 11/12/2026.
 
 - Última candidata: [`v0.1.3-rc.19`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.19), publicada como pré-lançamento assinado após CI verde. O operador confirmou sua homologação em 10/12/2026.
 
@@ -35,7 +36,8 @@
 - [x] RC18 integrada pela PR #10; CI e empacotamento assinado passaram.
 - [x] O operador confirmou a homologação da RC18 no DirectAdmin em 10/12/2026; a edição/arquivamento do catálogo está validada.
 - [x] O operador confirmou a homologação da RC19 em 10/12/2026, incluindo emissão/edição de licença ilimitada (`activation_limit=0`) e ativação em mais de um domínio de teste.
-- [ ] Homologar a RC20: licença expirada, suspensa e revogada devem ser rejeitadas; chave não pode ser usada em outro produto; consulta/atualização deve exigir domínio ativado.
+- [x] O operador confirmou a homologação da RC20 em 11/12/2026. A RC adiciona regressões de licença expirada, suspensa, revogada, produto incompatível e domínio não ativado.
+- [ ] Homologar a RC21: trocar idioma para inglês, navegar entre visão geral, catálogo e licenças, confirmar persistência da escolha e voltar para português.
 
 ## Bloqueadores restantes para fechar a homologação
 

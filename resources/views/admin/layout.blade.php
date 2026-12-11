@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,6 +18,9 @@
         .top{height:72px;background:#fff;border-bottom:1px solid #e1e6ef;padding:14px 34px;display:flex;justify-content:flex-end;align-items:center;gap:15px}
         .top form{margin:0}
         .top .user-name{font-weight:650;color:#283957}
+        .locale-form{display:flex;align-items:center;gap:7px;margin:0}
+        .locale-form label{font-size:12px;font-weight:650;color:#687894}
+        .locale-form select{min-height:38px;padding:6px 9px;border:1px solid #d9dfeb;border-radius:8px;background:#fff;color:#34415e;font:inherit}
         .content{width:min(100%,1380px);padding:38px 42px;margin:0 auto}
         .page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;margin-bottom:28px}
         .page-heading h1{margin:0;font-size:32px;line-height:1.2;letter-spacing:-.035em;color:#10203d}
@@ -92,8 +95,16 @@
     </aside>
     <main class="main">
         <header class="top">
+            <form method="post" action="{{ route('admin.locale') }}" class="locale-form">
+                @csrf
+                <label for="admin-locale">{{ __('admin.language') }}</label>
+                <select id="admin-locale" name="locale" onchange="this.form.submit()" aria-label="{{ __('admin.language') }}">
+                    <option value="pt_BR" @selected(app()->getLocale() === 'pt_BR')>Português</option>
+                    <option value="en" @selected(app()->getLocale() === 'en')>English</option>
+                </select>
+            </form>
             <span class="user-name">{{ auth()->user()->name }}</span>
-            <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="button button-secondary" type="submit">Sair</button></form>
+            <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="button button-secondary" type="submit">{{ __('admin.logout') }}</button></form>
         </header>
         <section class="content">@yield('content')</section>
     </main>
