@@ -28,6 +28,9 @@ class LicenseController extends Controller
             'action' => ['required', 'in:activate_license,check_license,deactivate_license,get_version,download_package,get_companion_version,download_companion_package'],
             'license' => ['required', 'string', 'max:190'],
             'product' => ['nullable', 'alpha_dash:ascii', 'max:100'],
+            // Legacy clients omit this and remain on stable. The ZetaFlix
+            // native updater explicitly requests RC releases.
+            'channel' => ['nullable', 'in:stable,rc,beta,alpha'],
             'current_version' => ['nullable', 'string', 'max:64'],
             'url' => ['required', 'string', 'max:2048'],
         ]);
@@ -86,6 +89,7 @@ class LicenseController extends Controller
         }
 
         if (in_array($action, ['get_version', 'download_package'], true)) {
+            $channel = $data['channel'] ?? 'stable';
             $siteHash = hash('sha256', $site['host']);
             $activation = $license->activations()->where('site_hash', $siteHash)->first();
             if (! $activation) {
@@ -93,7 +97,7 @@ class LicenseController extends Controller
                 return $this->privateJson(['error' => 'site_not_activated'], 403);
             }
             $releases = ProductRelease::where('product_id', $product->id)
-                ->where('channel', 'stable')->whereNotNull('published_at')->get();
+                ->where('channel', $channel)->whereNotNull('published_at')->get();
             $currentVersion = $data['current_version'] ?? null;
             $release = $releases
                 ->filter(fn (ProductRelease $candidate): bool => ! $currentVersion || version_compare($candidate->version, $currentVersion, '>'))
@@ -106,6 +110,7 @@ class LicenseController extends Controller
                     'license_id' => $license->id,
                     'site_hash' => $siteHash,
                     'release_id' => $release->id,
+                    'channel' => $channel,
                 ]);
                 $this->logEvent($license, $action, $site, 'available');
                 return $this->privateJson([
@@ -189,6 +194,7 @@ class LicenseController extends Controller
             'license_id' => ['required', 'integer', 'min:1'],
             'site_hash' => ['required', 'regex:/^[a-f0-9]{64}$/D'],
             'release_id' => ['required', 'integer', 'min:1'],
+            'channel' => ['nullable', 'in:stable,rc,beta,alpha'],
         ]);
         $product = Product::where('license_product_slug', $data['product'])->whereIn('status', ['active', 'archived'])->first();
         $license = $product ? License::where('product_id', $product->id)->find($data['license_id']) : null;
@@ -200,7 +206,7 @@ class LicenseController extends Controller
         $site = ['host' => $activation->site_host, 'environment' => $activation->environment];
         $release = ProductRelease::where('id', $data['release_id'])
             ->where('product_id', $product->id)
-            ->where('channel', 'stable')
+            ->where('channel', $data['channel'] ?? 'stable')
             ->whereNotNull('published_at')
             ->first();
         if (! $release || ! $release->package_path || ! Storage::disk($release->package_disk)->exists($release->package_path)) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3-rc.25 — 2026-12-11
+
+- Corrige a API EDD-like do RZKStore para aceitar o canal de atualização solicitado por clientes WordPress, incluindo `rc`, `beta` e `alpha`.
+- Clientes antigos que não enviam canal continuam consultando `stable`; metadados e download assinado ficam vinculados ao mesmo canal para impedir troca de release entre consulta e download.
+- A candidata requer CI e homologação no DirectAdmin antes de ser considerada pronta para produção.
+
 ## 0.1.3-rc.24 — 2026-12-11
 
 - Adiciona Configurações do sistema para nome/URL pública/fuso/idioma padrão, repositório/canal GitHub e SMTP, sem editar arquivos da aplicação; a chave pública de confiança permanece somente leitura.
