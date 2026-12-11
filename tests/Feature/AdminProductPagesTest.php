@@ -19,7 +19,7 @@ class AdminProductPagesTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.products.create'))
             ->assertOk()
-            ->assertSee('Cadastrar produto')
+            ->assertSee('Novo produto')
             ->assertSee('class="form-grid"', false)
             ->assertSee('class="side"', false)
             ->assertDontSee('@endsection');
