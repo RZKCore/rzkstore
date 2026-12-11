@@ -20,7 +20,13 @@ Route::match(['get', 'post'], '/license-api', [LicenseController::class, 'handle
 Route::get('/api/v1/products/{productSlug}/latest', [ReleaseController::class, 'latest'])->middleware('throttle:60,1')->name('api.releases.latest');
 Route::get('/api/v1/products/{productSlug}/releases/{release}/download', [ReleaseController::class, 'download'])->middleware('throttle:20,1')->name('api.releases.download');
 Route::get('/api/v1/legacy-package', [LicenseController::class, 'downloadLegacyPackage'])->middleware('throttle:20,1')->name('api.legacy-package.download');
-Route::middleware(['auth', 'admin', 'admin.audit'])->prefix('admin')->name('admin.')->group(function (): void {
+Route::post('/admin/locale', function (Request $request) {
+    $data = $request->validate(['locale' => ['required', 'in:pt_BR,en']]);
+    $request->session()->put('admin_locale', $data['locale']);
+
+    return back();
+})->middleware(['auth', 'admin', 'throttle:10,1'])->name('admin.locale');
+Route::middleware(['auth', 'admin', 'admin.locale', 'admin.audit'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', [AdminController::class, 'overview'])->name('overview');
     Route::get('/products', [AdminController::class, 'products'])->name('products');

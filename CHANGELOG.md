@@ -1,9 +1,14 @@
 # Changelog
 
+## Em preparação — 0.1.3-rc.21
+
+- Inicia a localização do painel administrativo em português e inglês, com escolha persistida na sessão do administrador e traduções para navegação, visão geral, catálogo e licenças.
+- Adiciona testes para troca de idioma, persistência entre telas, locale não suportado e bloqueio para contas sem papel de admin; aguardando CI e publicação assinada.
+
 ## 0.1.3-rc.20 — 2026-12-10
 
 - Amplia regressões do contrato EDD-like para licenças expiradas, suspensas, revogadas, incompatibilidade de produto e domínio ainda não ativado.
-- PR #12 integrada; suíte SQLite, auditoria Composer, smoke test do instalador, migrações MySQL e empacotamento/assinatura passaram. ZIP, SHA-256, manifesto e assinatura estão na [Release RC20](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20). Homologação desta RC pendente.
+- PR #12 integrada; suíte SQLite, auditoria Composer, smoke test do instalador, migrações MySQL e empacotamento/assinatura passaram. ZIP, SHA-256, manifesto e assinatura estão na [Release RC20](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20). O operador confirmou homologação da RC20.
 
 ## 0.1.3-rc.19 — 2026-12-10
 
