@@ -20,7 +20,7 @@ class AdminSettingsTest extends TestCase
             ->assertOk()
             ->assertSee('Configurações do sistema')
             ->assertSee('Atualizador de releases')
-            ->assertSee('Chave privada de assinatura')
+            ->assertSee('Configurações protegidas')
             ->assertDontSee('ghp-online-settings-secret');
 
         $token = 'ghp-online-settings-secret';
