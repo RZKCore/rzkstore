@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
-**Atualizado em:** 10/12/2026  
-**Versão candidata disponível:** `0.1.3-rc.22` ([pacote assinado publicado](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.22); CI verde; homologação pendente)
+**Atualizado em:** 11/12/2026
+**Versão candidata disponível:** `0.1.3-rc.22` ([pacote assinado publicado](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.22); CI verde; homologação pendente). RC23 em preparação local.
 
 O plano oficial abaixo cobre o caminho até a versão estável, incluindo loja e pagamentos. A fase comercial precisa de decisões do responsável antes da implementação; nenhuma fase pode ser declarada concluída sem seus critérios de saída.
 
@@ -14,7 +14,7 @@ Cada fase só fecha quando seu critério de saída tem evidência no CI ou em st
 | 0. Especificação e inventário dos contratos atuais | Matriz dos endpoints, ações, campos, respostas, autenticação e consumidores Dooplay/ZetaFlix/Companion | Inventário do contrato implementado registrado; comparação com servidor legado, fixtures de referência e decisões de domínio pendentes | Fixtures sanitizadas do servidor legado comparadas ao RZKStore e contratos aprovados, inclusive os limites de suporte do Companion |
 | 1. Base Laravel, ambientes, CI e segurança | Aplicação Laravel, configuração por ambiente, CI e proteções essenciais | Base e CI presentes; auditoria completa de segurança pendente | CI verde, segredos fora do código, autorização/CSRF/sessões/logs revisados e sem achados críticos/altos |
 | 2. Instalador web e verificador de requisitos | Instalação pelo navegador e bloqueio claro de requisitos ausentes | Implementado; smoke test de instalador e instalação DirectAdmin já confirmados | Instalação limpa reproduzível pelo pacote autossuficiente e verificação no PHP web da hospedagem |
-| 3. Autenticação, autorização e painel multilíngue | Papéis e permissões corretos, fluxos de acesso e painel com idioma selecionável | Seletor persistente pt-BR/inglês desde RC21; cobertura ampliada na RC22 para auditoria e atualizações; formulários/detalhes restantes, recuperação SMTP e homologação pendentes | Testes de acesso por papel, fluxo de idioma em todas as telas, login/recuperação por SMTP real e idiomas suportados revisados |
+| 3. Autenticação, autorização e painel multilíngue | Papéis e permissões corretos, fluxos de acesso e painel com idioma selecionável | Seletor persistente pt-BR/inglês desde RC21; RC22 cobriu auditoria/atualizações; RC23 em preparação completa formulários/detalhes e amplia cobertura. Recuperação SMTP e homologação pendentes | Testes de acesso por papel, fluxo de idioma em todas as telas, login/recuperação por SMTP real e idiomas suportados revisados |
 | 4. Catálogo multiproduto, versões e canais | Cadastro, ciclo de vida, histórico imutável e seleção independente de canal | Implementado e homologado na RC18 em 10/12/2026 | Preservar o histórico e confirmar que não há promoção automática de canal em regressões futuras |
 | 5. Licenças, entitlements, ativações e auditoria | Licenças por produto, estado/validade, limites, domínios e trilha administrativa | Gestão administrativa homologada na RC17; limite zero homologado na RC19; regressões adicionais incluídas e CI verde na RC20; homologação pendente | Testes de licença válida/inválida/expirada/suspensa/revogada e de isolamento por produto e domínio |
 | 6. API compatível e testes de contrato | Preservar API EDD-like e documentar/testar API versionada | Endpoints existem; fixtures de contrato e regressão de todas as integrações pendentes | Fixtures de sucesso e erro passam; regressão em staging de cada integração declarada suportada |
@@ -25,7 +25,7 @@ Cada fase só fecha quando seu critério de saída tem evidência no CI ou em st
 | 11. Segurança, testes funcionais e carga | Revisão independente do fluxo de risco, regressões e carga compatível com hospedagem | CI cobre dependências, SQLite, instalador e MySQL; auditoria geral e carga pendentes | Nenhum achado crítico/alto aberto; cenários de abuso/falha e carga-alvo aprovados e documentados |
 | 12. DirectAdmin, documentação e Release estável | ZIP instalável, guia, backup/rollback, suporte declarado e release reproduzível | RC21 publicada; homologação pendente; estável bloqueada | Checklist integral assinado pelo operador, restauração comprovada e release estável com ZIP, SHA-256 e manifesto assinado |
 
-**Próximo passo imediato:** concluir CI, publicar e homologar a RC22; completar a tradução dos formulários e detalhes restantes e validar recuperação por SMTP na fase 3. Em paralelo, comparar contratos com fixtures sanitizadas do servidor legado, sobretudo respostas de sucesso e política de domínio (`www`/staging), e avançar na homologação ponta a ponta das fases 7–9. A fase 10 precisa de decisão explícita sobre gateway e regras comerciais; as fases 11–12 são gates finais e não podem ser substituídas por CI verde isoladamente.
+**Próximo passo imediato:** concluir CI, publicar e homologar a RC23 para fechar a parte de idiomas do painel; validar recuperação por SMTP real na fase 3. Em paralelo, comparar contratos com fixtures sanitizadas do servidor legado, sobretudo respostas de sucesso e política de domínio (`www`/staging), e avançar na homologação ponta a ponta das fases 7–9. A fase 10 precisa de decisão explícita sobre gateway e regras comerciais; as fases 11–12 são gates finais e não podem ser substituídas por CI verde isoladamente.
 
 ## Situação e escopo atual
 

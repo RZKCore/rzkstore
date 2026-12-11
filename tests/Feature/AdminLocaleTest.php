@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\License;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -42,6 +44,26 @@ class AdminLocaleTest extends TestCase
             ->assertOk()
             ->assertSee('Admin audit log')
             ->assertSee('Recent actions');
+
+        $product = Product::create([
+            'slug' => 'locale-product', 'license_product_slug' => 'locale-product',
+            'type' => 'theme', 'name' => 'Locale Product', 'status' => 'active',
+        ]);
+        $license = License::create([
+            'product_id' => $product->id, 'key_hash' => hash('sha256', 'locale-test-key'),
+            'key_prefix' => 'RZK-LOCALE', 'status' => 'active', 'activation_limit' => 1,
+        ]);
+
+        $this->get(route('admin.products.create'))
+            ->assertOk()->assertSee('New product')->assertSee('Product information');
+        $this->get(route('admin.products.show', $product))
+            ->assertOk()->assertSee('Version history')->assertSee('Product audit log');
+        $this->get(route('admin.products.edit', $product))
+            ->assertOk()->assertSee('Edit product')->assertSee('Save changes');
+        $this->get(route('admin.products.releases.create', $product))
+            ->assertOk()->assertSee('Publish release')->assertSee('ZIP package');
+        $this->get(route('admin.licenses.show', $license))
+            ->assertOk()->assertSee('License details')->assertSee('Activated domains')->assertSee('Validation events');
     }
 
     public function test_admin_locale_rejects_unsupported_language(): void

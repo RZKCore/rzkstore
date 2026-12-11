@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3-rc.23 — em preparação
+
+- Completa a localização pt-BR/inglês das telas de cadastro/edição de produto, publicação de versão, detalhes do produto e ficha da licença.
+- Formata datas conforme o idioma selecionado e adiciona testes de navegação nessas telas com inglês persistido.
+- Aguardar CI, publicação assinada e homologação em staging; esta candidata não está pronta para produção.
+
 ## 0.1.3-rc.22 — 2026-12-11
 
 - Expande as traduções do painel para auditoria e atualizações; complementa as telas de licença e produto iniciadas na RC21.
