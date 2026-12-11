@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.1.3-rc.23 — em preparação
+## 0.1.3-rc.23 — 2026-12-11
 
 - Completa a localização pt-BR/inglês das telas de cadastro/edição de produto, publicação de versão, detalhes do produto e ficha da licença.
 - Formata datas conforme o idioma selecionado e adiciona testes de navegação nessas telas com inglês persistido.
-- Aguardar CI, publicação assinada e homologação em staging; esta candidata não está pronta para produção.
+- PR #15 integrada; CI do PR, CI do `main` e pipeline da tag passaram. ZIP DirectAdmin, SHA-256, manifesto e assinatura foram publicados na [Release RC23](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.23). Homologação em staging pendente; esta candidata não está pronta para produção.
 
 ## 0.1.3-rc.22 — 2026-12-11
 

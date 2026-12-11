@@ -1,8 +1,10 @@
 # Gate de homologação e versão estável
 
-## Estado atual — 10/12/2026
+## Estado atual — 11/12/2026
 
-- Última candidata: [`v0.1.3-rc.22`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.22), publicada após CI e assinatura Ed25519. Homologação pendente.
+- Última candidata: [`v0.1.3-rc.23`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.23), publicada após CI e assinatura Ed25519. PR #15, CI do `main` e workflow da tag passaram; homologação pendente.
+- A RC23 completa as traduções pt-BR/inglês dos formulários/detalhes de produto e licença e inclui testes automatizados para essas telas.
+- Candidata anterior: [`v0.1.3-rc.22`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.22), publicada após CI e assinatura Ed25519. Homologação pendente.
 - Candidata anterior: [`v0.1.3-rc.21`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.21), publicada após CI e assinatura Ed25519. O operador confirmou sua homologação em 11/12/2026.
 - Candidata anterior: [`v0.1.3-rc.20`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.20), publicada após CI e assinatura Ed25519. O operador confirmou sua homologação em 11/12/2026.
 
@@ -40,6 +42,7 @@
 - [x] O operador confirmou a homologação da RC20 em 11/12/2026. A RC adiciona regressões de licença expirada, suspensa, revogada, produto incompatível e domínio não ativado.
 - [ ] Homologar a RC21: trocar idioma para inglês, navegar entre visão geral, catálogo e licenças, confirmar persistência da escolha e voltar para português.
 - [ ] Homologar a RC22: alternar idioma e confirmar as telas de auditoria e atualizações.
+- [ ] Homologar a RC23 em staging: alternar pt-BR/inglês e confirmar cadastro/edição de produto, publicação de versão, ficha da licença, datas e persistência do idioma.
 
 ## Bloqueadores restantes para fechar a homologação
 
