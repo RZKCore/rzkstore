@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductRelease;
+use App\Models\SystemSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -14,7 +15,10 @@ class GitHubReleaseWebhookController extends Controller
 {
     public function handle(Request $request): JsonResponse
     {
-        $secret = (string) env('GITHUB_WEBHOOK_SECRET', '');
+        $secret = (string) SystemSetting::read('updates.github_webhook_secret', '');
+        if ($secret === '') {
+            $secret = (string) env('GITHUB_WEBHOOK_SECRET', '');
+        }
         $signature = (string) $request->header('X-Hub-Signature-256', '');
 
         if ($secret === '' || $signature === '') {
