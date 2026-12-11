@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminSettingsController;
 use App\Http\Controllers\Api\LicenseController;
 use App\Http\Controllers\Api\ReleaseController;
 use App\Http\Controllers\AuthController;
@@ -47,6 +48,9 @@ Route::middleware(['auth', 'admin', 'admin.locale', 'admin.audit'])->prefix('adm
     Route::post('/updates/install', [AdminController::class, 'installUpdate'])->middleware('throttle:2,10')->name('updates.install');
     Route::post('/updates/simulate', [AdminController::class, 'simulateUpdate'])->middleware('throttle:2,10')->name('updates.simulate');
     Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
+    Route::get('/settings', [AdminSettingsController::class, 'index'])->name('settings');
+    Route::post('/settings', [AdminSettingsController::class, 'update'])->middleware('throttle:10,1')->name('settings.update');
+    Route::post('/settings/mail-test', [AdminSettingsController::class, 'sendTestEmail'])->middleware('throttle:3,10')->name('settings.mail-test');
 });
 Route::match(['get', 'post'], '/', function (Request $request) {
     if ($request->has('edd_action') || $request->has('action')) {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') · RZKStore</title>
+    <title>@yield('title') · {{ config('app.name', 'RZKStore') }}</title>
     <style>
         *{box-sizing:border-box}
         body{margin:0;font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f3f5fa;color:#14213d}
@@ -85,13 +85,14 @@
 <body>
 <div class="shell">
     <aside class="side">
-        <div class="brand">RZKStore</div>
-        <p class="nav-label">Painel</p>
-        <a href="{{ route('admin.overview') }}">▦ <span class="nav-text">Visão geral</span></a>
-        <a href="{{ route('admin.products') }}">◈ <span class="nav-text">Produtos</span></a>
-        <a href="{{ route('admin.licenses') }}">▤ <span class="nav-text">Licenças</span></a>
-        <a href="{{ route('admin.updates') }}">↻ <span class="nav-text">Atualizações</span></a>
-        <a href="{{ route('admin.audit') }}">◷ <span class="nav-text">Auditoria</span></a>
+        <div class="brand">{{ config('app.name', 'RZKStore') }}</div>
+        <p class="nav-label">{{ __('admin.panel') }}</p>
+        <a href="{{ route('admin.overview') }}">▦ <span class="nav-text">{{ __('admin.overview') }}</span></a>
+        <a href="{{ route('admin.products') }}">◈ <span class="nav-text">{{ __('admin.products') }}</span></a>
+        <a href="{{ route('admin.licenses') }}">▤ <span class="nav-text">{{ __('admin.licenses') }}</span></a>
+        <a href="{{ route('admin.updates') }}">↻ <span class="nav-text">{{ __('admin.updates') }}</span></a>
+        <a href="{{ route('admin.audit') }}">◷ <span class="nav-text">{{ __('admin.audit') }}</span></a>
+        <a href="{{ route('admin.settings') }}">⚙ <span class="nav-text">{{ __('admin.settings') }}</span></a>
     </aside>
     <main class="main">
         <header class="top">

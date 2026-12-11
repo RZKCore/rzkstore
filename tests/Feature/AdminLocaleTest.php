@@ -20,6 +20,10 @@ class AdminLocaleTest extends TestCase
             ->assertOk()
             ->assertSee('<html lang="pt-BR">', false)
             ->assertSee('Visão geral');
+        $this->get(route('admin.settings'))
+            ->assertOk()
+            ->assertSee('Configurações do sistema')
+            ->assertSee('Envio de e-mails');
 
         $this->post(route('admin.locale'), ['locale' => 'en'])
             ->assertRedirect();
@@ -44,6 +48,10 @@ class AdminLocaleTest extends TestCase
             ->assertOk()
             ->assertSee('Admin audit log')
             ->assertSee('Recent actions');
+        $this->get(route('admin.settings'))
+            ->assertOk()
+            ->assertSee('System settings')
+            ->assertSee('Email delivery');
 
         $product = Product::create([
             'slug' => 'locale-product', 'license_product_slug' => 'locale-product',
