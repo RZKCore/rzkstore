@@ -2,7 +2,8 @@
 
 ## Estado atual — 11/12/2026
 
-- Última candidata: [`v0.1.3-rc.23`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.23), publicada após CI e assinatura Ed25519. PR #15, CI do `main` e workflow da tag passaram; homologação pendente.
+- Última candidata: [`v0.1.3-rc.24`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.24), publicada após CI e assinatura Ed25519. PR #16, CI do `main` e workflow da tag passaram; homologação das configurações online pendente.
+- RC24 oferece configuração no painel para app, atualizador GitHub e SMTP. Token GitHub e senha SMTP ficam cifrados no banco; chave pública de confiança é somente leitura. Chaves APP_KEY/banco/assinatura privada e caminhos continuam protegidos no servidor.
 - A RC23 completa as traduções pt-BR/inglês dos formulários/detalhes de produto e licença e inclui testes automatizados para essas telas.
 - Candidata anterior: [`v0.1.3-rc.22`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.22), publicada após CI e assinatura Ed25519. Homologação pendente.
 - Candidata anterior: [`v0.1.3-rc.21`](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.21), publicada após CI e assinatura Ed25519. O operador confirmou sua homologação em 11/12/2026.
@@ -43,6 +44,7 @@
 - [ ] Homologar a RC21: trocar idioma para inglês, navegar entre visão geral, catálogo e licenças, confirmar persistência da escolha e voltar para português.
 - [ ] Homologar a RC22: alternar idioma e confirmar as telas de auditoria e atualizações.
 - [ ] Homologar a RC23 em staging: alternar pt-BR/inglês e confirmar cadastro/edição de produto, publicação de versão, ficha da licença, datas e persistência do idioma.
+- [ ] Homologar RC24 em staging: salvar configurações online, sair/entrar e confirmar persistência; enviar e-mail de teste; conferir auditoria sem valores secretos; executar simulação de atualização e confirmar que não alterou arquivos nem ativou manutenção.
 
 ## Bloqueadores restantes para fechar a homologação
 
