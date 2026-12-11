@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminSettingsController;
+use App\Http\Controllers\Api\GitHubReleaseWebhookController;
 use App\Http\Controllers\Api\LicenseController;
 use App\Http\Controllers\Api\ReleaseController;
 use App\Http\Controllers\AuthController;
@@ -21,6 +22,7 @@ Route::match(['get', 'post'], '/license-api', [LicenseController::class, 'handle
 Route::get('/api/v1/products/{productSlug}/latest', [ReleaseController::class, 'latest'])->middleware('throttle:60,1')->name('api.releases.latest');
 Route::get('/api/v1/products/{productSlug}/releases/{release}/download', [ReleaseController::class, 'download'])->middleware('throttle:20,1')->name('api.releases.download');
 Route::get('/api/v1/legacy-package', [LicenseController::class, 'downloadLegacyPackage'])->middleware('throttle:20,1')->name('api.legacy-package.download');
+Route::post('/api/v1/webhooks/github/release', [GitHubReleaseWebhookController::class, 'handle'])->middleware('throttle:30,1')->name('api.webhooks.github.release');
 Route::post('/admin/locale', function (Request $request) {
     $data = $request->validate(['locale' => ['required', 'in:pt_BR,en']]);
     $request->session()->put('admin_locale', $data['locale']);
