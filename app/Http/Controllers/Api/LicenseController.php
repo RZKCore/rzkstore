@@ -28,6 +28,7 @@ class LicenseController extends Controller
             'action' => ['required', 'in:activate_license,check_license,deactivate_license,get_version,download_package,get_companion_version,download_companion_package'],
             'license' => ['required', 'string', 'max:190'],
             'product' => ['nullable', 'alpha_dash:ascii', 'max:100'],
+            'channel' => ['nullable', 'in:stable,rc'],
             'current_version' => ['nullable', 'string', 'max:64'],
             'url' => ['required', 'string', 'max:2048'],
         ]);
@@ -92,8 +93,9 @@ class LicenseController extends Controller
                 $this->logEvent($license, $action, $site, 'site_not_activated');
                 return $this->privateJson(['error' => 'site_not_activated'], 403);
             }
+            $channel = $data['channel'] ?? 'stable';
             $releases = ProductRelease::where('product_id', $product->id)
-                ->where('channel', 'stable')->whereNotNull('published_at')->get();
+                ->where('channel', $channel)->whereNotNull('published_at')->get();
             $currentVersion = $data['current_version'] ?? null;
             $release = $releases
                 ->filter(fn (ProductRelease $candidate): bool => ! $currentVersion || version_compare($candidate->version, $currentVersion, '>'))
