@@ -1,9 +1,9 @@
 # Changelog
 
-## Em preparação — 0.1.3-rc.22
+## 0.1.3-rc.22 — 2026-12-11
 
 - Expande as traduções do painel para auditoria e atualizações; complementa as telas de licença e produto iniciadas na RC21.
-- Inclui regressão para auditoria em inglês; aguardando CI, publicação assinada e homologação.
+- Inclui regressão para auditoria em inglês. CI e assinatura passaram; ZIP, SHA-256, manifesto e assinatura estão na [Release RC22](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.22). Homologação pendente.
 
 ## 0.1.3-rc.21 — 2026-12-11
 

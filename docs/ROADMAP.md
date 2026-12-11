@@ -1,7 +1,7 @@
 # Roadmap de melhorias e novas funções do RZKStore
 
 **Atualizado em:** 10/12/2026  
-**Versão candidata em preparação:** `0.1.3-rc.22` (ampliação pt-BR/inglês para auditoria e atualizações; CI pendente)
+**Versão candidata disponível:** `0.1.3-rc.22` ([pacote assinado publicado](https://github.com/RZKCore/rzkstore/releases/tag/v0.1.3-rc.22); CI verde; homologação pendente)
 
 O plano oficial abaixo cobre o caminho até a versão estável, incluindo loja e pagamentos. A fase comercial precisa de decisões do responsável antes da implementação; nenhuma fase pode ser declarada concluída sem seus critérios de saída.
 
